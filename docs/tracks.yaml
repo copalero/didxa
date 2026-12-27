@@ -13,10 +13,10 @@ tracks:
     status: in_progress
     depends_on: []
     started_at: "2026-12-27"
-    last_updated_at: "2026-12-27T23:13:00Z"
+    last_updated_at: "2026-12-27T23:33:00Z"
     completed_at: null
-    progress_pct: 50
-    current_step: "D0-4: Content Repository & Media Asset Workflow"
+    progress_pct: 63
+    current_step: "D0-5: Theming & Visual Presentation System"
     blockers: []
     milestones:
       - item: "Capture vision & open design roadmap in docs/spec.md"
@@ -28,7 +28,7 @@ tracks:
       - item: "D0-3: Settle Multi-Portal Topology, Domains & Persistent URLs"
         done: true
       - item: "D0-4: Settle Content Repository & Media Asset Workflow"
-        done: false
+        done: true
       - item: "D0-5: Settle Theming & Visual Presentation System"
         done: false
       - item: "D0-6: Settle Hosting, Domains & Cost/Sovereignty Strategy"

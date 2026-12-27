@@ -60,5 +60,23 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
   - `P1` (Revisit in `D0-6`): Inventory any already-owned domains vs. fresh umbrella/persona domain registrations.
   - `P2` (Revisit in `D1`): Decide whether software releases also publish a stable `/releases/<project>/latest/` redirect alongside immutable versioned URLs.
 
+---
+
+## ADR-004: Two-Repo Split (`didxa` Engine + Private `didxa-content`) & Object Storage for Heavy Media (`D0-4`)
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Context:** Didxa must keep engine code cleanly separated from private drafts, nonprofit assets, and persona content (so `didxa` itself remains clean and potentially shareable/open-sourceable), while still managing all personas from one unified content workspace and avoiding Git bloat from large audio/video/3D assets used in immersive pages.
+- **Decision:** Adopt **Option A — Two-Repo Split + External Object Storage for Heavy Media**.
+  - **Engine repo (`copalero/didxa`):** Publishing engine, CLI, custom `unified`/`remark` AST plugins, shared layout primitives, and test suite.
+  - **Content repo (`copalero/didxa-content`, private):** All personas' `portals/<id>/` directories (portal config, themes, Markdown posts/essays/releases, drafts, and bespoke interactive page source).
+  - **Media strategy:** Lightweight images/diagrams live alongside Markdown in Git; heavy binary assets (ambient audio loops, video, high-res textures, 3D models for immersive prayer rooms) live in a dedicated object-storage bucket (chosen in `D0-6`) synced via a `didxa media push` CLI command.
+- **Consequences:**
+  - `copalero/didxa` stays clean and publishable without exposing personal or nonprofit content in Git history.
+  - All personas are managed and previewed together (`didxa dev`) in one content repo, while Git remains fast and small long-term.
+  - Individual persona portals can later be split or mounted from a separate repo if external collaborators ever need scoped Git access.
+- **Follow-up Flags:**
+  - `P2` (Revisit in `D0-7` / v0.2): Author in standard Markdown files + YAML frontmatter for v0.1; optionally add a lightweight Git-backed browser/iPad drafting UI later.
+
+
 
 

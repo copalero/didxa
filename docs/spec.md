@@ -20,8 +20,8 @@ We are settling these decisions one at a time and recording each outcome in [doc
 1. **D0-1 — Rendering & Build Architecture:** Static-first pre-rendered output + client-side interactive islands (`ADR-001`). *(Settled)*
 2. **D0-2 — Core Tech Stack & Interactive Island Model:** Custom TypeScript engine + `unified`/`remark` AST + static TSX layouts + Vite islands (`ADR-002`). *(Settled)*
 3. **D0-3 — Multi-Portal Topology, Domains & Persistent URL Scheme:** Domain-agnostic isolated portal builds (start on subdomains, graduate to apex domains anytime) + dateless semantic URLs + build-enforced redirect ledger (`ADR-003`). *(Settled)*
-4. **D0-4 — Content Repository & Media Asset Workflow:** Content/code repo layout, Markdown + frontmatter contract, large media pipeline (audio/video/images/3D), and local preview + publish workflow. *(In progress)*
-5. **D0-5 — Theming & Visual Presentation System:** Shared semantic primitives vs. per-portal design tokens, typography, layouts, and custom page chrome. *(Pending)*
+4. **D0-4 — Content Repository & Media Asset Workflow:** Two-repo split (`didxa` engine + private `didxa-content` for all portals) + object storage for heavy audio/video/3D media (`ADR-004`). *(Settled)*
+5. **D0-5 — Theming & Visual Presentation System:** Shared semantic primitives vs. per-portal design tokens, typography, layouts, and custom page chrome. *(In progress)*
 6. **D0-6 — Hosting, Domains & Cost/Sovereignty Comparison:** Google ecosystem options vs. cheaper/more portable providers (Cloudflare Pages/R2/Registrar, Porkbun, GitHub Pages, etc.) and migration portability. *(Pending)*
 7. **D0-7 — Long-Term Sustainability & MVP Scope:** Backups, feeds (RSS/Atom), search, archival exports, and the exact v0.1 deliverable. *(Pending)*
 
@@ -29,7 +29,7 @@ We are settling these decisions one at a time and recording each outcome in [doc
 - **Rendering & build model (`ADR-001`):** Static-first + client-side interactive islands. Markdown prose compiles to zero-JS-by-default semantic HTML/CSS per portal; complex multimedia experiences (e.g., immersive prayer rooms) bundle as self-contained client islands/apps inside the same portal and URL tree. Optional isolated serverless APIs may be attached later for specific dynamic features without making the publishing core depend on a backend.
 - **Tech stack & interactive islands (`ADR-002`):** Custom TypeScript engine (Node.js) using `unified`/`remark` AST transforms for full Markdown rendering control, typed static TSX components compiled to zero-JS HTML strings, and Vite for bundling interactive multimedia islands/apps (defaulting to Vanilla TS / Web Components with opt-in Preact/Three.js per page). Lean, pinned core dependency set.
 - **Multi-portal & URL contract (`ADR-003`):** Domain-agnostic isolated builds (`dist/<portal>/`) configured via `portals/<id>/portal.yaml` (`baseUrl`), allowing personas to launch on subdomains and graduate to independent apex domains anytime with `301` redirects. Dateless semantic URLs (`/posts/<slug>/`, `/essays/<slug>/`, `/releases/<project>/<version>/`, `/rooms/<slug>/`) enforced by a build-time URL ledger and `redirects.yaml`.
-- *Content & media pipeline:* TBD (D0-4)
+- **Content & media pipeline (`ADR-004`):** Two-repo split (`copalero/didxa` engine + private `copalero/didxa-content` containing all `portals/<id>/` configs, themes, Markdown with YAML frontmatter, and interactive page source). Lightweight images live in Git next to Markdown; heavy binary media (audio, video, 3D/textures) live in object storage synced via `didxa media push`.
 - *Theming system:* TBD (D0-5)
 - *Hosting & DNS:* TBD (D0-6)
 - *MVP scope & sustainability:* TBD (D0-7)
