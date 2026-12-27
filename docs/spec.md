@@ -1,0 +1,35 @@
+# Didxa — Design Document (`docs/spec.md`)
+
+> **Status:** Draft v0.1 — Iterating on core design decisions (Track `D0`). No application code yet.
+
+## 1. Vision & Goals
+**Didxa** is a self-owned, minimalistic, versatile publishing system designed to publish and preserve all of Lorenzo's work under one unified engine while giving each persona its own distinct portal, theme, and visual identity.
+
+### Core Requirements
+1. **Multi-persona, multi-portal from one system:** Separate portals (e.g., nonprofit **Sister Shroomy**, **linguistic projects**, personal essays & software releases) with independent visual presentation, themes, navigation, and domains—managed from a single publishing system.
+2. **Full rendering control:** No off-the-shelf CMS or rigid template-blog engine (no WordPress, no Jinja-themed static blog kits, no hosted platforms like Blogger/Substack). Complete ownership over how Markdown transforms into typographically rich, well-formatted pages.
+3. **Complex, dynamic multimedia experiences:** First-class support for bespoke interactive pages alongside prose—such as **immersive prayer rooms** (audio, ambient visuals, interactivity, WebGL/canvas, custom layouts)—without fighting a CMS.
+4. **Diverse content types:** Blog posts, long-form essays, software releases/changelogs, and interactive multimedia experiences.
+5. **Persistent URLs & long-term sustainability:** Stable, human-readable URLs that endure across redesigns and host migrations; clean archival formats and low ongoing maintenance burden.
+6. **Censorship resistance & self-ownership:** Full ownership of source content, rendering code, domains, and deployment targets so challenging or sensitive topics cannot be arbitrarily deplatformed.
+7. **Pragmatic infrastructure & cost:** Leverage the Google ecosystem where it fits well, while objectively comparing cheaper or more portable alternatives (hosting, object storage, DNS, domain registration).
+
+## 2. Open Design Decisions (Track `D0` Roadmap)
+We are settling these decisions one at a time and recording each outcome in [docs/decisions.md](decisions.md):
+
+1. **D0-1 — Rendering & Build Architecture:** Static-first pre-rendered output vs. hybrid SSR vs. dynamic server, and how prose + interactive multimedia pages coexist. *(In progress)*
+2. **D0-2 — Core Tech Stack & Interactive Island Model:** Engine language/runtime, Markdown AST/rendering pipeline, and how bespoke multimedia pages (e.g., immersive prayer rooms) are authored and bundled. *(Pending)*
+3. **D0-3 — Multi-Portal Topology, Domains & Persistent URL Scheme:** Domain/subdomain mapping per persona, canonical URL grammar, redirect manifest, and cross-portal boundaries. *(Pending)*
+4. **D0-4 — Content Repository & Media Asset Workflow:** Content/code repo layout, Markdown + frontmatter contract, large media pipeline (audio/video/images/3D), and local preview + publish workflow. *(Pending)*
+5. **D0-5 — Theming & Visual Presentation System:** Shared semantic primitives vs. per-portal design tokens, typography, layouts, and custom page chrome. *(Pending)*
+6. **D0-6 — Hosting, Domains & Cost/Sovereignty Comparison:** Google ecosystem options vs. cheaper/more portable providers (Cloudflare Pages/R2/Registrar, Porkbun, GitHub Pages, etc.) and migration portability. *(Pending)*
+7. **D0-7 — Long-Term Sustainability & MVP Scope:** Backups, feeds (RSS/Atom), search, archival exports, and the exact v0.1 deliverable. *(Pending)*
+
+## 3. Architecture (To Be Filled As Decisions Settle)
+- *Rendering & build model:* TBD (D0-1)
+- *Tech stack & interactive islands:* TBD (D0-2)
+- *Multi-portal & URL contract:* TBD (D0-3)
+- *Content & media pipeline:* TBD (D0-4)
+- *Theming system:* TBD (D0-5)
+- *Hosting & DNS:* TBD (D0-6)
+- *MVP scope & sustainability:* TBD (D0-7)

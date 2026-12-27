@@ -1,0 +1,198 @@
+version: 1
+project: "Didxa"
+default_branch: main
+recommended_order: [D0, D1, D2, D3, D4, D5]
+
+tracks:
+  - id: D0
+    title: "Design Document & Core Architecture Decisions"
+    stream: Design
+    owner: null
+    priority: 1
+    mode: interactive
+    status: in_progress
+    depends_on: []
+    started_at: "2026-12-27"
+    last_updated_at: "2026-12-27T22:22:00Z"
+    completed_at: null
+    progress_pct: 10
+    current_step: "D0-1: Rendering & Build Architecture"
+    blockers: []
+    milestones:
+      - item: "Capture vision & open design roadmap in docs/spec.md"
+        done: true
+      - item: "D0-1: Settle Rendering & Build Architecture"
+        done: false
+      - item: "D0-2: Settle Core Tech Stack & Interactive Island Model"
+        done: false
+      - item: "D0-3: Settle Multi-Portal Topology, Domains & Persistent URLs"
+        done: false
+      - item: "D0-4: Settle Content Repository & Media Asset Workflow"
+        done: false
+      - item: "D0-5: Settle Theming & Visual Presentation System"
+        done: false
+      - item: "D0-6: Settle Hosting, Domains & Cost/Sovereignty Strategy"
+        done: false
+      - item: "D0-7: Settle Long-Term Sustainability & v0.1 MVP Scope"
+        done: false
+    inputs:
+      - README.md
+      - docs/spec.md
+      - docs/decisions.md
+    outputs:
+      - docs/spec.md
+      - docs/decisions.md
+      - AGENTS.md
+    brief: >
+      Iterate through all core architectural decisions for Didxa one at a time
+      (pros/cons, recommendation, P1/P2 flags) and lock down docs/spec.md and
+      docs/decisions.md before writing application code.
+
+  - id: D1
+    title: "Core Engine & Custom Markdown Pipeline"
+    stream: Core
+    owner: null
+    priority: 2
+    mode: interactive
+    status: blocked
+    depends_on: [D0]
+    started_at: null
+    last_updated_at: null
+    completed_at: null
+    progress_pct: 0
+    current_step: "Blocked on D0"
+    blockers: ["Waiting on D0 design decisions"]
+    milestones:
+      - item: "Scaffold engine repository structure & toolchain"
+        done: false
+      - item: "Implement custom Markdown parser/AST renderer & frontmatter validator"
+        done: false
+      - item: "Implement persistent URL router & redirect manifest checker"
+        done: false
+      - item: "Add automated tests & link/URL integrity checks"
+        done: false
+    inputs:
+      - docs/spec.md
+      - docs/decisions.md
+    outputs: []
+    brief: >
+      Build Didxa's core publishing engine, custom Markdown-to-HTML rendering
+      pipeline, and persistent URL/redirect guarantees per docs/spec.md and
+      docs/decisions.md.
+
+  - id: D2
+    title: "Multi-Portal & Theme Architecture"
+    stream: Core
+    owner: null
+    priority: 3
+    mode: interactive
+    status: blocked
+    depends_on: [D0, D1]
+    started_at: null
+    last_updated_at: null
+    completed_at: null
+    progress_pct: 0
+    current_step: "Blocked on D0, D1"
+    blockers: ["Waiting on D0, D1"]
+    milestones:
+      - item: "Implement portal configuration & isolation contract"
+        done: false
+      - item: "Implement per-portal theme tokens, layouts & typography"
+        done: false
+      - item: "Verify multi-portal builds produce clean, isolated outputs"
+        done: false
+    inputs:
+      - docs/spec.md
+      - docs/decisions.md
+    outputs: []
+    brief: >
+      Implement Didxa's multi-persona portal system so each persona has an
+      independent visual identity, theme, and domain mapping managed from one
+      publishing system.
+
+  - id: D3
+    title: "Multimedia & Immersive Page Runtime"
+    stream: Experience
+    owner: null
+    priority: 4
+    mode: interactive
+    status: blocked
+    depends_on: [D0, D1]
+    started_at: null
+    last_updated_at: null
+    completed_at: null
+    progress_pct: 0
+    current_step: "Blocked on D0, D1"
+    blockers: ["Waiting on D0, D1"]
+    milestones:
+      - item: "Implement interactive page/island embedding & asset bundling"
+        done: false
+      - item: "Build media pipeline (audio, video, high-res visuals)"
+        done: false
+      - item: "Prototype first immersive experience (e.g., prayer room)"
+        done: false
+    inputs:
+      - docs/spec.md
+      - docs/decisions.md
+    outputs: []
+    brief: >
+      Build first-class support for complex, dynamic multimedia experiences
+      (such as immersive prayer rooms) alongside Markdown pages.
+
+  - id: D4
+    title: "Hosting, Domains, CI/CD & Archival Pipeline"
+    stream: Infra
+    owner: null
+    priority: 5
+    mode: interactive
+    status: blocked
+    depends_on: [D0, D2]
+    started_at: null
+    last_updated_at: null
+    completed_at: null
+    progress_pct: 0
+    current_step: "Blocked on D0, D2"
+    blockers: ["Waiting on D0, D2"]
+    milestones:
+      - item: "Provision hosting & DNS/domain routing per D0-6"
+        done: false
+      - item: "Set up automated build, preview & deploy workflow"
+        done: false
+      - item: "Configure portable backup & archival snapshots"
+        done: false
+    inputs:
+      - docs/spec.md
+      - docs/decisions.md
+    outputs: []
+    brief: >
+      Deploy Didxa portals with persistent URLs, low-cost sustainable hosting,
+      and portable backups per D0-6 and D0-7.
+
+  - id: D5
+    title: "MVP Portals Launch (First Content & Experiences)"
+    stream: Launch
+    owner: null
+    priority: 6
+    mode: interactive
+    status: blocked
+    depends_on: [D2, D3, D4]
+    started_at: null
+    last_updated_at: null
+    completed_at: null
+    progress_pct: 0
+    current_step: "Blocked on D2, D3, D4"
+    blockers: ["Waiting on D2, D3, D4"]
+    milestones:
+      - item: "Stand up initial portals & themes per D0-7 MVP scope"
+        done: false
+      - item: "Publish initial essays, blog posts, release notes & immersive page"
+        done: false
+      - item: "Verify URL persistence, feeds, accessibility & performance"
+        done: false
+    inputs:
+      - docs/spec.md
+      - docs/decisions.md
+    outputs: []
+    brief: >
+      Launch Didxa v0.1 with the initial personas/portals, representative
+      content types, and at least one immersive multimedia page.
