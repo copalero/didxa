@@ -13,10 +13,10 @@ tracks:
     status: in_progress
     depends_on: []
     started_at: "2026-12-27"
-    last_updated_at: "2026-12-27T23:06:00Z"
+    last_updated_at: "2026-12-27T23:10:00Z"
     completed_at: null
-    progress_pct: 25
-    current_step: "D0-2: Core Tech Stack & Interactive Island Model"
+    progress_pct: 38
+    current_step: "D0-3: Multi-Portal Topology, Domains & Persistent URLs"
     blockers: []
     milestones:
       - item: "Capture vision & open design roadmap in docs/spec.md"
@@ -24,7 +24,7 @@ tracks:
       - item: "D0-1: Settle Rendering & Build Architecture"
         done: true
       - item: "D0-2: Settle Core Tech Stack & Interactive Island Model"
-        done: false
+        done: true
       - item: "D0-3: Settle Multi-Portal Topology, Domains & Persistent URLs"
         done: false
       - item: "D0-4: Settle Content Repository & Media Asset Workflow"

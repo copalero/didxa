@@ -26,3 +26,21 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
   - `P1` (Deferred/flexible): Confirm during `D3` (Multimedia Runtime) whether the first immersive prayer room stays purely client-side or needs a tiny optional shared-state API.
   - `P2` (Revisit in `D0-4`): Evaluate whether a lightweight Git-backed web drafting UI is desirable later.
 
+---
+
+## ADR-002: Custom TypeScript Engine, Markdown AST (`unified`/`remark`), Static TSX Layouts & Vite Islands (`D0-2`)
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Context:** Didxa requires 100% ownership over Markdown rendering (without WordPress, Jinja templates, or third-party meta-framework constraints), native multi-portal support, and seamless authoring of complex browser-based multimedia pages (such as immersive prayer rooms) in a sustainable long-term stack.
+- **Decision:** Adopt **Option A — Custom TypeScript Engine (Node.js) + `unified`/`remark` Markdown AST + Static TSX Layouts + Vite for Interactive Islands**.
+  - **Markdown pipeline:** Parse Markdown into a raw AST (`unified`/`remark` + custom transforms for footnotes, margin notes, linguistic interlinear glosses, figures, and software releases) and emit semantic HTML with full typographic control.
+  - **Layouts:** Typed static TSX components compiled purely to static HTML strings at build time (zero client JS shipped for prose pages).
+  - **Interactive multimedia:** Vite bundles bespoke client islands/apps (Web Audio, Canvas/WebGL/Three.js, interactive prayer rooms) into hashed static assets mounted cleanly inside any portal.
+  - **Dependency discipline:** Keep the core engine's dependency tree deliberately minimal (~6–8 standard packages) to maximize multi-year maintainability.
+- **Consequences:**
+  - One language (TypeScript) spans compiler, AST plugins, layouts, and interactive multimedia experiences.
+  - Zero framework lock-in (no Astro/Next/Jinja routing constraints); multi-portal is a first-class primitive.
+- **Follow-up Flags:**
+  - `P2` (Revisit in `D3`): Default interactive multimedia experiences to lightweight Vanilla TS / Web Components, with opt-in Preact or Three.js per experience when complex UI state or 3D graphics are needed.
+
+
