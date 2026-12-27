@@ -43,4 +43,22 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
 - **Follow-up Flags:**
   - `P2` (Revisit in `D3`): Default interactive multimedia experiences to lightweight Vanilla TS / Web Components, with opt-in Preact or Three.js per experience when complex UI state or 3D graphics are needed.
 
+---
+
+## ADR-003: Domain-Agnostic Multi-Portal Topology & Build-Enforced Persistent URLs (`D0-3`)
+- **Date:** 2026-12-27
+- **Status:** Accepted
+- **Context:** Didxa manages multiple distinct personas (e.g., Sister Shroomy, linguistic projects, personal essays/software releases) from one system while guaranteeing persistent URLs and allowing personas to start on subdomains and graduate to independent apex domains later as needed.
+- **Decision:** Adopt **Option A — Domain-Agnostic Portal Architecture + Dateless Canonical Slugs & Build-Enforced URL Ledger**.
+  - **Portal isolation:** Each portal defines its own `baseUrl` in `portals/<id>/portal.yaml` and compiles to an isolated `dist/<portal>/` output directory. A persona may launch on a subdomain and later move to a dedicated apex domain by updating `baseUrl` and emitting permanent `301` redirects from the prior subdomain.
+  - **Canonical URL grammar:** Dateless, semantic, content-typed paths inside every portal (e.g., `/posts/<slug>/`, `/essays/<slug>/`, `/releases/<project>/<version>/`, `/rooms/<slug>/`).
+  - **Zero silent link rot:** Maintain a published URL ledger and explicit `redirects.yaml` manifest per portal; the build fails if any previously published URL disappears without an explicit `301` redirect.
+- **Consequences:**
+  - Low upfront domain cost (start on subdomains) with a clean, zero-engine-change upgrade path to independent apex domains per persona.
+  - Each portal can be deployed, mirrored, or migrated independently.
+- **Follow-up Flags:**
+  - `P1` (Revisit in `D0-6`): Inventory any already-owned domains vs. fresh umbrella/persona domain registrations.
+  - `P2` (Revisit in `D1`): Decide whether software releases also publish a stable `/releases/<project>/latest/` redirect alongside immutable versioned URLs.
+
+
 
