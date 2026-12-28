@@ -113,6 +113,27 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
   - `P1` (Confirm in `D4`): Inventory any already-owned domains vs. fresh umbrella/persona domain registrations at Porkbun.
   - `P2` (Revisit in `D4`): Support an optional secondary mirror target (e.g., Firebase Hosting or GitHub Pages) in `didxa deploy` for fast DNS failover.
 
+---
+
+## ADR-007: Built-In Sustainability Core & v0.1 Two-Portal MVP (`D0-7`)
+- **Date:** 2026-12-28
+- **Status:** Accepted
+- **Context:** Didxa needs long-term archival durability baked in from day one and a focused v0.1 MVP that proves all core differentiators (custom Markdown rendering, multi-persona visual divergence, immersive multimedia, persistent URLs, and live low-cost deployment) without sprawling into scope creep.
+- **Decision:** Adopt **Option A — Built-In Sustainability Core + Two-Portal Proof (`Personal` + `Sister Shroomy`) & First Immersive Prayer Room Prototype**.
+  - **Sustainability built into v0.1:**
+    - Per-portal RSS/Atom and JSON feeds + `sitemap.xml`.
+    - Build-enforced URL ledger & internal link checker (zero silent broken links or URL rot).
+    - Clean print stylesheets for essays.
+    - `didxa archive` CLI command exporting a self-contained offline snapshot of any portal (complementing Git + R2 backups).
+  - **v0.1 MVP portals:**
+    1. **Personal portal:** Blog posts, long-form essays, and software releases.
+    2. **Sister Shroomy portal:** Visually distinct nonprofit theme + at least 1 working `layout: canvas` **immersive prayer room** prototype backed by Cloudflare R2 media.
+  - **v0.2 backlog:** Linguistic Projects portal (with custom `remark` AST plugins for interlinear glosses / IPA blocks), static full-text search (Pagefind), and optional lightweight Git-backed browser/iPad drafting UI.
+- **Consequences:**
+  - Every core architectural pillar (`ADR-001`–`ADR-006`) is proven end-to-end in v0.1 with real content.
+  - Track `D0` is complete; implementation Track `D1` (Core Engine & Custom Markdown Pipeline) is unblocked.
+
+
 
 
 

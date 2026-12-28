@@ -10,13 +10,13 @@ tracks:
     owner: null
     priority: 1
     mode: interactive
-    status: in_progress
+    status: done
     depends_on: []
     started_at: "2026-12-27"
-    last_updated_at: "2026-12-28T20:31:00Z"
-    completed_at: null
-    progress_pct: 88
-    current_step: "D0-7: Long-Term Sustainability & v0.1 MVP Scope"
+    last_updated_at: "2026-12-28T20:40:00Z"
+    completed_at: "2026-12-28"
+    progress_pct: 100
+    current_step: "Completed"
     blockers: []
     milestones:
       - item: "Capture vision & open design roadmap in docs/spec.md"
@@ -34,7 +34,7 @@ tracks:
       - item: "D0-6: Settle Hosting, Domains & Cost/Sovereignty Strategy"
         done: true
       - item: "D0-7: Settle Long-Term Sustainability & v0.1 MVP Scope"
-        done: false
+        done: true
     inputs:
       - README.md
       - docs/spec.md
@@ -54,14 +54,14 @@ tracks:
     owner: null
     priority: 2
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D0]
     started_at: null
-    last_updated_at: null
+    last_updated_at: "2026-12-28T20:40:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D0"
-    blockers: ["Waiting on D0 design decisions"]
+    current_step: "Ready to start"
+    blockers: []
     milestones:
       - item: "Scaffold engine repository structure & toolchain"
         done: false
@@ -92,8 +92,8 @@ tracks:
     last_updated_at: null
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D0, D1"
-    blockers: ["Waiting on D0, D1"]
+    current_step: "Blocked on D1"
+    blockers: ["Waiting on D1"]
     milestones:
       - item: "Implement portal configuration & isolation contract"
         done: false
@@ -122,8 +122,8 @@ tracks:
     last_updated_at: null
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D0, D1"
-    blockers: ["Waiting on D0, D1"]
+    current_step: "Blocked on D1"
+    blockers: ["Waiting on D1"]
     milestones:
       - item: "Implement interactive page/island embedding & asset bundling"
         done: false
@@ -151,8 +151,8 @@ tracks:
     last_updated_at: null
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D0, D2"
-    blockers: ["Waiting on D0, D2"]
+    current_step: "Blocked on D2"
+    blockers: ["Waiting on D2"]
     milestones:
       - item: "Provision hosting & DNS/domain routing per D0-6"
         done: false
