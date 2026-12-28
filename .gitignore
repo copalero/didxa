@@ -1,0 +1,6 @@
+node_modules/
+dist/
+dist-engine/
+.didxa-cache/
+*.tgz
+.DS_Store

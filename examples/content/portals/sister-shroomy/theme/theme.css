@@ -1,0 +1,52 @@
+@layer theme {
+  :root {
+    --dx-bg: #111311;
+    --dx-surface: #1b201b;
+    --dx-fg: #eceae2;
+    --dx-muted: #a6a398;
+    --dx-accent: #d9a05b;
+    --dx-border: #2a312a;
+    --dx-font-heading: "Garamond", "Times New Roman", serif;
+    --dx-font-body: system-ui, -apple-system, sans-serif;
+  }
+
+  .prayer-stage {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    background: radial-gradient(circle at 50% 35%, #26221b 0%, #111311 70%);
+    text-align: center;
+  }
+
+  .prayer-card {
+    max-width: 34rem;
+    padding: 2.5rem 2rem;
+    border: 1px solid var(--dx-border);
+    border-radius: 16px;
+    background: rgba(17, 19, 17, 0.72);
+    backdrop-filter: blur(8px);
+  }
+
+  .prayer-controls {
+    margin-top: 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .prayer-btn {
+    cursor: pointer;
+    border: 1px solid var(--dx-accent);
+    background: transparent;
+    color: var(--dx-fg);
+    padding: 0.6rem 1.15rem;
+    border-radius: 999px;
+    font: inherit;
+  }
+
+  .prayer-btn:hover {
+    background: rgba(217, 160, 91, 0.16);
+  }
+}

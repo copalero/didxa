@@ -1,0 +1,209 @@
+/* Didxa Layer-1 Neutral Semantic Primitives (ADR-005)
+ * Portals override tokens and visual grammar in @layer theme and @layer overrides.
+ */
+@layer base, primitives, theme, overrides;
+
+@layer base {
+  :root {
+    --dx-bg: #fafaf8;
+    --dx-surface: #f2f1ec;
+    --dx-fg: #181816;
+    --dx-muted: #5a5953;
+    --dx-accent: #2c4c7e;
+    --dx-border: #dedcd3;
+    --dx-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --dx-font-heading: Georgia, "Times New Roman", serif;
+    --dx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --dx-measure: 68ch;
+    --dx-space: 1.5rem;
+    --dx-radius: 6px;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--dx-bg);
+    color: var(--dx-fg);
+    font-family: var(--dx-font-body);
+    line-height: 1.7;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  a {
+    color: var(--dx-accent);
+    text-underline-offset: 0.18em;
+  }
+
+  img, video, svg {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer primitives {
+  .dx-shell {
+    width: min(100% - 2 * var(--dx-space), 52rem);
+    margin-inline: auto;
+  }
+
+  .dx-header {
+    padding-block: 1.75rem 1.25rem;
+    border-bottom: 1px solid var(--dx-border);
+  }
+
+  .dx-header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .dx-brand {
+    font-family: var(--dx-font-heading);
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--dx-fg);
+  }
+
+  .dx-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.15rem;
+    font-size: 0.95rem;
+  }
+
+  .dx-nav a {
+    text-decoration: none;
+    color: var(--dx-muted);
+  }
+
+  .dx-nav a:hover {
+    color: var(--dx-fg);
+    text-decoration: underline;
+  }
+
+  .dx-main {
+    flex: 1;
+    padding-block: 2.5rem 4rem;
+  }
+
+  .dx-prose {
+    max-width: var(--dx-measure);
+  }
+
+  .dx-prose h1, .dx-prose h2, .dx-prose h3 {
+    font-family: var(--dx-font-heading);
+    line-height: 1.25;
+    margin-top: 2rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .dx-prose h1 {
+    font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+    margin-top: 0;
+  }
+
+  .dx-meta {
+    color: var(--dx-muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+  }
+
+  .dx-badge {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--dx-border);
+    border-radius: var(--dx-radius);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .dx-prose blockquote {
+    margin-inline: 0;
+    padding: 0.25rem 1.25rem;
+    border-left: 3px solid var(--dx-accent);
+    color: var(--dx-muted);
+  }
+
+  .dx-prose pre {
+    padding: 1rem 1.25rem;
+    background: var(--dx-surface);
+    border: 1px solid var(--dx-border);
+    border-radius: var(--dx-radius);
+    overflow-x: auto;
+    font-family: var(--dx-font-mono);
+    font-size: 0.9rem;
+  }
+
+  .dx-prose code {
+    font-family: var(--dx-font-mono);
+    font-size: 0.9em;
+  }
+
+  .dx-list {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .dx-list-item {
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid var(--dx-border);
+  }
+
+  .dx-list-title {
+    font-family: var(--dx-font-heading);
+    font-size: 1.25rem;
+    text-decoration: none;
+    color: var(--dx-fg);
+  }
+
+  .dx-list-title:hover {
+    color: var(--dx-accent);
+  }
+
+  .dx-footer {
+    border-top: 1px solid var(--dx-border);
+    padding-block: 1.75rem;
+    color: var(--dx-muted);
+    font-size: 0.88rem;
+  }
+
+  /* Full-bleed Canvas Mode for immersive experiences (ADR-005) */
+  body.dx-canvas {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+}
+
+@media print {
+  .dx-header, .dx-footer, .dx-nav {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .dx-prose {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,12 @@
+@layer theme {
+  :root {
+    --dx-bg: #f9f6ef;
+    --dx-surface: #efe9dc;
+    --dx-fg: #1d1a16;
+    --dx-muted: #665f54;
+    --dx-accent: #8b3a2b;
+    --dx-border: #ddd4c2;
+    --dx-font-heading: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --dx-font-body: "Charter", Georgia, serif;
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "name": "didxa",
+  "version": "0.1.0",
+  "description": "Didxa — a self-owned, minimalistic, multi-portal publishing system",
+  "type": "module",
+  "bin": {
+    "didxa": "./dist-engine/cli/index.js"
+  },
+  "exports": {
+    ".": "./dist-engine/index.js",
+    "./jsx-runtime": "./dist-engine/render/jsx-runtime.js"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build:engine": "tsc && cp src/render/base.css dist-engine/render/base.css",
+    "test": "vitest run",
+    "didxa": "tsx src/cli/index.ts",
+    "demo:build": "tsx src/cli/index.ts build --content examples/content --out dist",
+    "demo:check": "tsx src/cli/index.ts check --content examples/content --out dist"
+  },
+  "dependencies": {
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
+    "vite": "^6.2.0"
+  },
+  "devDependencies": {
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  }
+}

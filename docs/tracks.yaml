@@ -54,27 +54,40 @@ tracks:
     owner: null
     priority: 2
     mode: interactive
-    status: in_progress
+    status: done
     depends_on: [D0]
     started_at: "2026-12-28"
-    last_updated_at: "2026-12-28T20:43:00Z"
-    completed_at: null
-    progress_pct: 10
-    current_step: "Scaffolding TypeScript engine repository structure & toolchain"
+    last_updated_at: "2026-12-28T20:47:00Z"
+    completed_at: "2026-12-28"
+    progress_pct: 100
+    current_step: "Completed"
     blockers: []
     milestones:
       - item: "Scaffold engine repository structure & toolchain"
-        done: false
+        done: true
       - item: "Implement custom Markdown parser/AST renderer & frontmatter validator"
-        done: false
+        done: true
       - item: "Implement persistent URL router & redirect manifest checker"
-        done: false
+        done: true
       - item: "Add automated tests & link/URL integrity checks"
-        done: false
+        done: true
     inputs:
       - docs/spec.md
       - docs/decisions.md
-    outputs: []
+    outputs:
+      - package.json
+      - tsconfig.json
+      - src/types.ts
+      - src/render/jsx-runtime.ts
+      - src/render/base.css
+      - src/render/layouts.tsx
+      - src/markdown/pipeline.ts
+      - src/router/urls.ts
+      - src/feeds/generators.ts
+      - src/builder/build.ts
+      - src/cli/index.ts
+      - examples/content/portals/
+      - tests/engine.test.ts
     brief: >
       Build Didxa's core publishing engine, custom Markdown-to-HTML rendering
       pipeline, and persistent URL/redirect guarantees per docs/spec.md and
@@ -86,14 +99,14 @@ tracks:
     owner: null
     priority: 3
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D0, D1]
     started_at: null
-    last_updated_at: null
+    last_updated_at: "2026-12-28T20:47:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D1"
-    blockers: ["Waiting on D1"]
+    current_step: "Ready to start"
+    blockers: []
     milestones:
       - item: "Implement portal configuration & isolation contract"
         done: false
@@ -116,14 +129,14 @@ tracks:
     owner: null
     priority: 4
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D0, D1]
     started_at: null
-    last_updated_at: null
+    last_updated_at: "2026-12-28T20:47:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D1"
-    blockers: ["Waiting on D1"]
+    current_step: "Ready to start"
+    blockers: []
     milestones:
       - item: "Implement interactive page/island embedding & asset bundling"
         done: false

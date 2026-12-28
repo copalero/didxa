@@ -1,0 +1,211 @@
+import { h, Fragment, raw, renderHtmlDocument, type SafeHtml } from './jsx-runtime.js';
+import type { CompiledDocument, PortalConfig } from '../types.js';
+
+function joinBaseUrl(baseUrl: string, pathname: string): string {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
+  return `${cleanBase}${cleanPath}`;
+}
+
+export interface PageShellProps {
+  portal: PortalConfig;
+  title: string;
+  description?: string;
+  canonicalPath: string;
+  hasPortalThemeCss: boolean;
+  bodyClass?: string;
+  islandScriptUrl?: string;
+  islandStyleUrls?: string[];
+  children?: SafeHtml;
+}
+
+export function HtmlDocument(props: PageShellProps): SafeHtml {
+  const {
+    portal,
+    title,
+    description,
+    canonicalPath,
+    hasPortalThemeCss,
+    bodyClass,
+    islandScriptUrl,
+    islandStyleUrls,
+    children,
+  } = props;
+  const fullTitle = title === portal.title ? portal.title : `${title} — ${portal.title}`;
+  const canonicalUrl = joinBaseUrl(portal.baseUrl, canonicalPath);
+  const desc = description ?? portal.description;
+
+  return (
+    <html lang={portal.language ?? 'en'}>
+      <head>
+        <meta charSet="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{fullTitle}</title>
+        <meta name="description" content={desc} />
+        <link rel="canonical" href={canonicalUrl} />
+        <meta property="og:title" content={fullTitle} />
+        <meta property="og:description" content={desc} />
+        <meta property="og:url" content={canonicalUrl} />
+        <meta property="og:site_name" content={portal.title} />
+        <link rel="alternate" type="application/atom+xml" title={`${portal.title} (Atom)`} href="/feed.xml" />
+        <link rel="alternate" type="application/feed+json" title={`${portal.title} (JSON)`} href="/feed.json" />
+        <link rel="stylesheet" href="/assets/base.css" />
+        {hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
+        {islandStyleUrls?.map((href) => (
+          <link rel="stylesheet" href={href} />
+        ))}
+      </head>
+      <body className={bodyClass}>
+        {children}
+        {islandScriptUrl ? <script type="module" src={islandScriptUrl}></script> : null}
+      </body>
+    </html>
+  );
+}
+
+export function PortalChrome(props: {
+  portal: PortalConfig;
+  children?: SafeHtml;
+}): SafeHtml {
+  const { portal, children } = props;
+  const nav = portal.nav ?? [
+    { label: 'Home', href: '/' },
+    { label: 'Essays', href: '/essays/' },
+    { label: 'Posts', href: '/posts/' },
+    { label: 'Releases', href: '/releases/' },
+    { label: 'Feed', href: '/feed.xml' },
+  ];
+
+  return (
+    <>
+      <header className="dx-header">
+        <div className="dx-shell dx-header-inner">
+          <a className="dx-brand" href="/">
+            {portal.title}
+          </a>
+          <nav className="dx-nav" aria-label="Primary">
+            {nav.map((item) => (
+              <a href={item.href}>{item.label}</a>
+            ))}
+          </nav>
+        </div>
+      </header>
+      <main className="dx-main">
+        <div className="dx-shell">{children}</div>
+      </main>
+      <footer className="dx-footer">
+        <div className="dx-shell">
+          <p>{portal.footerNote ?? `${portal.title} — Published with Didxa.`}</p>
+        </div>
+      </footer>
+    </>
+  );
+}
+
+export function renderDocumentPage(
+  portal: PortalConfig,
+  doc: CompiledDocument,
+  hasPortalThemeCss: boolean
+): string {
+  const { frontmatter, html, readingTimeMinutes } = doc;
+
+  // Full-bleed Canvas Mode (ADR-005): zero portal chrome for immersive pages
+  if (frontmatter.layout === 'canvas') {
+    return renderHtmlDocument(
+      <HtmlDocument
+        portal={portal}
+        title={frontmatter.title}
+        description={frontmatter.summary}
+        canonicalPath={doc.url}
+        hasPortalThemeCss={hasPortalThemeCss}
+        bodyClass="dx-canvas"
+        islandScriptUrl={doc.islandScriptUrl}
+        islandStyleUrls={doc.islandStyleUrls}
+      >
+        <main id="didxa-canvas-root" data-portal={portal.id} data-slug={frontmatter.slug}>
+          {raw(html)}
+        </main>
+      </HtmlDocument>
+    );
+  }
+
+  return renderHtmlDocument(
+    <HtmlDocument
+      portal={portal}
+      title={frontmatter.title}
+      description={frontmatter.summary}
+      canonicalPath={doc.url}
+      hasPortalThemeCss={hasPortalThemeCss}
+      islandScriptUrl={doc.islandScriptUrl}
+      islandStyleUrls={doc.islandStyleUrls}
+    >
+      <PortalChrome portal={portal}>
+        <article className="dx-prose">
+          <h1>{frontmatter.title}</h1>
+          <div className="dx-meta">
+            <span className="dx-badge">{frontmatter.kind}</span>
+            {frontmatter.project && frontmatter.version ? (
+              <span>
+                {frontmatter.project} {frontmatter.version}
+              </span>
+            ) : null}
+            {frontmatter.publishedAt ? <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time> : null}
+            <span>{readingTimeMinutes} min read</span>
+          </div>
+          {raw(html)}
+        </article>
+      </PortalChrome>
+    </HtmlDocument>
+  );
+}
+
+export function renderListingPage(
+  portal: PortalConfig,
+  title: string,
+  intro: string,
+  canonicalPath: string,
+  docs: CompiledDocument[],
+  hasPortalThemeCss: boolean
+): string {
+  return renderHtmlDocument(
+    <HtmlDocument
+      portal={portal}
+      title={title}
+      description={intro}
+      canonicalPath={canonicalPath}
+      hasPortalThemeCss={hasPortalThemeCss}
+    >
+      <PortalChrome portal={portal}>
+        <section className="dx-prose">
+          <h1>{title}</h1>
+          <p>{intro}</p>
+          {docs.length === 0 ? (
+            <p>Nothing published here yet.</p>
+          ) : (
+            <ul className="dx-list">
+              {docs.map((doc) => (
+                <li className="dx-list-item">
+                  <a className="dx-list-title" href={doc.url}>
+                    {doc.frontmatter.title}
+                  </a>
+                  <div className="dx-meta" style="margin-bottom: 0.35rem; margin-top: 0.35rem;">
+                    <span className="dx-badge">{doc.frontmatter.kind}</span>
+                    {doc.frontmatter.publishedAt ? (
+                      <time dateTime={doc.frontmatter.publishedAt}>{doc.frontmatter.publishedAt}</time>
+                    ) : null}
+                    {doc.frontmatter.project && doc.frontmatter.version ? (
+                      <span>
+                        {doc.frontmatter.project} {doc.frontmatter.version}
+                      </span>
+                    ) : null}
+                  </div>
+                  {doc.frontmatter.summary ? <p style="margin: 0.35rem 0 0;">{doc.frontmatter.summary}</p> : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </PortalChrome>
+    </HtmlDocument>
+  );
+}

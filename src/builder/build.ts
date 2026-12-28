@@ -1,0 +1,405 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import yaml from 'js-yaml';
+import { build as viteBuild } from 'vite';
+import { renderMarkdownFile, type MarkdownRenderOptions } from '../markdown/pipeline.js';
+import { renderDocumentPage, renderListingPage } from '../render/layouts.js';
+import {
+  checkInternalLinks,
+  formatCloudflareRedirects,
+  loadRedirects,
+  loadUrlLedger,
+  normalizeUrlPath,
+  resolveCanonicalUrl,
+  urlPathToOutputFile,
+  validateUrlPersistence,
+  writeUrlLedger,
+} from '../router/urls.js';
+import { generateAtomFeed, generateJsonFeed, generateSitemap } from '../feeds/generators.js';
+import type {
+  CheckIssue,
+  CompiledDocument,
+  PortalBuildResult,
+  PortalConfig,
+  RedirectRule,
+} from '../types.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const BASE_CSS_PATH = path.resolve(__dirname, '../render/base.css');
+
+async function exists(p: string): Promise<boolean> {
+  try {
+    await fs.access(p);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function walkFiles(dir: string): Promise<string[]> {
+  if (!(await exists(dir))) return [];
+  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const results: string[] = [];
+  for (const entry of entries) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...(await walkFiles(full)));
+    } else {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+async function copyDir(src: string, dest: string): Promise<void> {
+  if (!(await exists(src))) return;
+  await fs.mkdir(dest, { recursive: true });
+  const entries = await fs.readdir(src, { withFileTypes: true });
+  for (const entry of entries) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      await copyDir(srcPath, destPath);
+    } else {
+      await fs.copyFile(srcPath, destPath);
+    }
+  }
+}
+
+export async function loadPortalConfig(portalDir: string): Promise<PortalConfig> {
+  const configPath = path.join(portalDir, 'portal.yaml');
+  const raw = await fs.readFile(configPath, 'utf8');
+  const data = yaml.load(raw) as Record<string, unknown>;
+  if (!data || typeof data !== 'object') {
+    throw new Error(`Invalid portal.yaml in ${portalDir}`);
+  }
+  const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : path.basename(portalDir);
+  const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : id;
+  const baseUrl = typeof data.baseUrl === 'string' && data.baseUrl.trim() ? data.baseUrl.trim() : '';
+  if (!baseUrl) {
+    throw new Error(`portal.yaml in ${portalDir} must define "baseUrl" (ADR-003).`);
+  }
+  return {
+    id,
+    title,
+    tagline: typeof data.tagline === 'string' ? data.tagline : '',
+    description: typeof data.description === 'string' ? data.description : '',
+    baseUrl,
+    language: typeof data.language === 'string' ? data.language : 'en',
+    author: typeof data.author === 'string' ? data.author : undefined,
+    nav: Array.isArray(data.nav) ? (data.nav as PortalConfig['nav']) : undefined,
+    footerNote: typeof data.footerNote === 'string' ? data.footerNote : undefined,
+    colorScheme:
+      data.colorScheme === 'light' || data.colorScheme === 'dark' || data.colorScheme === 'auto'
+        ? data.colorScheme
+        : 'auto',
+  };
+}
+
+async function bundleIsland(
+  entryPath: string,
+  portalOutDir: string,
+  islandId: string
+): Promise<{ scriptUrl: string; styleUrls: string[] }> {
+  const islandOutDir = path.join(portalOutDir, 'assets', 'islands', islandId);
+  await fs.mkdir(islandOutDir, { recursive: true });
+
+  await viteBuild({
+    configFile: false,
+    logLevel: 'silent',
+    build: {
+      outDir: islandOutDir,
+      emptyOutDir: true,
+      lib: {
+        entry: entryPath,
+        formats: ['es'],
+        fileName: () => 'index.js',
+      },
+      rollupOptions: {
+        output: {
+          assetFileNames: '[name][extname]',
+        },
+      },
+    },
+  });
+
+  const producedFiles = await walkFiles(islandOutDir);
+  const styleUrls = producedFiles
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => `/assets/islands/${islandId}/${path.basename(f)}`);
+
+  return {
+    scriptUrl: `/assets/islands/${islandId}/index.js`,
+    styleUrls,
+  };
+}
+
+export interface BuildOptions {
+  contentRoot: string;
+  outRoot: string;
+  portalId?: string;
+  includeDrafts?: boolean;
+  updateLedger?: boolean;
+  markdownOptions?: MarkdownRenderOptions;
+}
+
+export async function buildPortal(
+  portalDir: string,
+  outDir: string,
+  options: {
+    includeDrafts?: boolean;
+    updateLedger?: boolean;
+    markdownOptions?: MarkdownRenderOptions;
+  } = {}
+): Promise<PortalBuildResult> {
+  const portal = await loadPortalConfig(portalDir);
+  const issues: CheckIssue[] = [];
+
+  await fs.rm(outDir, { recursive: true, force: true });
+  await fs.mkdir(path.join(outDir, 'assets'), { recursive: true });
+
+  // Copy Layer-1 base.css
+  await fs.copyFile(BASE_CSS_PATH, path.join(outDir, 'assets', 'base.css'));
+
+  // Copy optional Layer-2 portal theme.css, fonts, and static assets
+  const themeDir = path.join(portalDir, 'theme');
+  const themeCssPath = path.join(themeDir, 'theme.css');
+  const hasPortalThemeCss = await exists(themeCssPath);
+  if (hasPortalThemeCss) {
+    await fs.copyFile(themeCssPath, path.join(outDir, 'assets', 'theme.css'));
+  }
+  await copyDir(path.join(themeDir, 'fonts'), path.join(outDir, 'assets', 'fonts'));
+  await copyDir(path.join(portalDir, 'static'), outDir);
+
+  // Compile all Markdown content
+  const contentDir = path.join(portalDir, 'content');
+  const allFiles = await walkFiles(contentDir);
+  const mdFiles = allFiles.filter((f) => f.endsWith('.md')).sort();
+
+  const documents: CompiledDocument[] = [];
+  const seenUrls = new Set<string>();
+  const aliasRedirects: RedirectRule[] = [];
+
+  for (const filePath of mdFiles) {
+    const rawContent = await fs.readFile(filePath, 'utf8');
+    const parsed = await renderMarkdownFile(rawContent, filePath, options.markdownOptions);
+
+    if (parsed.frontmatter.draft && !options.includeDrafts) {
+      continue;
+    }
+
+    const url = resolveCanonicalUrl(parsed.frontmatter);
+    if (seenUrls.has(url)) {
+      issues.push({
+        level: 'error',
+        code: 'DUPLICATE_URL',
+        message: `Duplicate canonical URL "${url}" in portal "${portal.id}" (${filePath}).`,
+        file: filePath,
+      });
+      continue;
+    }
+    seenUrls.add(url);
+
+    let islandScriptUrl: string | undefined;
+    let islandStyleUrls: string[] | undefined;
+
+    if (parsed.frontmatter.island) {
+      const islandEntry = path.resolve(portalDir, parsed.frontmatter.island);
+      if (!(await exists(islandEntry))) {
+        issues.push({
+          level: 'error',
+          code: 'MISSING_ISLAND_ENTRY',
+          message: `Island entry "${parsed.frontmatter.island}" referenced by ${filePath} does not exist.`,
+          file: filePath,
+        });
+      } else {
+        const bundled = await bundleIsland(islandEntry, outDir, parsed.frontmatter.slug);
+        islandScriptUrl = bundled.scriptUrl;
+        islandStyleUrls = bundled.styleUrls;
+      }
+    }
+
+    if (parsed.frontmatter.aliases) {
+      for (const alias of parsed.frontmatter.aliases) {
+        aliasRedirects.push({ from: normalizeUrlPath(alias), to: url, status: 301 });
+      }
+    }
+
+    documents.push({
+      portalId: portal.id,
+      sourcePath: filePath,
+      frontmatter: parsed.frontmatter,
+      url,
+      html: parsed.html,
+      plainText: parsed.plainText,
+      wordCount: parsed.wordCount,
+      readingTimeMinutes: parsed.readingTimeMinutes,
+      islandScriptUrl,
+      islandStyleUrls,
+    });
+  }
+
+  // Sort documents newest-first by publishedAt
+  documents.sort((a, b) => {
+    const da = a.frontmatter.publishedAt ?? '';
+    const db = b.frontmatter.publishedAt ?? '';
+    return db.localeCompare(da);
+  });
+
+  const renderedPages: Array<{ url: string; html: string }> = [];
+  const validPaths = new Set<string>([
+    '/assets/base.css',
+    '/feed.xml',
+    '/feed.json',
+    '/sitemap.xml',
+  ]);
+  if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
+
+  // Render individual document pages
+  for (const doc of documents) {
+    const html = renderDocumentPage(portal, doc, hasPortalThemeCss);
+    const outFile = urlPathToOutputFile(outDir, doc.url);
+    await fs.mkdir(path.dirname(outFile), { recursive: true });
+    await fs.writeFile(outFile, html, 'utf8');
+    renderedPages.push({ url: doc.url, html });
+    validPaths.add(normalizeUrlPath(doc.url));
+  }
+
+  // Render home page (unless a custom page with slug: index exists)
+  if (!seenUrls.has('/')) {
+    const homeDocs = documents.filter((d) => d.frontmatter.kind !== 'page');
+    const homeHtml = renderListingPage(
+      portal,
+      portal.title,
+      portal.tagline || portal.description,
+      '/',
+      homeDocs,
+      hasPortalThemeCss
+    );
+    await fs.writeFile(path.join(outDir, 'index.html'), homeHtml, 'utf8');
+    renderedPages.push({ url: '/', html: homeHtml });
+    validPaths.add('/');
+  }
+
+  // Render section listing pages (/essays/, /posts/, /releases/, /rooms/)
+  const sections: Array<{ kind: CompiledDocument['frontmatter']['kind']; url: string; title: string; intro: string }> = [
+    { kind: 'essay', url: '/essays/', title: 'Essays', intro: 'Long-form essays and reflections.' },
+    { kind: 'post', url: '/posts/', title: 'Posts', intro: 'Notes, updates, and dispatches.' },
+    { kind: 'release', url: '/releases/', title: 'Software Releases', intro: 'Versioned releases and changelogs.' },
+    { kind: 'room', url: '/rooms/', title: 'Immersive Rooms', intro: 'Interactive multimedia spaces.' },
+  ];
+
+  for (const section of sections) {
+    const sectionDocs = documents.filter((d) => d.frontmatter.kind === section.kind);
+    if (sectionDocs.length === 0 && !portal.nav?.some((n) => normalizeUrlPath(n.href) === section.url)) {
+      continue;
+    }
+    if (seenUrls.has(section.url)) continue;
+    const html = renderListingPage(
+      portal,
+      section.title,
+      section.intro,
+      section.url,
+      sectionDocs,
+      hasPortalThemeCss
+    );
+    const outFile = urlPathToOutputFile(outDir, section.url);
+    await fs.mkdir(path.dirname(outFile), { recursive: true });
+    await fs.writeFile(outFile, html, 'utf8');
+    renderedPages.push({ url: section.url, html });
+    validPaths.add(section.url);
+  }
+
+  // Generate feeds & sitemap (ADR-007)
+  const publishedUrls = renderedPages.map((p) => normalizeUrlPath(p.url));
+  await fs.writeFile(path.join(outDir, 'feed.xml'), generateAtomFeed(portal, documents), 'utf8');
+  await fs.writeFile(path.join(outDir, 'feed.json'), generateJsonFeed(portal, documents), 'utf8');
+  await fs.writeFile(path.join(outDir, 'sitemap.xml'), generateSitemap(portal, publishedUrls), 'utf8');
+
+  // Load redirects.yaml + frontmatter aliases & emit Cloudflare _redirects
+  const fileRedirects = await loadRedirects(path.join(portalDir, 'redirects.yaml'));
+  const redirects = [...fileRedirects, ...aliasRedirects];
+  if (redirects.length > 0) {
+    await fs.writeFile(
+      path.join(outDir, '_redirects'),
+      formatCloudflareRedirects(redirects),
+      'utf8'
+    );
+  }
+
+  // Enforce URL ledger persistence (ADR-003)
+  const ledgerPath = path.join(portalDir, 'url-ledger.json');
+  const previousLedger = await loadUrlLedger(ledgerPath);
+  issues.push(...validateUrlPersistence(previousLedger, publishedUrls, redirects));
+
+  // Add static assets to validPaths before checking internal links
+  const allOutputFiles = await walkFiles(outDir);
+  for (const f of allOutputFiles) {
+    const rel = '/' + path.relative(outDir, f).split(path.sep).join('/');
+    validPaths.add(rel);
+  }
+  issues.push(...checkInternalLinks(renderedPages, validPaths, redirects));
+
+  // Optionally update url-ledger.json when build has zero errors
+  const hasErrors = issues.some((i) => i.level === 'error');
+  if (options.updateLedger && !hasErrors) {
+    await writeUrlLedger(ledgerPath, portal.id, publishedUrls);
+  }
+
+  return {
+    portal,
+    outDir,
+    documents,
+    publishedUrls,
+    redirects,
+    issues,
+  };
+}
+
+export async function discoverPortals(contentRoot: string): Promise<string[]> {
+  const portalsRoot = path.join(contentRoot, 'portals');
+  if (!(await exists(portalsRoot))) {
+    throw new Error(`No "portals/" directory found under ${contentRoot}`);
+  }
+  const entries = await fs.readdir(portalsRoot, { withFileTypes: true });
+  const portalDirs: string[] = [];
+  for (const entry of entries) {
+    if (entry.isDirectory()) {
+      const candidate = path.join(portalsRoot, entry.name);
+      if (await exists(path.join(candidate, 'portal.yaml'))) {
+        portalDirs.push(candidate);
+      }
+    }
+  }
+  return portalDirs.sort();
+}
+
+export async function buildAllPortals(options: BuildOptions): Promise<PortalBuildResult[]> {
+  const portalDirs = await discoverPortals(options.contentRoot);
+  const selected = options.portalId
+    ? portalDirs.filter((d) => path.basename(d) === options.portalId)
+    : portalDirs;
+
+  if (selected.length === 0) {
+    throw new Error(
+      options.portalId
+        ? `Portal "${options.portalId}" not found under ${path.join(options.contentRoot, 'portals')}`
+        : `No portals with portal.yaml found under ${path.join(options.contentRoot, 'portals')}`
+    );
+  }
+
+  const results: PortalBuildResult[] = [];
+  for (const portalDir of selected) {
+    const id = path.basename(portalDir);
+    const outDir = path.join(options.outRoot, id);
+    results.push(
+      await buildPortal(portalDir, outDir, {
+        includeDrafts: options.includeDrafts,
+        updateLedger: options.updateLedger,
+        markdownOptions: options.markdownOptions,
+      })
+    );
+  }
+  return results;
+}

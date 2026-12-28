@@ -1,0 +1,4 @@
+redirects:
+  - from: /old-about/
+    to: /essays/why-self-owned-publishing/
+    status: 301

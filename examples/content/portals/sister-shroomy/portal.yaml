@@ -1,0 +1,17 @@
+id: sister-shroomy
+title: Sister Shroomy
+tagline: A quiet sanctuary for reflection, community care, and contemplative spaces.
+description: Sister Shroomy — nonprofit contemplative portal and immersive prayer rooms.
+baseUrl: https://shroomy.example.org
+language: en
+colorScheme: dark
+nav:
+  - label: Sanctuary
+    href: /
+  - label: Prayer Room
+    href: /rooms/prayer-room/
+  - label: Notes
+    href: /posts/
+  - label: Feed
+    href: /feed.xml
+footerNote: Sister Shroomy — A quiet, independent space.

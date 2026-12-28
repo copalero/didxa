@@ -1,0 +1,19 @@
+id: personal
+title: Lorenzo's Notebook
+tagline: Essays, field notes, and software releases.
+description: Personal essays, blog posts, and self-owned software releases published with Didxa.
+baseUrl: https://lorenzo.example.org
+language: en
+author: Lorenzo
+nav:
+  - label: Home
+    href: /
+  - label: Essays
+    href: /essays/
+  - label: Posts
+    href: /posts/
+  - label: Releases
+    href: /releases/
+  - label: Feed
+    href: /feed.xml
+footerNote: Self-owned and published with Didxa.
