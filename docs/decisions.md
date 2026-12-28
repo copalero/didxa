@@ -77,6 +77,24 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
 - **Follow-up Flags:**
   - `P2` (Revisit in `D0-7` / v0.2): Author in standard Markdown files + YAML frontmatter for v0.1; optionally add a lightweight Git-backed browser/iPad drafting UI later.
 
+---
+
+## ADR-005: Layered Theme Architecture, Full-Bleed Canvas Mode & Self-Hosted Fonts (`D0-5`)
+- **Date:** 2026-12-28
+- **Status:** Accepted
+- **Context:** Each persona/portal (Sister Shroomy, linguistic projects, personal essays/software releases) requires a distinct visual presentation—including full-viewport immersive experiences like prayer rooms—without duplicating core publishing primitives or locking into a trend-bound CSS framework.
+- **Decision:** Adopt **Option A — Layered Theme Architecture** using native modern CSS (`@layer`, CSS custom properties, container queries):
+  - **Layer 1 (Core Primitives):** Minimal, visually neutral semantic HTML and baseline styles for essays, footnotes, code blocks, software releases, linguistic interlinear glosses, and print stylesheets.
+  - **Layer 2 (Portal Theme):** Each portal (`portals/<id>/theme/`) defines its own CSS design tokens (typography, palette, spacing, light/dark mood) and may override any TSX layout component (home, header/footer, essay reader, indexes) for complete visual divergence.
+  - **Layer 3 (Immersive Canvas Mode):** Any page may specify `layout: canvas` in frontmatter to drop all portal chrome and own 100% of the viewport while retaining canonical URLs, metadata, and Open Graph tags.
+  - **Typography (`P1`):** Self-host WOFF2 fonts per portal (bundled statically with portal assets) for privacy, zero third-party font CDN dependencies, and offline archival durability.
+- **Consequences:**
+  - New portals spin up rapidly with tokens, while flagship personas can look 100% distinct via layout overrides.
+  - Zero CSS framework churn over a 10+ year horizon.
+- **Follow-up Flags:**
+  - `P2` (Revisit in `D2`): Support automatic light/dark mode (`light-dark()` / `prefers-color-scheme`) while allowing individual portals to lock to a deliberate single mood (e.g., warm paper-only or atmospheric dark sanctuary).
+
+
 
 
 
