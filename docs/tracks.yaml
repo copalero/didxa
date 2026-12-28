@@ -99,25 +99,29 @@ tracks:
     owner: null
     priority: 3
     mode: interactive
-    status: in_progress
+    status: done
     depends_on: [D0, D1]
     started_at: "2026-12-28"
-    last_updated_at: "2026-12-28T21:04:00Z"
-    completed_at: null
-    progress_pct: 10
-    current_step: "Sub-agent implementing per-portal TSX layout overrides, self-hosted WOFF2 fonts & mood locking"
+    last_updated_at: "2026-12-28T21:08:00Z"
+    completed_at: "2026-12-28"
+    progress_pct: 100
+    current_step: "Completed"
     blockers: []
     milestones:
       - item: "Implement portal configuration & isolation contract"
-        done: false
+        done: true
       - item: "Implement per-portal theme tokens, layouts & typography"
-        done: false
+        done: true
       - item: "Verify multi-portal builds produce clean, isolated outputs"
-        done: false
+        done: true
     inputs:
       - docs/spec.md
       - docs/decisions.md
-    outputs: []
+    outputs:
+      - src/render/theme.ts
+      - src/render/layouts.tsx
+      - examples/content/portals/sister-shroomy/theme/layouts.ts
+      - tests/theme.test.ts
     brief: >
       Implement Didxa's multi-persona portal system so each persona has an
       independent visual identity, theme, and domain mapping managed from one
@@ -129,25 +133,29 @@ tracks:
     owner: null
     priority: 4
     mode: interactive
-    status: in_progress
+    status: done
     depends_on: [D0, D1]
     started_at: "2026-12-28"
-    last_updated_at: "2026-12-28T21:04:00Z"
-    completed_at: null
-    progress_pct: 10
-    current_step: "Sub-agent implementing R2 media sync, offline archival exporter & enhanced prayer room island"
+    last_updated_at: "2026-12-28T21:08:00Z"
+    completed_at: "2026-12-28"
+    progress_pct: 100
+    current_step: "Completed"
     blockers: []
     milestones:
       - item: "Implement interactive page/island embedding & asset bundling"
-        done: false
+        done: true
       - item: "Build media pipeline (audio, video, high-res visuals)"
-        done: false
+        done: true
       - item: "Prototype first immersive experience (e.g., prayer room)"
-        done: false
+        done: true
     inputs:
       - docs/spec.md
       - docs/decisions.md
-    outputs: []
+    outputs:
+      - src/media/r2.ts
+      - src/archive/snapshot.ts
+      - examples/content/portals/sister-shroomy/islands/prayer-room.ts
+      - tests/media-archive.test.ts
     brief: >
       Build first-class support for complex, dynamic multimedia experiences
       (such as immersive prayer rooms) alongside Markdown pages.
@@ -158,14 +166,14 @@ tracks:
     owner: null
     priority: 5
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D0, D2]
     started_at: null
-    last_updated_at: null
+    last_updated_at: "2026-12-28T21:08:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D2"
-    blockers: ["Waiting on D2"]
+    current_step: "Ready to start"
+    blockers: []
     milestones:
       - item: "Provision hosting & DNS/domain routing per D0-6"
         done: false
@@ -193,8 +201,8 @@ tracks:
     last_updated_at: null
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D2, D3, D4"
-    blockers: ["Waiting on D2, D3, D4"]
+    current_step: "Blocked on D4"
+    blockers: ["Waiting on D4"]
     milestones:
       - item: "Stand up initial portals & themes per D0-7 MVP scope"
         done: false

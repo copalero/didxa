@@ -5,6 +5,7 @@ import yaml from 'js-yaml';
 import { build as viteBuild } from 'vite';
 import { renderMarkdownFile, type MarkdownRenderOptions } from '../markdown/pipeline.js';
 import { renderDocumentPage, renderListingPage } from '../render/layouts.js';
+import { generateFontsCss, loadPortalLayoutOverrides } from '../render/theme.js';
 import {
   checkInternalLinks,
   formatCloudflareRedirects,
@@ -162,14 +163,21 @@ export async function buildPortal(
   // Copy Layer-1 base.css
   await fs.copyFile(BASE_CSS_PATH, path.join(outDir, 'assets', 'base.css'));
 
-  // Copy optional Layer-2 portal theme.css, fonts, and static assets
+  // Copy optional Layer-2 portal theme.css, self-hosted fonts, layout overrides, and static assets
   const themeDir = path.join(portalDir, 'theme');
   const themeCssPath = path.join(themeDir, 'theme.css');
   const hasPortalThemeCss = await exists(themeCssPath);
   if (hasPortalThemeCss) {
     await fs.copyFile(themeCssPath, path.join(outDir, 'assets', 'theme.css'));
   }
-  await copyDir(path.join(themeDir, 'fonts'), path.join(outDir, 'assets', 'fonts'));
+  const fontsDir = path.join(themeDir, 'fonts');
+  await copyDir(fontsDir, path.join(outDir, 'assets', 'fonts'));
+  const fontsCss = await generateFontsCss(fontsDir);
+  const hasFontsCss = fontsCss.length > 0;
+  if (hasFontsCss) {
+    await fs.writeFile(path.join(outDir, 'assets', 'fonts.css'), fontsCss, 'utf8');
+  }
+  const layoutOverrides = await loadPortalLayoutOverrides(portalDir);
   await copyDir(path.join(portalDir, 'static'), outDir);
 
   // Compile all Markdown content
@@ -255,10 +263,11 @@ export async function buildPortal(
     '/sitemap.xml',
   ]);
   if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
+  if (hasFontsCss) validPaths.add('/assets/fonts.css');
 
   // Render individual document pages
   for (const doc of documents) {
-    const html = renderDocumentPage(portal, doc, hasPortalThemeCss);
+    const html = renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss, layoutOverrides);
     const outFile = urlPathToOutputFile(outDir, doc.url);
     await fs.mkdir(path.dirname(outFile), { recursive: true });
     await fs.writeFile(outFile, html, 'utf8');
@@ -275,7 +284,9 @@ export async function buildPortal(
       portal.tagline || portal.description,
       '/',
       homeDocs,
-      hasPortalThemeCss
+      hasPortalThemeCss,
+      hasFontsCss,
+      layoutOverrides
     );
     await fs.writeFile(path.join(outDir, 'index.html'), homeHtml, 'utf8');
     renderedPages.push({ url: '/', html: homeHtml });
@@ -302,7 +313,9 @@ export async function buildPortal(
       section.intro,
       section.url,
       sectionDocs,
-      hasPortalThemeCss
+      hasPortalThemeCss,
+      hasFontsCss,
+      layoutOverrides
     );
     const outFile = urlPathToOutputFile(outDir, section.url);
     await fs.mkdir(path.dirname(outFile), { recursive: true });

@@ -2,25 +2,32 @@
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { buildAllPortals } from '../builder/build.js';
+import { buildAllPortals, discoverPortals } from '../builder/build.js';
+import { archivePortalOutput } from '../archive/snapshot.js';
+import { pushMediaToR2, type R2Config } from '../media/r2.js';
 
 interface CliArgs {
   command: string;
+  subcommand?: string;
   portalId?: string;
   contentRoot: string;
   outRoot: string;
+  archiveDir: string;
   port: number;
   includeDrafts: boolean;
   updateLedger: boolean;
+  dryRun: boolean;
 }
 
 function parseArgs(argv: string[]): CliArgs {
   const positional: string[] = [];
   let contentRoot = process.cwd();
   let outRoot = path.resolve(process.cwd(), 'dist');
+  let archiveDir = path.resolve(process.cwd(), 'archives');
   let port = 4173;
   let includeDrafts = false;
   let updateLedger = false;
+  let dryRun = false;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -28,25 +35,47 @@ function parseArgs(argv: string[]): CliArgs {
       contentRoot = path.resolve(argv[++i]);
     } else if (arg === '--out' && argv[i + 1]) {
       outRoot = path.resolve(argv[++i]);
+    } else if (arg === '--archive-dir' && argv[i + 1]) {
+      archiveDir = path.resolve(argv[++i]);
     } else if (arg === '--port' && argv[i + 1]) {
       port = Number(argv[++i]);
     } else if (arg === '--drafts') {
       includeDrafts = true;
     } else if (arg === '--update-ledger') {
       updateLedger = true;
+    } else if (arg === '--dry-run') {
+      dryRun = true;
     } else if (!arg.startsWith('-')) {
       positional.push(arg);
     }
   }
 
+  const command = positional[0] ?? 'help';
+  if (command === 'media') {
+    return {
+      command,
+      subcommand: positional[1],
+      portalId: positional[2],
+      contentRoot,
+      outRoot,
+      archiveDir,
+      port,
+      includeDrafts,
+      updateLedger,
+      dryRun,
+    };
+  }
+
   return {
-    command: positional[0] ?? 'help',
+    command,
     portalId: positional[1],
     contentRoot,
     outRoot,
+    archiveDir,
     port,
     includeDrafts,
     updateLedger,
+    dryRun,
   };
 }
 
@@ -70,7 +99,6 @@ async function startDevServer(outRoot: string, portalIds: string[], port: number
   const server = http.createServer(async (req, res) => {
     const urlPath = (req.url ?? '/').split('?')[0];
 
-    // Root index shows links to all built portals
     if (urlPath === '/' && portalIds.length > 1) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
       const links = portalIds
@@ -80,7 +108,6 @@ async function startDevServer(outRoot: string, portalIds: string[], port: number
       return;
     }
 
-    // Serve either /<portal>/... or directly from single portal
     let targetFile = path.join(outRoot, urlPath);
     if (portalIds.length === 1 && !urlPath.startsWith(`/${portalIds[0]}/`)) {
       targetFile = path.join(outRoot, portalIds[0], urlPath);
@@ -109,6 +136,22 @@ async function startDevServer(outRoot: string, portalIds: string[], port: number
   });
 }
 
+function readR2ConfigFromEnv(): R2Config {
+  const accountId = process.env.R2_ACCOUNT_ID ?? '';
+  const bucket = process.env.R2_BUCKET ?? '';
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID ?? '';
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY ?? '';
+  const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL ?? '';
+  const endpoint = process.env.R2_ENDPOINT;
+
+  if (!accountId || !bucket || !accessKeyId || !secretAccessKey || !publicBaseUrl) {
+    throw new Error(
+      'Missing R2 environment variables. Required: R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BASE_URL.'
+    );
+  }
+  return { accountId, bucket, accessKeyId, secretAccessKey, publicBaseUrl, endpoint };
+}
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
 
@@ -116,10 +159,53 @@ async function main(): Promise<void> {
     console.log(`Didxa Publishing Engine CLI
 
 Usage:
-  didxa build [portal] [--content <dir>] [--out <dir>] [--drafts] [--update-ledger]
-  didxa check [portal] [--content <dir>] [--out <dir>]
-  didxa dev   [portal] [--content <dir>] [--out <dir>] [--port 4173] [--drafts]
+  didxa build   [portal] [--content <dir>] [--out <dir>] [--drafts] [--update-ledger]
+  didxa check   [portal] [--content <dir>] [--out <dir>]
+  didxa dev     [portal] [--content <dir>] [--out <dir>] [--port 4173] [--drafts]
+  didxa archive [portal] [--content <dir>] [--out <dir>] [--archive-dir <dir>]
+  didxa media push [portal] [--content <dir>] [--dry-run]
 `);
+    return;
+  }
+
+  if (args.command === 'media' && args.subcommand === 'push') {
+    const portalDirs = await discoverPortals(args.contentRoot);
+    const selected = args.portalId
+      ? portalDirs.filter((d) => path.basename(d) === args.portalId)
+      : portalDirs;
+    const config = args.dryRun
+      ? {
+          accountId: process.env.R2_ACCOUNT_ID ?? 'dry-run',
+          bucket: process.env.R2_BUCKET ?? 'dry-run',
+          accessKeyId: process.env.R2_ACCESS_KEY_ID ?? 'dry-run',
+          secretAccessKey: process.env.R2_SECRET_ACCESS_KEY ?? 'dry-run',
+          publicBaseUrl: process.env.R2_PUBLIC_BASE_URL ?? 'https://media.example.org',
+        }
+      : readR2ConfigFromEnv();
+
+    for (const portalDir of selected) {
+      const id = path.basename(portalDir);
+      const mediaDir = path.join(portalDir, 'media');
+      const res = await pushMediaToR2(mediaDir, id, config, { dryRun: args.dryRun });
+      console.log(
+        `[${id}] media push${args.dryRun ? ' (dry-run)' : ''}: ${res.uploaded.length} uploaded, ${res.plan.unchanged.length} unchanged, ${res.plan.deleted.length} removed locally`
+      );
+    }
+    return;
+  }
+
+  if (args.command === 'archive') {
+    const results = await buildAllPortals({
+      contentRoot: args.contentRoot,
+      outRoot: args.outRoot,
+      portalId: args.portalId,
+    });
+    for (const res of results) {
+      const archived = await archivePortalOutput(res.outDir, res.portal.id, args.archiveDir);
+      console.log(
+        `[${res.portal.id}] Archived ${archived.manifest.fileCount} files (${archived.manifest.totalBytes} bytes) -> ${archived.snapshotDir}${archived.tarballPath ? ` (+ ${archived.tarballPath})` : ''}`
+      );
+    }
     return;
   }
 

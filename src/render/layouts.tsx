@@ -1,4 +1,5 @@
 import { h, Fragment, raw, renderHtmlDocument, type SafeHtml } from './jsx-runtime.js';
+import { resolveColorSchemeMeta, type PortalLayoutOverrides } from './theme.js';
 import type { CompiledDocument, PortalConfig } from '../types.js';
 
 function joinBaseUrl(baseUrl: string, pathname: string): string {
@@ -13,6 +14,7 @@ export interface PageShellProps {
   description?: string;
   canonicalPath: string;
   hasPortalThemeCss: boolean;
+  hasFontsCss?: boolean;
   bodyClass?: string;
   islandScriptUrl?: string;
   islandStyleUrls?: string[];
@@ -26,6 +28,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
     description,
     canonicalPath,
     hasPortalThemeCss,
+    hasFontsCss = false,
     bodyClass,
     islandScriptUrl,
     islandStyleUrls,
@@ -34,12 +37,15 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
   const fullTitle = title === portal.title ? portal.title : `${title} — ${portal.title}`;
   const canonicalUrl = joinBaseUrl(portal.baseUrl, canonicalPath);
   const desc = description ?? portal.description;
+  const colorScheme = portal.colorScheme ?? 'auto';
+  const colorSchemeMeta = resolveColorSchemeMeta(colorScheme);
 
   return (
-    <html lang={portal.language ?? 'en'}>
+    <html lang={portal.language ?? 'en'} data-color-scheme={colorScheme}>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content={colorSchemeMeta} />
         <title>{fullTitle}</title>
         <meta name="description" content={desc} />
         <link rel="canonical" href={canonicalUrl} />
@@ -50,6 +56,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         <link rel="alternate" type="application/atom+xml" title={`${portal.title} (Atom)`} href="/feed.xml" />
         <link rel="alternate" type="application/feed+json" title={`${portal.title} (JSON)`} href="/feed.json" />
         <link rel="stylesheet" href="/assets/base.css" />
+        {hasFontsCss ? <link rel="stylesheet" href="/assets/fonts.css" /> : null}
         {hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
         {islandStyleUrls?.map((href) => (
           <link rel="stylesheet" href={href} />
@@ -105,7 +112,9 @@ export function PortalChrome(props: {
 export function renderDocumentPage(
   portal: PortalConfig,
   doc: CompiledDocument,
-  hasPortalThemeCss: boolean
+  hasPortalThemeCss: boolean,
+  hasFontsCss = false,
+  overrides?: PortalLayoutOverrides | null
 ): string {
   const { frontmatter, html, readingTimeMinutes } = doc;
 
@@ -118,6 +127,7 @@ export function renderDocumentPage(
         description={frontmatter.summary}
         canonicalPath={doc.url}
         hasPortalThemeCss={hasPortalThemeCss}
+        hasFontsCss={hasFontsCss}
         bodyClass="dx-canvas"
         islandScriptUrl={doc.islandScriptUrl}
         islandStyleUrls={doc.islandStyleUrls}
@@ -129,6 +139,10 @@ export function renderDocumentPage(
     );
   }
 
+  if (overrides?.renderDocumentPage) {
+    return overrides.renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss);
+  }
+
   return renderHtmlDocument(
     <HtmlDocument
       portal={portal}
@@ -136,6 +150,7 @@ export function renderDocumentPage(
       description={frontmatter.summary}
       canonicalPath={doc.url}
       hasPortalThemeCss={hasPortalThemeCss}
+      hasFontsCss={hasFontsCss}
       islandScriptUrl={doc.islandScriptUrl}
       islandStyleUrls={doc.islandStyleUrls}
     >
@@ -165,8 +180,22 @@ export function renderListingPage(
   intro: string,
   canonicalPath: string,
   docs: CompiledDocument[],
-  hasPortalThemeCss: boolean
+  hasPortalThemeCss: boolean,
+  hasFontsCss = false,
+  overrides?: PortalLayoutOverrides | null
 ): string {
+  if (overrides?.renderListingPage) {
+    return overrides.renderListingPage(
+      portal,
+      title,
+      intro,
+      canonicalPath,
+      docs,
+      hasPortalThemeCss,
+      hasFontsCss
+    );
+  }
+
   return renderHtmlDocument(
     <HtmlDocument
       portal={portal}
@@ -174,6 +203,7 @@ export function renderListingPage(
       description={intro}
       canonicalPath={canonicalPath}
       hasPortalThemeCss={hasPortalThemeCss}
+      hasFontsCss={hasFontsCss}
     >
       <PortalChrome portal={portal}>
         <section className="dx-prose">
