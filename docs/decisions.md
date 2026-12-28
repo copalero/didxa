@@ -94,6 +94,26 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
 - **Follow-up Flags:**
   - `P2` (Revisit in `D2`): Support automatic light/dark mode (`light-dark()` / `prefers-color-scheme`) while allowing individual portals to lock to a deliberate single mood (e.g., warm paper-only or atmospheric dark sanctuary).
 
+---
+
+## ADR-006: Cloudflare Pages + R2 + Independent Registrar (Porkbun) & Host-Agnostic Deploy (`D0-6`)
+- **Date:** 2026-12-28
+- **Status:** Accepted
+- **Context:** Didxa needs sustainable, low-cost hosting for multiple static portals and heavy multimedia assets (immersive prayer rooms with ambient audio/video/3D) while protecting against surprise egress bills during traffic spikes and eliminating single-account blast radius when publishing challenging topics.
+- **Decision:** Adopt **Option A — Cloudflare Pages + Cloudflare R2 + Porkbun (Independent Registrar)** with a provider-agnostic `didxa deploy` adapter:
+  - **Static Portals:** Cloudflare Pages (\$0/month, unmetered website bandwidth, automatic SSL, native `_redirects` for `ADR-003` persistent URLs, automated deploys from GitHub Actions).
+  - **Heavy Media:** Cloudflare R2 (10 GB/month free storage, 10M Class B reads/month free, \$0 egress fees, S3-compatible API for `didxa media push`, fronted by custom domain caching).
+  - **Domains & DNS:** Independent registrar (**Porkbun**, ~\$10–\$11/yr `.com`/`.org`, free WHOIS privacy, decoupled from both Cloudflare and Google).
+  - **Optional Dynamic Sidecars:** Retain Google Cloud Run (or Cloudflare Workers) as an optional isolated target only if a future interactive experience requires server-side state (`ADR-001`).
+- **Consequences:**
+  - Ongoing cost stays ~\$10–\$11/yr at launch (1 domain + subdomains) and ~\$32–\$35/yr at multi-domain scale, with \$0 bandwidth egress spikes.
+  - Decouples domains and public publishing from the personal Google Account, reducing censorship/account-review blast radius.
+  - Plain static output + S3-compatible media + independent registrar allow full migration to Firebase Hosting, Bunny, or a VPS in under 30 minutes without breaking URLs.
+- **Follow-up Flags:**
+  - `P1` (Confirm in `D4`): Inventory any already-owned domains vs. fresh umbrella/persona domain registrations at Porkbun.
+  - `P2` (Revisit in `D4`): Support an optional secondary mirror target (e.g., Firebase Hosting or GitHub Pages) in `didxa deploy` for fast DNS failover.
+
+
 
 
 
