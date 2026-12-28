@@ -99,13 +99,13 @@ tracks:
     owner: null
     priority: 3
     mode: interactive
-    status: ready
+    status: in_progress
     depends_on: [D0, D1]
-    started_at: null
-    last_updated_at: "2026-12-28T20:47:00Z"
+    started_at: "2026-12-28"
+    last_updated_at: "2026-12-28T21:04:00Z"
     completed_at: null
-    progress_pct: 0
-    current_step: "Ready to start"
+    progress_pct: 10
+    current_step: "Sub-agent implementing per-portal TSX layout overrides, self-hosted WOFF2 fonts & mood locking"
     blockers: []
     milestones:
       - item: "Implement portal configuration & isolation contract"
@@ -129,13 +129,13 @@ tracks:
     owner: null
     priority: 4
     mode: interactive
-    status: ready
+    status: in_progress
     depends_on: [D0, D1]
-    started_at: null
-    last_updated_at: "2026-12-28T20:47:00Z"
+    started_at: "2026-12-28"
+    last_updated_at: "2026-12-28T21:04:00Z"
     completed_at: null
-    progress_pct: 0
-    current_step: "Ready to start"
+    progress_pct: 10
+    current_step: "Sub-agent implementing R2 media sync, offline archival exporter & enhanced prayer room island"
     blockers: []
     milestones:
       - item: "Implement interactive page/island embedding & asset bundling"
