@@ -155,6 +155,14 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
         ? data.colorScheme
         : 'auto',
     history: typeof data.history === 'boolean' ? data.history : true,
+    historySince:
+      typeof data.historySince === 'string' && data.historySince.trim()
+        ? data.historySince.trim()
+        : undefined,
+    ogImage:
+      typeof data.ogImage === 'string' && data.ogImage.trim()
+        ? data.ogImage.trim()
+        : undefined,
     deploy,
   };
 }
