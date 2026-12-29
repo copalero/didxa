@@ -33,6 +33,8 @@ export interface ParsedMarkdown {
  */
 function slugifyHeading(text: string): string {
   return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
     .replace(/['’]/g, '')
@@ -104,7 +106,12 @@ export function validateFrontmatter(
   const slug =
     typeof rawData.slug === 'string' && rawData.slug.trim()
       ? rawData.slug.trim()
-      : inferredName.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      : inferredName
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
 
   if (slug !== 'index' && !SLUG_PATTERN.test(slug)) {
     throw new Error(

@@ -29,6 +29,8 @@ function parseArgs(argv: string[]): CliArgs {
   let updateLedger = false;
   let dryRun = false;
 
+  let portalIdFlag: string | undefined;
+
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--content' && argv[i + 1]) {
@@ -37,6 +39,10 @@ function parseArgs(argv: string[]): CliArgs {
       outRoot = path.resolve(argv[++i]);
     } else if (arg === '--archive-dir' && argv[i + 1]) {
       archiveDir = path.resolve(argv[++i]);
+    } else if (arg === '--portal' && argv[i + 1]) {
+      portalIdFlag = argv[++i];
+    } else if (arg.startsWith('--portal=')) {
+      portalIdFlag = arg.slice('--portal='.length);
     } else if (arg === '--port' && argv[i + 1]) {
       port = Number(argv[++i]);
     } else if (arg === '--drafts') {
@@ -55,7 +61,7 @@ function parseArgs(argv: string[]): CliArgs {
     return {
       command,
       subcommand: positional[1],
-      portalId: positional[2],
+      portalId: portalIdFlag ?? positional[2],
       contentRoot,
       outRoot,
       archiveDir,
@@ -68,7 +74,7 @@ function parseArgs(argv: string[]): CliArgs {
 
   return {
     command,
-    portalId: positional[1],
+    portalId: portalIdFlag ?? positional[1],
     contentRoot,
     outRoot,
     archiveDir,
@@ -105,12 +111,19 @@ async function startDevServer(outRoot: string, portalIds: string[], basePort: nu
 
     const server = http.createServer(async (req, res) => {
       const rawPath = (req.url ?? '/').split('?')[0];
-      const decodedPath = decodeURIComponent(rawPath);
+      let decodedPath: string;
+      try {
+        decodedPath = decodeURIComponent(rawPath);
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Bad Request');
+        return;
+      }
       const safeRel = decodedPath.replace(/^\/+/, '');
       let targetFile = path.resolve(portalOutDir, safeRel);
 
-      // Guard against directory traversal
-      if (!targetFile.startsWith(portalOutDir)) {
+      // Guard against directory traversal (including sibling-directory prefix matches)
+      if (targetFile !== portalOutDir && !targetFile.startsWith(portalOutDir + path.sep)) {
         res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
         res.end('Forbidden');
         return;

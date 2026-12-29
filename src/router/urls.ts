@@ -179,9 +179,17 @@ export function validateUrlPersistence(
  * Formats Cloudflare Pages _redirects file (ADR-006).
  */
 export function formatCloudflareRedirects(redirects: RedirectRule[]): string {
-  return redirects
-    .map((r) => `${normalizeUrlPath(r.from)} ${r.to} ${r.status ?? 301}`)
-    .join('\n') + (redirects.length ? '\n' : '');
+  return (
+    redirects
+      .map((r) => {
+        const to =
+          r.to.startsWith('http://') || r.to.startsWith('https://')
+            ? r.to.trim()
+            : normalizeUrlPath(r.to);
+        return `${normalizeUrlPath(r.from)} ${to} ${r.status ?? 301}`;
+      })
+      .join('\n') + (redirects.length ? '\n' : '')
+  );
 }
 
 /**
@@ -204,6 +212,7 @@ export function checkInternalLinks(
         !href ||
         href.startsWith('http://') ||
         href.startsWith('https://') ||
+        href.startsWith('//') ||
         href.startsWith('mailto:') ||
         href.startsWith('#') ||
         href.startsWith('tel:')
