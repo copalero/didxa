@@ -98,10 +98,13 @@ export function validateFrontmatter(
   }
 
   const baseName = path.basename(sourcePath, path.extname(sourcePath));
+  const parentName = path.basename(path.dirname(sourcePath));
+  const isSectionDir = new Set(['content', 'posts', 'essays', 'releases', 'rooms', 'pages']).has(parentName);
+  const inferredName = baseName.toLowerCase() === 'index' && !isSectionDir ? parentName : baseName;
   const slug =
     typeof rawData.slug === 'string' && rawData.slug.trim()
       ? rawData.slug.trim()
-      : baseName.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
+      : inferredName.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 
   if (slug !== 'index' && !SLUG_PATTERN.test(slug)) {
     throw new Error(

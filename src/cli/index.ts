@@ -95,45 +95,52 @@ const MIME_TYPES: Record<string, string> = {
   '.wav': 'audio/wav',
 };
 
-async function startDevServer(outRoot: string, portalIds: string[], port: number): Promise<void> {
-  const server = http.createServer(async (req, res) => {
-    const urlPath = (req.url ?? '/').split('?')[0];
+async function startDevServer(outRoot: string, portalIds: string[], basePort: number): Promise<void> {
+  console.log('Didxa preview servers running (one port per portal so root-relative URLs match production):');
 
-    if (urlPath === '/' && portalIds.length > 1) {
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      const links = portalIds
-        .map((id) => `<li><a href="/${id}/">${id}</a></li>`)
-        .join('\n');
-      res.end(`<!DOCTYPE html><html><body style="font-family:system-ui;padding:2rem;"><h1>Didxa Local Preview</h1><ul>${links}</ul></body></html>`);
-      return;
-    }
+  for (let i = 0; i < portalIds.length; i++) {
+    const portalId = portalIds[i];
+    const portalOutDir = path.resolve(outRoot, portalId);
+    const port = basePort + i;
 
-    let targetFile = path.join(outRoot, urlPath);
-    if (portalIds.length === 1 && !urlPath.startsWith(`/${portalIds[0]}/`)) {
-      targetFile = path.join(outRoot, portalIds[0], urlPath);
-    }
+    const server = http.createServer(async (req, res) => {
+      const rawPath = (req.url ?? '/').split('?')[0];
+      const decodedPath = decodeURIComponent(rawPath);
+      const safeRel = decodedPath.replace(/^\/+/, '');
+      let targetFile = path.resolve(portalOutDir, safeRel);
 
-    try {
-      const stat = await fs.stat(targetFile);
-      if (stat.isDirectory()) {
-        targetFile = path.join(targetFile, 'index.html');
+      // Guard against directory traversal
+      if (!targetFile.startsWith(portalOutDir)) {
+        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+        res.end('Forbidden');
+        return;
       }
-      const data = await fs.readFile(targetFile);
-      const ext = path.extname(targetFile);
-      res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
-      res.end(data);
-    } catch {
-      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-      res.end(`Not found: ${urlPath}`);
-    }
-  });
 
-  server.listen(port, () => {
-    console.log(`Didxa preview server running at http://localhost:${port}/`);
-    for (const id of portalIds) {
-      console.log(`  - ${id}: http://localhost:${port}/${portalIds.length > 1 ? `${id}/` : ''}`);
-    }
-  });
+      try {
+        const stat = await fs.stat(targetFile);
+        if (stat.isDirectory()) {
+          targetFile = path.join(targetFile, 'index.html');
+        }
+        const data = await fs.readFile(targetFile);
+        const ext = path.extname(targetFile);
+        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
+        res.end(data);
+      } catch {
+        try {
+          const notFound = await fs.readFile(path.join(portalOutDir, '404.html'));
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+          res.end(notFound);
+        } catch {
+          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end(`Not found: ${rawPath}`);
+        }
+      }
+    });
+
+    server.listen(port, () => {
+      console.log(`  - ${portalId}: http://localhost:${port}/`);
+    });
+  }
 }
 
 function readR2ConfigFromEnv(): R2Config {

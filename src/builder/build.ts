@@ -265,12 +265,28 @@ export async function buildPortal(
   if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
   if (hasFontsCss) validPaths.add('/assets/fonts.css');
 
-  // Render individual document pages
+  // Render individual document pages (and copy co-located non-.md assets from page bundles)
+  const sectionDirNames = new Set(['content', 'posts', 'essays', 'releases', 'rooms', 'pages']);
   for (const doc of documents) {
     const html = renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss, layoutOverrides);
     const outFile = urlPathToOutputFile(outDir, doc.url);
-    await fs.mkdir(path.dirname(outFile), { recursive: true });
+    const docOutDir = path.dirname(outFile);
+    await fs.mkdir(docOutDir, { recursive: true });
     await fs.writeFile(outFile, html, 'utf8');
+
+    const sourceDir = path.dirname(doc.sourcePath);
+    const sourceDirName = path.basename(sourceDir);
+    if (!sectionDirNames.has(sourceDirName)) {
+      const bundleFiles = await walkFiles(sourceDir);
+      for (const assetPath of bundleFiles) {
+        if (assetPath.endsWith('.md')) continue;
+        const rel = path.relative(sourceDir, assetPath);
+        const dest = path.join(docOutDir, rel);
+        await fs.mkdir(path.dirname(dest), { recursive: true });
+        await fs.copyFile(assetPath, dest);
+      }
+    }
+
     renderedPages.push({ url: doc.url, html });
     validPaths.add(normalizeUrlPath(doc.url));
   }
@@ -301,9 +317,17 @@ export async function buildPortal(
     { kind: 'room', url: '/rooms/', title: 'Immersive Rooms', intro: 'Interactive multimedia spaces.' },
   ];
 
+  const effectiveNav = portal.nav ?? [
+    { label: 'Home', href: '/' },
+    { label: 'Essays', href: '/essays/' },
+    { label: 'Posts', href: '/posts/' },
+    { label: 'Releases', href: '/releases/' },
+    { label: 'Feed', href: '/feed.xml' },
+  ];
+
   for (const section of sections) {
     const sectionDocs = documents.filter((d) => d.frontmatter.kind === section.kind);
-    if (sectionDocs.length === 0 && !portal.nav?.some((n) => normalizeUrlPath(n.href) === section.url)) {
+    if (sectionDocs.length === 0 && !effectiveNav.some((n) => normalizeUrlPath(n.href) === section.url)) {
       continue;
     }
     if (seenUrls.has(section.url)) continue;
@@ -324,6 +348,32 @@ export async function buildPortal(
     validPaths.add(section.url);
   }
 
+  // Emit themed 404.html for Cloudflare Pages & local preview (not added to sitemap/ledger)
+  const notFoundDoc: CompiledDocument = {
+    portalId: portal.id,
+    sourcePath: '404.html',
+    frontmatter: {
+      title: 'Page Not Found',
+      kind: 'page',
+      slug: '404',
+      summary: 'The requested page could not be found.',
+      layout: 'default',
+    },
+    url: '/404.html',
+    html: '<p>The page you are looking for could not be found.</p><p><a href="/">Return home</a>.</p>',
+    plainText: 'The page you are looking for could not be found. Return home.',
+    wordCount: 12,
+    readingTimeMinutes: 1,
+  };
+  const notFoundHtml = renderDocumentPage(
+    portal,
+    notFoundDoc,
+    hasPortalThemeCss,
+    hasFontsCss,
+    layoutOverrides
+  );
+  await fs.writeFile(path.join(outDir, '404.html'), notFoundHtml, 'utf8');
+
   // Generate feeds & sitemap (ADR-007)
   const publishedUrls = renderedPages.map((p) => normalizeUrlPath(p.url));
   await fs.writeFile(path.join(outDir, 'feed.xml'), generateAtomFeed(portal, documents), 'utf8');
@@ -341,7 +391,7 @@ export async function buildPortal(
     );
   }
 
-  // Enforce URL ledger persistence (ADR-003)
+  // Enforce URL ledger persistence, redirect targets & loop checks (ADR-003)
   const ledgerPath = path.join(portalDir, 'url-ledger.json');
   const previousLedger = await loadUrlLedger(ledgerPath);
   issues.push(...validateUrlPersistence(previousLedger, publishedUrls, redirects));
@@ -354,10 +404,10 @@ export async function buildPortal(
   }
   issues.push(...checkInternalLinks(renderedPages, validPaths, redirects));
 
-  // Optionally update url-ledger.json when build has zero errors
+  // Append-only update to url-ledger.json when build has zero errors
   const hasErrors = issues.some((i) => i.level === 'error');
   if (options.updateLedger && !hasErrors) {
-    await writeUrlLedger(ledgerPath, portal.id, publishedUrls);
+    await writeUrlLedger(ledgerPath, portal.id, publishedUrls, previousLedger);
   }
 
   return {

@@ -76,20 +76,24 @@ export async function loadUrlLedger(ledgerPath: string): Promise<UrlLedger | nul
 export async function writeUrlLedger(
   ledgerPath: string,
   portalId: string,
-  urls: string[]
+  urls: string[],
+  previousLedger?: UrlLedger | null
 ): Promise<void> {
+  const merged = [...(previousLedger?.urls ?? []), ...urls].map(normalizeUrlPath);
   const ledger: UrlLedger = {
     portalId,
     updatedAt: new Date().toISOString(),
-    urls: [...new Set(urls.map(normalizeUrlPath))].sort(),
+    urls: [...new Set(merged)].sort(),
   };
   await fs.writeFile(ledgerPath, JSON.stringify(ledger, null, 2) + '\n', 'utf8');
 }
 
 /**
  * Enforces ADR-003 zero silent link rot:
- * Every previously published URL in url-ledger.json MUST either still be
- * published OR have an explicit redirect rule in redirects.yaml / aliases.
+ * 1. Every previously published URL in url-ledger.json MUST either still be
+ *    published OR have an explicit redirect rule in redirects.yaml / aliases.
+ * 2. Redirects MUST NOT form cycles/loops (e.g. A -> B -> A or A -> A).
+ * 3. Internal redirect targets MUST resolve to a valid published URL.
  */
 export function validateUrlPersistence(
   previousLedger: UrlLedger | null,
@@ -110,6 +114,49 @@ export function validateUrlPersistence(
       });
     }
     redirectMap.set(from, rule);
+  }
+
+  // Validate redirect loops and internal redirect targets
+  for (const [from, rule] of redirectMap.entries()) {
+    const rawTo = rule.to.trim();
+    if (rawTo.startsWith('http://') || rawTo.startsWith('https://')) {
+      continue;
+    }
+
+    const visited = new Set<string>([from]);
+    let cursor = normalizeUrlPath(rawTo);
+    let looped = false;
+
+    while (redirectMap.has(cursor)) {
+      if (visited.has(cursor)) {
+        looped = true;
+        break;
+      }
+      visited.add(cursor);
+      const next = redirectMap.get(cursor)!.to.trim();
+      if (next.startsWith('http://') || next.startsWith('https://')) {
+        cursor = next;
+        break;
+      }
+      cursor = normalizeUrlPath(next);
+    }
+
+    if (looped || visited.has(cursor)) {
+      issues.push({
+        level: 'error',
+        code: 'REDIRECT_LOOP',
+        message: `Redirect loop detected starting at "${from}" -> "${rawTo}".`,
+      });
+      continue;
+    }
+
+    if (!cursor.startsWith('http://') && !cursor.startsWith('https://') && !currentSet.has(cursor)) {
+      issues.push({
+        level: 'error',
+        code: 'BROKEN_REDIRECT_TARGET',
+        message: `Redirect "${from}" points to missing internal target "${rawTo}".`,
+      });
+    }
   }
 
   if (previousLedger) {

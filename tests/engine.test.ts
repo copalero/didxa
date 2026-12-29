@@ -4,11 +4,14 @@ import os from 'node:os';
 import path from 'node:path';
 import {
   buildAllPortals,
+  buildPortal,
   checkInternalLinks,
   formatCloudflareRedirects,
+  loadUrlLedger,
   renderMarkdownFile,
   resolveCanonicalUrl,
   validateUrlPersistence,
+  writeUrlLedger,
 } from '../src/index.js';
 
 describe('Markdown AST pipeline (ADR-002)', () => {
@@ -78,9 +81,45 @@ describe('Dateless persistent URLs & redirect ledger (ADR-003)', () => {
     expect(issuesMissingRedirect[0].code).toBe('PERSISTENT_URL_DROPPED');
 
     const redirects = [{ from: '/essays/old-essay/', to: '/essays/new-essay/', status: 301 }];
-    const issuesWithRedirect = validateUrlPersistence(ledger, ['/'], redirects);
+    const issuesWithRedirect = validateUrlPersistence(
+      ledger,
+      ['/', '/essays/new-essay/'],
+      redirects
+    );
     expect(issuesWithRedirect).toHaveLength(0);
     expect(formatCloudflareRedirects(redirects)).toBe('/essays/old-essay/ /essays/new-essay/ 301\n');
+  });
+
+  it('detects redirect loops and broken internal redirect targets while allowing external redirects', () => {
+    const loopIssues = validateUrlPersistence(null, ['/'], [
+      { from: '/a/', to: '/b/', status: 301 },
+      { from: '/b/', to: '/a/', status: 301 },
+    ]);
+    expect(loopIssues.some((i) => i.code === 'REDIRECT_LOOP')).toBe(true);
+
+    const brokenTargetIssues = validateUrlPersistence(null, ['/'], [
+      { from: '/legacy/', to: '/does-not-exist/', status: 301 },
+    ]);
+    expect(brokenTargetIssues.some((i) => i.code === 'BROKEN_REDIRECT_TARGET')).toBe(true);
+
+    const externalTargetIssues = validateUrlPersistence(null, ['/'], [
+      { from: '/github/', to: 'https://github.com/copalero/didxa', status: 301 },
+    ]);
+    expect(externalTargetIssues).toHaveLength(0);
+  });
+
+  it('keeps url-ledger.json strictly append-only across updates', async () => {
+    const tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-ledger-'));
+    try {
+      const ledgerPath = path.join(tmpDir, 'url-ledger.json');
+      await writeUrlLedger(ledgerPath, 'personal', ['/', '/essays/first/']);
+      const first = await loadUrlLedger(ledgerPath);
+      await writeUrlLedger(ledgerPath, 'personal', ['/', '/essays/second/'], first);
+      const merged = await loadUrlLedger(ledgerPath);
+      expect(merged?.urls).toEqual(['/', '/essays/first/', '/essays/second/']);
+    } finally {
+      await fs.rm(tmpDir, { recursive: true, force: true });
+    }
   });
 
   it('detects broken internal links', () => {
@@ -95,7 +134,7 @@ describe('Dateless persistent URLs & redirect ledger (ADR-003)', () => {
 });
 
 describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
-  it('builds personal and sister-shroomy portals with isolated themes, feeds, redirects, and canvas island', async () => {
+  it('builds personal and sister-shroomy portals with isolated themes, 404.html, feeds, redirects, and canvas island', async () => {
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-test-'));
     try {
       const results = await buildAllPortals({
@@ -118,6 +157,13 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       expect(personalEssay).toContain('/assets/theme.css');
       expect(personalEssay).not.toContain('<script'); // Zero JS on prose pages (ADR-001)
 
+      const personal404 = await fs.readFile(path.join(tmpOut, 'personal/404.html'), 'utf8');
+      expect(personal404).toContain('Page Not Found');
+      expect(personal404).toContain('/assets/theme.css');
+
+      const personalSitemap = await fs.readFile(path.join(tmpOut, 'personal/sitemap.xml'), 'utf8');
+      expect(personalSitemap).not.toContain('404.html');
+
       const personalRedirects = await fs.readFile(
         path.join(tmpOut, 'personal/_redirects'),
         'utf8'
@@ -133,7 +179,11 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       );
       expect(personalJsonFeed.version).toBe('https://jsonfeed.org/version/1.1');
 
-      // Sister Shroomy portal + full-bleed canvas island checks
+      // Sister Shroomy portal + themed 404 + full-bleed canvas island checks
+      const shroomy404 = await fs.readFile(path.join(tmpOut, 'sister-shroomy/404.html'), 'utf8');
+      expect(shroomy404).toContain('ss-sanctuary-header');
+      expect(shroomy404).toContain('Page Not Found');
+
       const prayerRoom = await fs.readFile(
         path.join(tmpOut, 'sister-shroomy/rooms/prayer-room/index.html'),
         'utf8'
@@ -149,6 +199,42 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       expect(islandBundle).toContain('light-candle');
     } finally {
       await fs.rm(tmpOut, { recursive: true, force: true });
+    }
+  });
+
+  it('copies co-located page-bundle assets and infers slug from bundle folder name', async () => {
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-bundle-'));
+    try {
+      const portalDir = path.join(tmpRoot, 'portal');
+      const bundleDir = path.join(portalDir, 'content/essays/visual-essay');
+      const outDir = path.join(tmpRoot, 'out');
+      await fs.mkdir(bundleDir, { recursive: true });
+      await fs.writeFile(
+        path.join(portalDir, 'portal.yaml'),
+        'id: test\ntitle: Test\nbaseUrl: https://test.example.org\n',
+        'utf8'
+      );
+      await fs.writeFile(
+        path.join(bundleDir, 'index.md'),
+        '---\ntitle: Visual Essay\nkind: essay\n---\n\n![Diagram](./diagram.svg)\n',
+        'utf8'
+      );
+      await fs.writeFile(
+        path.join(bundleDir, 'diagram.svg'),
+        '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+        'utf8'
+      );
+
+      const res = await buildPortal(portalDir, outDir);
+      expect(res.issues.filter((i) => i.level === 'error')).toEqual([]);
+      expect(res.documents[0].url).toBe('/essays/visual-essay/');
+      const copiedSvg = await fs.readFile(
+        path.join(outDir, 'essays/visual-essay/diagram.svg'),
+        'utf8'
+      );
+      expect(copiedSvg).toContain('<svg');
+    } finally {
+      await fs.rm(tmpRoot, { recursive: true, force: true });
     }
   });
 });
