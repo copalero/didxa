@@ -44,10 +44,11 @@ async function walkFiles(dir: string): Promise<string[]> {
   );
   const results: string[] = [];
   for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
       results.push(...(await walkFiles(full)));
-    } else {
+    } else if (entry.isFile()) {
       results.push(full);
     }
   }
@@ -59,15 +60,19 @@ async function copyDir(src: string, dest: string): Promise<void> {
   await fs.mkdir(dest, { recursive: true });
   const entries = await fs.readdir(src, { withFileTypes: true });
   for (const entry of entries) {
+    if (entry.isSymbolicLink()) continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
       await copyDir(srcPath, destPath);
-    } else {
+    } else if (entry.isFile()) {
       await fs.copyFile(srcPath, destPath);
     }
   }
 }
+
+const PORTAL_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SAFE_NAV_HREF_PATTERN = /^(\/|https?:\/\/|mailto:)/i;
 
 export async function loadPortalConfig(portalDir: string): Promise<PortalConfig> {
   const configPath = path.join(portalDir, 'portal.yaml');
@@ -77,11 +82,50 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
     throw new Error(`Invalid portal.yaml in ${portalDir}`);
   }
   const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : path.basename(portalDir);
+  if (!PORTAL_ID_PATTERN.test(id)) {
+    throw new Error(
+      `Invalid portal "id" ("${id}") in ${configPath}. Use lowercase alphanumeric kebab-case (e.g., "sister-shroomy").`
+    );
+  }
   const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : id;
   const baseUrl = typeof data.baseUrl === 'string' && data.baseUrl.trim() ? data.baseUrl.trim() : '';
   if (!baseUrl) {
     throw new Error(`portal.yaml in ${portalDir} must define "baseUrl" (ADR-003).`);
   }
+  if (/[\r\n]/.test(baseUrl)) {
+    throw new Error(`Invalid "baseUrl" in ${configPath}: cannot contain line breaks.`);
+  }
+  let parsedBaseUrl: URL;
+  try {
+    parsedBaseUrl = new URL(baseUrl);
+  } catch {
+    throw new Error(`Invalid "baseUrl" ("${baseUrl}") in ${configPath}: must be a valid http(s) URL.`);
+  }
+  if (parsedBaseUrl.protocol !== 'http:' && parsedBaseUrl.protocol !== 'https:') {
+    throw new Error(`Invalid "baseUrl" ("${baseUrl}") in ${configPath}: protocol must be http: or https:.`);
+  }
+
+  let nav: PortalConfig['nav'];
+  if (Array.isArray(data.nav)) {
+    nav = data.nav.map((entry, idx) => {
+      if (!entry || typeof entry !== 'object') {
+        throw new Error(`Invalid nav item #${idx + 1} in ${configPath}: expected { label, href }.`);
+      }
+      const rec = entry as Record<string, unknown>;
+      const label = typeof rec.label === 'string' ? rec.label.trim() : '';
+      const href = typeof rec.href === 'string' ? rec.href.trim() : '';
+      if (!label || !href) {
+        throw new Error(`Invalid nav item #${idx + 1} in ${configPath}: "label" and "href" must be non-empty strings.`);
+      }
+      if (!SAFE_NAV_HREF_PATTERN.test(href)) {
+        throw new Error(
+          `Invalid nav href ("${href}") in ${configPath}: must start with "/", "http://", "https://", or "mailto:".`
+        );
+      }
+      return { label, href };
+    });
+  }
+
   return {
     id,
     title,
@@ -90,7 +134,7 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
     baseUrl,
     language: typeof data.language === 'string' ? data.language : 'en',
     author: typeof data.author === 'string' ? data.author : undefined,
-    nav: Array.isArray(data.nav) ? (data.nav as PortalConfig['nav']) : undefined,
+    nav,
     footerNote: typeof data.footerNote === 'string' ? data.footerNote : undefined,
     colorScheme:
       data.colorScheme === 'light' || data.colorScheme === 'dark' || data.colorScheme === 'auto'
@@ -112,6 +156,7 @@ async function bundleIsland(
   await viteBuild({
     configFile: false,
     root: path.dirname(entryPath),
+    publicDir: false,
     logLevel: 'silent',
     build: {
       outDir: islandOutDir,
@@ -133,7 +178,7 @@ async function bundleIsland(
   const producedFiles = await walkFiles(islandOutDir);
   const styleUrls = producedFiles
     .filter((f) => f.endsWith('.css'))
-    .map((f) => `/assets/islands/${islandId}/${path.basename(f)}`);
+    .map((f) => `/assets/islands/${islandId}/${path.relative(islandOutDir, f).split(path.sep).join('/')}`);
 
   return {
     scriptUrl: `/assets/islands/${islandId}/index.js`,
@@ -261,9 +306,14 @@ export async function buildPortal(
           });
         } else {
           const baseIslandId = parsed.frontmatter.slug;
-          const islandId = usedIslandIds.has(baseIslandId)
-            ? `${parsed.frontmatter.kind}-${baseIslandId}`
-            : baseIslandId;
+          let islandId = baseIslandId;
+          if (usedIslandIds.has(islandId)) {
+            islandId = `${parsed.frontmatter.kind}-${baseIslandId}`;
+          }
+          let suffix = 2;
+          while (usedIslandIds.has(islandId)) {
+            islandId = `${parsed.frontmatter.kind}-${baseIslandId}-${suffix++}`;
+          }
           usedIslandIds.add(islandId);
           const bundled = await bundleIsland(realIslandEntry, outDir, islandId);
           islandScriptUrl = bundled.scriptUrl;
@@ -292,11 +342,11 @@ export async function buildPortal(
     });
   }
 
-  // Sort documents newest-first by publishedAt
+  // Sort documents newest-first by publishedAt with deterministic URL tie-breaker
   documents.sort((a, b) => {
     const da = a.frontmatter.publishedAt ?? '';
     const db = b.frontmatter.publishedAt ?? '';
-    return db.localeCompare(da);
+    return db.localeCompare(da) || a.url.localeCompare(b.url);
   });
 
   const renderedPages: Array<{ url: string; html: string }> = [];
@@ -419,7 +469,7 @@ export async function buildPortal(
       layout: 'default',
     },
     url: '/404.html',
-    html: '<p>The page you are looking for could not be found.</p><p><a href="/">Return home</a>.</p>',
+    html: '<p>The page you are looking for could not be found.</p><p><a class="dx-return-link" href="/">← Return home</a></p>',
     plainText: 'The page you are looking for could not be found. Return home.',
     wordCount: 12,
     readingTimeMinutes: 1,
@@ -468,10 +518,14 @@ export async function buildPortal(
   }
   issues.push(...checkInternalLinks(renderedPages, validPaths, redirects));
 
-  // Append-only update to url-ledger.json when build has zero errors
+  // Append-only update to url-ledger.json when build has zero errors (never lock unpublished draft URLs)
   const hasErrors = issues.some((i) => i.level === 'error');
   if (options.updateLedger && !hasErrors) {
-    await writeUrlLedger(ledgerPath, portal.id, publishedUrls, previousLedger);
+    const draftUrls = new Set(
+      documents.filter((d) => d.frontmatter.draft).map((d) => normalizeUrlPath(d.url))
+    );
+    const nonDraftPublishedUrls = publishedUrls.filter((u) => !draftUrls.has(u));
+    await writeUrlLedger(ledgerPath, portal.id, nonDraftPublishedUrls, previousLedger);
   }
 
   return {

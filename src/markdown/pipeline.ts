@@ -186,14 +186,18 @@ export function validateFrontmatter(
 
   const publishedAt =
     rawData.publishedAt instanceof Date
-      ? rawData.publishedAt.toISOString().slice(0, 10)
+      ? !Number.isNaN(rawData.publishedAt.getTime())
+        ? rawData.publishedAt.toISOString().slice(0, 10)
+        : 'Invalid Date'
       : typeof rawData.publishedAt === 'string'
         ? rawData.publishedAt.trim()
         : undefined;
 
   const updatedAt =
     rawData.updatedAt instanceof Date
-      ? rawData.updatedAt.toISOString().slice(0, 10)
+      ? !Number.isNaN(rawData.updatedAt.getTime())
+        ? rawData.updatedAt.toISOString().slice(0, 10)
+        : 'Invalid Date'
       : typeof rawData.updatedAt === 'string'
         ? rawData.updatedAt.trim()
         : undefined;
@@ -248,7 +252,7 @@ export function validateFrontmatter(
 }
 
 export function isRawDraft(rawData: Record<string, unknown>): boolean {
-  if (rawData.draft === true) return true;
+  if (rawData.draft === true || rawData.draft === 1) return true;
   if (typeof rawData.draft === 'string') {
     const normalized = rawData.draft.trim().toLowerCase();
     return normalized === 'true' || normalized === 'yes' || normalized === '1';
@@ -298,7 +302,16 @@ export async function renderMarkdownFile(
 ): Promise<ParsedMarkdown> {
   let parsed: matter.GrayMatterFile<string>;
   try {
-    parsed = matter(rawFileContent);
+    parsed = matter(rawFileContent, {
+      engines: {
+        js: () => {
+          throw new Error('JavaScript frontmatter engine is disabled for security.');
+        },
+        javascript: () => {
+          throw new Error('JavaScript frontmatter engine is disabled for security.');
+        },
+      },
+    });
   } catch (err) {
     const detail = err instanceof Error ? err.message : String(err);
     throw new Error(`YAML frontmatter parse error in ${sourcePath}: ${detail}`);
@@ -348,7 +361,10 @@ export async function renderMarkdownFile(
   processor.use(rehypeStringify);
 
   const vfile = await processor.process(parsed.content);
-  const html = String(vfile);
+  const html = String(vfile).replace(
+    /<table\b[\s\S]*?<\/table>/gi,
+    (match) => `<div class="dx-table-wrap">${match}</div>`
+  );
 
   const plainText = html
     .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')

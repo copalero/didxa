@@ -179,6 +179,8 @@ const MIME_TYPES: Record<string, string> = {
   '.glb': 'model/gltf-binary',
 };
 
+const VALID_REDIRECT_STATUSES = new Set([200, 301, 302, 303, 307, 308]);
+
 async function matchLocalRedirect(
   portalOutDir: string,
   reqPath: string
@@ -193,7 +195,12 @@ async function matchLocalRedirect(
       if (parts.length < 2) continue;
       const from = parts[0];
       const to = parts[1];
-      const status = Number(parts[2] ?? 301) || 301;
+      const parsedStatus = Number(parts[2] ?? 301);
+      const status =
+        Number.isInteger(parsedStatus) && VALID_REDIRECT_STATUSES.has(parsedStatus)
+          ? parsedStatus
+          : 301;
+      if (/[\r\n\x00-\x1F\x7F]/.test(to)) continue;
       if (from === reqPath || from === normalizedReq) {
         return { to, status };
       }
@@ -206,63 +213,88 @@ async function matchLocalRedirect(
 
 async function startDevServer(
   outRoot: string,
-  portalIds: string[],
+  portals: Array<{ id: string; outDir: string }>,
   basePort: number,
   watchConfig?: { contentRoot: string; portalId?: string }
 ): Promise<void> {
+  if (basePort + portals.length - 1 > 65535) {
+    throw new Error(
+      `Port range ${basePort}..${basePort + portals.length - 1} exceeds 65535. Choose a lower --port.`
+    );
+  }
+
   console.log('Didxa preview servers running (one port per portal so root-relative URLs match production):');
 
-  for (let i = 0; i < portalIds.length; i++) {
-    const portalId = portalIds[i];
-    const portalOutDir = path.resolve(outRoot, portalId);
+  const servers: http.Server[] = [];
+
+  for (let i = 0; i < portals.length; i++) {
+    const portalId = portals[i].id;
+    const portalOutDir = path.resolve(portals[i].outDir);
     const port = basePort + i;
 
     const server = http.createServer(async (req, res) => {
-      const rawPath = (req.url ?? '/').split('?')[0];
-      let decodedPath: string;
       try {
-        decodedPath = decodeURIComponent(rawPath);
-      } catch {
-        res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Bad Request');
-        return;
-      }
-
-      const redirect = await matchLocalRedirect(portalOutDir, decodedPath);
-      if (redirect) {
-        res.writeHead(redirect.status, { Location: redirect.to });
-        res.end();
-        return;
-      }
-
-      const safeRel = decodedPath.replace(/^\/+/, '');
-      let targetFile = path.resolve(portalOutDir, safeRel);
-
-      // Guard against directory traversal (including sibling-directory prefix matches)
-      if (targetFile !== portalOutDir && !targetFile.startsWith(portalOutDir + path.sep)) {
-        res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
-        res.end('Forbidden');
-        return;
-      }
-
-      try {
-        const stat = await fs.stat(targetFile);
-        if (stat.isDirectory()) {
-          targetFile = path.join(targetFile, 'index.html');
-        }
-        const data = await fs.readFile(targetFile);
-        const ext = path.extname(targetFile).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
-        res.end(data);
-      } catch {
+        const rawPath = (req.url ?? '/').split('?')[0];
+        let decodedPath: string;
         try {
-          const notFound = await fs.readFile(path.join(portalOutDir, '404.html'));
-          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
-          res.end(notFound);
+          decodedPath = decodeURIComponent(rawPath);
         } catch {
-          res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
-          res.end(`Not found: ${rawPath}`);
+          res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Bad Request');
+          return;
         }
+
+        const redirect = await matchLocalRedirect(portalOutDir, decodedPath);
+        if (redirect) {
+          res.writeHead(redirect.status, { Location: redirect.to });
+          res.end();
+          return;
+        }
+
+        const safeRel = decodedPath.replace(/^\/+/, '');
+        let targetFile = path.resolve(portalOutDir, safeRel);
+
+        // Guard against directory traversal (including sibling-directory prefix matches)
+        if (targetFile !== portalOutDir && !targetFile.startsWith(portalOutDir + path.sep)) {
+          res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+          res.end('Forbidden');
+          return;
+        }
+
+        try {
+          const stat = await fs.stat(targetFile);
+          if (stat.isDirectory()) {
+            targetFile = path.join(targetFile, 'index.html');
+          }
+          const realPortalOutDir = await fs.realpath(portalOutDir);
+          const realTargetFile = await fs.realpath(targetFile);
+          if (
+            realTargetFile !== realPortalOutDir &&
+            !realTargetFile.startsWith(realPortalOutDir + path.sep)
+          ) {
+            res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end('Forbidden');
+            return;
+          }
+          const data = await fs.readFile(realTargetFile);
+          const ext = path.extname(realTargetFile).toLowerCase();
+          res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] ?? 'application/octet-stream' });
+          res.end(data);
+        } catch {
+          try {
+            const notFound = await fs.readFile(path.join(portalOutDir, '404.html'));
+            res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
+            res.end(notFound);
+          } catch {
+            res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+            res.end(`Not found: ${rawPath}`);
+          }
+        }
+      } catch (err) {
+        if (!res.headersSent) {
+          res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' });
+        }
+        res.end(`Internal Server Error: ${err instanceof Error ? err.message : String(err)}`);
       }
     });
 
@@ -276,46 +308,81 @@ async function startDevServer(
       throw err;
     });
 
-    server.listen(port, () => {
+    server.listen(port, '127.0.0.1', () => {
       console.log(`  - ${portalId}: http://localhost:${port}/`);
     });
+    servers.push(server);
   }
 
   // Native Node 22 recursive file watcher for live rebuilds on save
+  let watcher: fsSync.FSWatcher | null = null;
   if (watchConfig) {
-    const watchRoot = path.join(watchConfig.contentRoot, 'portals');
+    const watchRoot = watchConfig.portalId
+      ? path.join(watchConfig.contentRoot, 'portals', watchConfig.portalId)
+      : path.join(watchConfig.contentRoot, 'portals');
+    const resolvedOutRoot = path.resolve(outRoot);
     let timer: ReturnType<typeof setTimeout> | null = null;
     let rebuilding = false;
+    let pendingRebuild = false;
+    let lastChanged = '';
+
+    const runRebuild = async () => {
+      if (rebuilding) {
+        pendingRebuild = true;
+        return;
+      }
+      rebuilding = true;
+      const triggerFile = lastChanged;
+      try {
+        const rebuilt = await buildAllPortals({
+          contentRoot: watchConfig.contentRoot,
+          outRoot,
+          portalId: watchConfig.portalId,
+          includeDrafts: true,
+          updateLedger: false,
+        });
+        console.log(
+          `[watch] Rebuilt ${rebuilt.map((r) => `${r.portal.id} (${r.documents.length} docs)`).join(', ')} after change to ${triggerFile}`
+        );
+      } catch (err) {
+        console.error(`[watch] Rebuild error: ${err instanceof Error ? err.message : String(err)}`);
+      } finally {
+        rebuilding = false;
+        if (pendingRebuild) {
+          pendingRebuild = false;
+          void runRebuild();
+        }
+      }
+    };
+
     try {
-      fsSync.watch(watchRoot, { recursive: true }, (_eventType, filename) => {
+      watcher = fsSync.watch(watchRoot, { recursive: true }, (_eventType, filename) => {
         if (!filename || filename.includes('url-ledger.json')) return;
+        const absChanged = path.resolve(watchRoot, filename);
+        if (absChanged === resolvedOutRoot || absChanged.startsWith(resolvedOutRoot + path.sep)) {
+          return;
+        }
+        lastChanged = filename;
         if (timer) clearTimeout(timer);
-        timer = setTimeout(async () => {
-          if (rebuilding) return;
-          rebuilding = true;
-          try {
-            const rebuilt = await buildAllPortals({
-              contentRoot: watchConfig.contentRoot,
-              outRoot,
-              portalId: watchConfig.portalId,
-              includeDrafts: true,
-              updateLedger: false,
-            });
-            console.log(
-              `[watch] Rebuilt ${rebuilt.map((r) => `${r.portal.id} (${r.documents.length} docs)`).join(', ')} after change to ${filename}`
-            );
-          } catch (err) {
-            console.error(`[watch] Rebuild error: ${err instanceof Error ? err.message : String(err)}`);
-          } finally {
-            rebuilding = false;
-          }
+        timer = setTimeout(() => {
+          void runRebuild();
         }, 200);
+      });
+      watcher.on('error', (err) => {
+        console.error(`[watch] File watcher error: ${err.message}`);
       });
       console.log(`Watching ${watchRoot} for changes (auto-rebuilds on save)...`);
     } catch {
       // Recursive fs.watch unavailable on this platform; server still works cleanly
     }
   }
+
+  const shutdown = () => {
+    watcher?.close();
+    for (const s of servers) s.close();
+  };
+  process.once('SIGINT', shutdown);
+  process.once('SIGTERM', shutdown);
 }
 
 function readR2ConfigFromEnv(): R2Config {
@@ -433,9 +500,10 @@ async function runNewCommand(args: CliArgs): Promise<void> {
     try {
       await fs.access(islandFile);
     } catch {
+      const safeCommentTitle = title.replace(/[\r\n]+/g, ' ');
       await fs.writeFile(
         islandFile,
-        `// Interactive island for ${title}\nconst root = document.getElementById('didxa-canvas-root');\nconsole.log('Mounted island:', root?.dataset.slug);\n`,
+        `// Interactive island for ${safeCommentTitle}\nconst root = document.getElementById('didxa-canvas-root');\nconsole.log('Mounted island:', root?.dataset.slug);\n`,
         'utf8'
       );
     }
@@ -481,7 +549,7 @@ async function runInitCommand(args: CliArgs): Promise<void> {
     `id: ${portalId}
 title: ${JSON.stringify(title)}
 tagline: "A new Didxa portal."
-description: "Essays, notes, and publications from ${title}."
+description: ${JSON.stringify(`Essays, notes, and publications from ${title}.`)}
 baseUrl: ${JSON.stringify(baseUrl)}
 language: en
 colorScheme: auto
@@ -492,19 +560,15 @@ colorScheme: auto
   await fs.writeFile(
     path.join(portalDir, 'theme', 'theme.css'),
     `@layer theme {
+  /* Override any Layer-1 tokens below; base.css provides full light + auto dark defaults. */
   :root {
-    --dx-bg: #fafaf8;
-    --dx-surface: #f2f1ec;
-    --dx-fg: #181816;
-    --dx-muted: #5a5953;
     --dx-accent: #2c4c7e;
-    --dx-border: #dedcd3;
-    --dx-font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --dx-font-heading: Georgia, "Times New Roman", serif;
-    --dx-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    --dx-measure: 68ch;
-    --dx-space: 1.5rem;
-    --dx-radius: 6px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-color-scheme="auto"] {
+      --dx-accent: #8cb4f5;
+    }
   }
 }
 `,
@@ -516,9 +580,9 @@ colorScheme: auto
   await fs.writeFile(
     path.join(portalDir, 'content', 'posts', 'hello-world.md'),
     `---
-title: "Hello from ${title}"
+title: ${JSON.stringify(`Hello from ${title}`)}
 publishedAt: ${today}
-summary: "First note in ${title}."
+summary: ${JSON.stringify(`First note in ${title}.`)}
 ---
 
 Welcome to **${title}**. Edit this file or run \`didxa new essay "My First Essay" --portal ${portalId}\`.
@@ -652,7 +716,8 @@ async function main(): Promise<void> {
         console.error(
           `\nDidxa check failed with ${errorCount} error(s) and ${warnCount} warning(s).`
         );
-        process.exit(1);
+        process.exitCode = 1;
+        return;
       }
       if (warnCount > 0) {
         console.log(`\nDidxa check passed with ${warnCount} warning(s).`);
@@ -664,6 +729,11 @@ async function main(): Promise<void> {
   }
 
   if (args.command === 'build' || args.command === 'dev') {
+    if (args.command === 'build' && args.includeDrafts && args.updateLedger) {
+      throw new Error(
+        'Cannot combine --drafts with --update-ledger: unpublished draft URLs must not be locked into url-ledger.json.'
+      );
+    }
     const results = await buildAllPortals({
       contentRoot: args.contentRoot,
       outRoot: args.outRoot,
@@ -696,7 +766,7 @@ async function main(): Promise<void> {
     if (args.command === 'dev') {
       await startDevServer(
         args.outRoot,
-        results.map((r) => r.portal.id),
+        results.map((r) => ({ id: r.portal.id, outDir: r.outDir })),
         args.port,
         { contentRoot: args.contentRoot, portalId: args.portalId }
       );

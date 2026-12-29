@@ -53,11 +53,20 @@ export async function archivePortalOutput(
   archiveDir: string
 ): Promise<ArchiveResult> {
   const cleanPortal = portalId.replace(/^\/+|\/+$/g, '');
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanPortal)) {
+    throw new Error(
+      `Invalid portal ID "${portalId}" for archive: must be lowercase alphanumeric kebab-case.`
+    );
+  }
   const now = new Date();
   const snapshotName = `${cleanPortal}-${formatDateStamp(now)}`;
-  const snapshotDir = path.join(archiveDir, snapshotName);
+  const resolvedArchiveDir = path.resolve(archiveDir);
+  const snapshotDir = path.resolve(resolvedArchiveDir, snapshotName);
+  if (!snapshotDir.startsWith(resolvedArchiveDir + path.sep)) {
+    throw new Error(`Archive snapshot path "${snapshotDir}" escapes archive directory.`);
+  }
 
-  await fs.mkdir(archiveDir, { recursive: true });
+  await fs.mkdir(resolvedArchiveDir, { recursive: true });
   await fs.rm(snapshotDir, { recursive: true, force: true });
   await fs.cp(portalOutDir, snapshotDir, { recursive: true, dereference: true });
 
@@ -93,10 +102,10 @@ export async function archivePortalOutput(
   const manifestPath = path.join(snapshotDir, ARCHIVE_MANIFEST_FILENAME);
   await fs.writeFile(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
-  const candidateTarball = path.join(archiveDir, `${snapshotName}.tar.gz`);
+  const candidateTarball = path.join(resolvedArchiveDir, `${snapshotName}.tar.gz`);
   let tarballPath: string | null = null;
   try {
-    await execFileAsync('tar', ['-czf', candidateTarball, '-C', archiveDir, snapshotName]);
+    await execFileAsync('tar', ['-czf', candidateTarball, '-C', resolvedArchiveDir, '--', snapshotName]);
     tarballPath = candidateTarball;
   } catch {
     tarballPath = null;

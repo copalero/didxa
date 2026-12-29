@@ -63,7 +63,9 @@ export async function loadPortalLayoutOverrides(
     return null;
   }
 
-  const mod = (await import(pathToFileURL(matchedPath).href)) as Record<string, unknown>;
+  const stat = await fs.stat(matchedPath);
+  const importUrl = `${pathToFileURL(matchedPath).href}?mtime=${Math.trunc(stat.mtimeMs)}`;
+  const mod = (await import(importUrl)) as Record<string, unknown>;
   const defaultExport =
     mod.default && typeof mod.default === 'object'
       ? (mod.default as Record<string, unknown>)

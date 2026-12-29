@@ -376,6 +376,11 @@ export async function pushMediaToR2(
     };
   }
 
+  if (!config.endpoint && !/^[a-z0-9-]+$/i.test(config.accountId)) {
+    throw new Error(
+      `Invalid R2 accountId "${config.accountId}": expected alphanumeric characters and hyphens only.`
+    );
+  }
   const endpoint = (
     config.endpoint ?? `https://${config.accountId}.r2.cloudflarestorage.com`
   ).replace(/\/+$/, '');
@@ -384,6 +389,7 @@ export async function pushMediaToR2(
 
   for (const item of plan.toUpload) {
     const bytes = await fs.readFile(item.absolutePath);
+    const actualSha256 = sha256Hex(bytes);
     const encodedKey = item.key
       .split('/')
       .map((seg) => encodeURIComponent(seg))
@@ -394,7 +400,7 @@ export async function pushMediaToR2(
       url: putUrl,
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
-      payloadSha256: item.sha256,
+      payloadSha256: actualSha256,
       contentType: item.contentType,
       contentLength: bytes.byteLength,
     });
@@ -413,6 +419,8 @@ export async function pushMediaToR2(
 
     uploaded.push({
       ...item,
+      sha256: actualSha256,
+      size: bytes.byteLength,
       publicUrl: resolveMediaUrl(config.publicBaseUrl, plan.portalId, item.relativePath),
     });
   }

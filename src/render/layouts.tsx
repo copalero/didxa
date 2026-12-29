@@ -26,10 +26,11 @@ function kindToSectionHref(kind: ContentKind): string | null {
 function isNavItemActive(href: string, canonicalPath?: string): boolean {
   if (!canonicalPath) return false;
   if (href === '/') return canonicalPath === '/';
-  if (href.endsWith('/')) {
-    return canonicalPath === href || canonicalPath.startsWith(href);
+  const normalizedHref = href.includes('.') || href.endsWith('/') ? href : `${href}/`;
+  if (normalizedHref.endsWith('/')) {
+    return canonicalPath === normalizedHref || canonicalPath.startsWith(normalizedHref);
   }
-  return canonicalPath === href;
+  return canonicalPath === normalizedHref;
 }
 
 export interface PageShellProps {

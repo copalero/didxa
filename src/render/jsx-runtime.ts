@@ -80,7 +80,16 @@ function renderAttrs(props: Record<string, unknown> | null): string {
     if (key === 'children' || value === undefined || value === null || value === false) {
       continue;
     }
-    const attrName = key === 'className' ? 'class' : key === 'htmlFor' ? 'for' : key;
+    const attrName =
+      key === 'className'
+        ? 'class'
+        : key === 'htmlFor'
+          ? 'for'
+          : key === 'charSet'
+            ? 'charset'
+            : key === 'dateTime'
+              ? 'datetime'
+              : key;
     if (value === true) {
       out += ` ${attrName}`;
     } else {

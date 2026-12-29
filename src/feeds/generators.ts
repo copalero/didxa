@@ -16,9 +16,18 @@ function toIsoDate(dateStr?: string): string {
 }
 
 function escapeXml(input: string): string {
-  // Strip illegal XML 1.0 C0 control characters (W3C XML 1.0 §2.2) before entity escaping
-  const cleaned = input.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  // Ensure valid UTF-16 and strip illegal XML 1.0 characters (W3C XML 1.0 §2.2)
+  const maybeWellFormed = input as string & { toWellFormed?: () => string };
+  const wellFormed =
+    typeof maybeWellFormed.toWellFormed === 'function'
+      ? maybeWellFormed.toWellFormed()
+      : input.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, '\uFFFD');
+  const cleaned = wellFormed.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g, '');
   return escapeHtml(cleaned);
+}
+
+function truncateCodePoints(input: string, maxChars: number): string {
+  return Array.from(input).slice(0, maxChars).join('');
 }
 
 export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[]): string {
@@ -39,7 +48,7 @@ export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[])
     .map((doc) => {
       const url = joinUrl(portal.baseUrl, doc.url);
       const pub = toIsoDate(doc.frontmatter.updatedAt ?? doc.frontmatter.publishedAt);
-      const summary = doc.frontmatter.summary ?? doc.plainText.slice(0, 220);
+      const summary = doc.frontmatter.summary ?? truncateCodePoints(doc.plainText, 220);
       const publishedTag = doc.frontmatter.publishedAt
         ? `\n    <published>${toIsoDate(doc.frontmatter.publishedAt)}</published>`
         : '';
@@ -52,7 +61,7 @@ export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[])
     <id>${escapeXml(url)}</id>
     <updated>${pub}</updated>${publishedTag}${categoryTags}
     <summary>${escapeXml(summary)}</summary>
-    <content type="html">${escapeXml(doc.html)}</content>
+    <content type="html" xml:base="${escapeXml(url)}">${escapeXml(doc.html)}</content>
   </entry>`;
     })
     .join('\n');
@@ -82,7 +91,7 @@ export function generateJsonFeed(portal: PortalConfig, docs: CompiledDocument[])
         id: url,
         url,
         title: doc.frontmatter.title,
-        summary: doc.frontmatter.summary ?? doc.plainText.slice(0, 220),
+        summary: doc.frontmatter.summary ?? truncateCodePoints(doc.plainText, 220),
         content_html: doc.html,
         date_published: doc.frontmatter.publishedAt ? toIsoDate(doc.frontmatter.publishedAt) : undefined,
         date_modified: doc.frontmatter.updatedAt ? toIsoDate(doc.frontmatter.updatedAt) : undefined,

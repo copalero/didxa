@@ -513,7 +513,7 @@ Written for the year 2099.
 
     const futureHtml = await fs.readFile(path.join(outDir, 'posts', 'future', 'index.html'), 'utf8');
     expect(futureHtml).toContain('Future Dispatch From 2099');
-    expect(futureHtml).toContain('<time dateTime="2099-01-01">2099-01-01</time>');
+    expect(futureHtml).toContain('<time datetime="2099-01-01">2099-01-01</time>');
 
     const sitemapXml = await fs.readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
     expect(sitemapXml).toContain('https://ux-test.example.org/posts/future/');

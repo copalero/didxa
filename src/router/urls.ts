@@ -78,10 +78,20 @@ export async function loadRedirects(redirectsPath: string): Promise<RedirectRule
           `Invalid redirect entry #${idx + 1} in ${redirectsPath}: "from" and "to" cannot contain whitespace or control characters.`
         );
       }
+      const validStatuses = new Set([200, 301, 302, 303, 307, 308]);
+      let status = 301;
+      if (record.status !== undefined) {
+        if (typeof record.status !== 'number' || !Number.isInteger(record.status) || !validStatuses.has(record.status)) {
+          throw new Error(
+            `Invalid redirect status (${String(record.status)}) in entry #${idx + 1} of ${redirectsPath}. Expected one of: 200, 301, 302, 303, 307, 308.`
+          );
+        }
+        status = record.status;
+      }
       return {
         from: normalizeUrlPath(rawFrom),
         to: rawTo,
-        status: typeof record.status === 'number' ? record.status : 301,
+        status,
       };
     });
   } catch (err: any) {

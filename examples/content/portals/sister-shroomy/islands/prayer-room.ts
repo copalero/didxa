@@ -119,12 +119,25 @@ if (soundBtn) {
   });
 }
 
+let cadenceTimer: number | null = null;
+
 window.addEventListener('pagehide', () => {
+  if (cadenceTimer !== null) {
+    window.clearTimeout(cadenceTimer);
+    cadenceTimer = null;
+  }
   if (ambientAudio) {
     ambientAudio.pause();
   }
   if (audioCtx && audioCtx.state !== 'closed') {
     void audioCtx.close();
+  }
+  audioCtx = null;
+  gainNode = null;
+  playing = false;
+  if (soundBtn) {
+    soundBtn.setAttribute('aria-pressed', 'false');
+    soundBtn.textContent = 'Play Ambient Tone';
   }
 });
 
@@ -162,9 +175,14 @@ if (card) {
         halo.dataset.phase = phase.key;
       }
       phaseIdx = (phaseIdx + 1) % phases.length;
-      window.setTimeout(advanceCadence, phase.durationMs);
+      cadenceTimer = window.setTimeout(advanceCadence, phase.durationMs);
     };
 
     advanceCadence();
+    window.addEventListener('pageshow', (event) => {
+      if (event.persisted && cadenceTimer === null) {
+        advanceCadence();
+      }
+    });
   }
 }
