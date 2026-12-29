@@ -218,7 +218,7 @@ export async function generateFontsCss(fontsDir: string): Promise<string> {
     return [
       '@font-face {',
       `  font-family: '${safeFamily}';`,
-      `  src: url('/assets/fonts/${encodedFilename}') format('woff2');`,
+      `  src: url('./fonts/${encodedFilename}') format('woff2');`,
       `  font-weight: ${weight};`,
       `  font-style: ${style};`,
       '  font-display: swap;',

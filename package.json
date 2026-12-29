@@ -3,16 +3,32 @@
   "version": "0.1.0",
   "description": "Didxa — a self-owned, minimalistic, multi-portal publishing system",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "main": "./dist-engine/index.js",
+  "types": "./dist-engine/index.d.ts",
   "bin": {
     "didxa": "./dist-engine/cli/index.js"
   },
+  "files": [
+    "dist-engine",
+    "README.md"
+  ],
   "exports": {
-    ".": "./dist-engine/index.js",
-    "./jsx-runtime": "./dist-engine/render/jsx-runtime.js"
+    ".": {
+      "types": "./dist-engine/index.d.ts",
+      "import": "./dist-engine/index.js"
+    },
+    "./jsx-runtime": {
+      "types": "./dist-engine/render/jsx-runtime.d.ts",
+      "import": "./dist-engine/render/jsx-runtime.js"
+    }
   },
   "scripts": {
+    "prepare": "npm run build:engine",
     "typecheck": "tsc --noEmit",
-    "build:engine": "tsc && cp src/render/base.css dist-engine/render/base.css",
+    "build:engine": "tsc && cp src/render/base.css dist-engine/render/base.css && chmod +x dist-engine/cli/index.js",
     "test": "vitest run",
     "didxa": "tsx src/cli/index.ts",
     "demo:build": "tsx src/cli/index.ts build --content examples/content --out dist",

@@ -2,7 +2,6 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
-import { build as viteBuild } from 'vite';
 import { renderMarkdownFile, type MarkdownRenderOptions } from '../markdown/pipeline.js';
 import { renderDocumentPage, renderListingPage } from '../render/layouts.js';
 import { generateFontsCss, loadPortalLayoutOverrides } from '../render/theme.js';
@@ -108,8 +107,11 @@ async function bundleIsland(
   const islandOutDir = path.join(portalOutDir, 'assets', 'islands', islandId);
   await fs.mkdir(islandOutDir, { recursive: true });
 
+  const { build: viteBuild } = await import('vite');
+
   await viteBuild({
     configFile: false,
+    root: path.dirname(entryPath),
     logLevel: 'silent',
     build: {
       outDir: islandOutDir,
@@ -118,6 +120,7 @@ async function bundleIsland(
         entry: entryPath,
         formats: ['es'],
         fileName: () => 'index.js',
+        cssFileName: 'style',
       },
       rollupOptions: {
         output: {
@@ -189,6 +192,7 @@ export async function buildPortal(
 
   const documents: CompiledDocument[] = [];
   const seenUrls = new Set<string>();
+  const usedIslandIds = new Set<string>();
   const aliasRedirects: RedirectRule[] = [];
 
   for (const filePath of mdFiles) {
@@ -249,7 +253,12 @@ export async function buildPortal(
             file: filePath,
           });
         } else {
-          const bundled = await bundleIsland(realIslandEntry, outDir, parsed.frontmatter.slug);
+          const baseIslandId = parsed.frontmatter.slug;
+          const islandId = usedIslandIds.has(baseIslandId)
+            ? `${parsed.frontmatter.kind}-${baseIslandId}`
+            : baseIslandId;
+          usedIslandIds.add(islandId);
+          const bundled = await bundleIsland(realIslandEntry, outDir, islandId);
           islandScriptUrl = bundled.scriptUrl;
           islandStyleUrls = bundled.styleUrls;
         }
@@ -289,6 +298,7 @@ export async function buildPortal(
     '/feed.xml',
     '/feed.json',
     '/sitemap.xml',
+    '/robots.txt',
   ]);
   if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
   if (hasFontsCss) validPaths.add('/assets/fonts.css');
@@ -402,11 +412,16 @@ export async function buildPortal(
   );
   await fs.writeFile(path.join(outDir, '404.html'), notFoundHtml, 'utf8');
 
-  // Generate feeds & sitemap (ADR-007)
+  // Generate feeds, sitemap & robots.txt (ADR-007)
   const publishedUrls = renderedPages.map((p) => normalizeUrlPath(p.url));
   await fs.writeFile(path.join(outDir, 'feed.xml'), generateAtomFeed(portal, documents), 'utf8');
   await fs.writeFile(path.join(outDir, 'feed.json'), generateJsonFeed(portal, documents), 'utf8');
   await fs.writeFile(path.join(outDir, 'sitemap.xml'), generateSitemap(portal, publishedUrls), 'utf8');
+  const robotsPath = path.join(outDir, 'robots.txt');
+  if (!(await exists(robotsPath))) {
+    const robotsTxt = `User-agent: *\nAllow: /\nSitemap: ${portal.baseUrl.replace(/\/+$/, '')}/sitemap.xml\n`;
+    await fs.writeFile(robotsPath, robotsTxt, 'utf8');
+  }
 
   // Load redirects.yaml + frontmatter aliases & emit Cloudflare _redirects
   const fileRedirects = await loadRedirects(path.join(portalDir, 'redirects.yaml'));

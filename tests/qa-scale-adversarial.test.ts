@@ -218,7 +218,7 @@ describe('QA Wave 2 Front B — 2. Empty Portal (0 docs)', () => {
       expect(homeHtml).toContain('Portal empty-dir');
 
       const atomXml = await fs.readFile(path.join(outDir, 'feed.xml'), 'utf8');
-      expect(atomXml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+      expect(atomXml).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
       expect(atomXml).not.toContain('<entry>');
       expect(atomXml).toMatch(/<updated>\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z<\/updated>/);
 

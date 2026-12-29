@@ -154,9 +154,22 @@ export function validateUrlPersistence(
     redirectMap.set(from, rule);
   }
 
-  // Validate redirect loops and internal redirect targets
+  // Validate redirect loops, live-URL shadowing, and internal redirect targets
   for (const [from, rule] of redirectMap.entries()) {
     const rawTo = rule.to.trim();
+    const isSelfLoop =
+      !rawTo.startsWith('http://') &&
+      !rawTo.startsWith('https://') &&
+      normalizeUrlPath(rawTo) === from;
+
+    if (currentSet.has(from) && !isSelfLoop) {
+      issues.push({
+        level: 'error',
+        code: 'REDIRECT_CONFLICTS_LIVE_URL',
+        message: `Redirect source "${from}" shadows a live published URL.`,
+      });
+    }
+
     if (rawTo.startsWith('http://') || rawTo.startsWith('https://')) {
       continue;
     }

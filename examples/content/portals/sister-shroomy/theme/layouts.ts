@@ -143,7 +143,7 @@ function renderShell(opts: {
 `;
 }
 
-function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string): string {
+function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string, isHome = false): string {
   const nav = portal.nav ?? [
     { label: 'Sanctuary', href: '/' },
     { label: 'Prayer Room', href: '/rooms/prayer-room/' },
@@ -158,19 +158,22 @@ function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string): string 
     )
     .join('\n          ');
 
-  const footerText = portal.footerNote ?? `${portal.title} — A quiet, independent space.`;
+  const masthead = isHome
+    ? `<h1 class="ss-masthead" style="margin:0;"><a href="/" style="color:inherit;text-decoration:none;">${escapeHtml(portal.title)}</a></h1>`
+    : `<a class="ss-masthead" href="/">${escapeHtml(portal.title)}</a>`;
 
-  return `<header class="ss-sanctuary-header" data-portal-theme="sister-shroomy">
+  return `<a class="dx-skip-link" href="#main-content">Skip to content</a>
+    <header class="ss-sanctuary-header" data-portal-theme="sister-shroomy">
       <div class="dx-shell ss-header-stack">
         <div class="ss-emblem" aria-hidden="true">&#10022;</div>
-        <a class="ss-masthead" href="/">${escapeHtml(portal.title)}</a>
+        ${masthead}
         ${portal.tagline ? `<p class="ss-tagline">${escapeHtml(portal.tagline)}</p>` : ''}
         <nav class="ss-nav" aria-label="Sanctuary navigation">
           ${navLinks}
         </nav>
       </div>
     </header>
-    <main class="dx-main ss-main">
+    <main id="main-content" class="dx-main ss-main">
       <div class="dx-shell">
         ${innerHtml}
       </div>
@@ -298,7 +301,7 @@ export function renderListingPage(
     hasPortalThemeCss,
     hasFontsCss,
     bodyClass: 'ss-sanctuary',
-    bodyHtml: renderSanctuaryChrome(portal, sectionHtml),
+    bodyHtml: renderSanctuaryChrome(portal, sectionHtml, canonicalPath === '/'),
   });
 }
 

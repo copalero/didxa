@@ -48,11 +48,14 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         <meta name="color-scheme" content={colorSchemeMeta} />
         <title>{fullTitle}</title>
         <meta name="description" content={desc} />
-        <link rel="canonical" href={canonicalUrl} />
+        {portal.author ? <meta name="author" content={portal.author} /> : null}
+        {canonicalPath === '/404.html' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
+        <meta property="og:type" content={canonicalPath === '/' || canonicalPath.endsWith('/essays/') || canonicalPath.endsWith('/posts/') || canonicalPath.endsWith('/releases/') || canonicalPath.endsWith('/rooms/') ? 'website' : 'article'} />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:site_name" content={portal.title} />
+        <meta name="twitter:card" content="summary" />
         <link rel="alternate" type="application/atom+xml" title={`${portal.title} (Atom)`} href="/feed.xml" />
         <link rel="alternate" type="application/feed+json" title={`${portal.title} (JSON)`} href="/feed.json" />
         <link
@@ -90,6 +93,9 @@ export function PortalChrome(props: {
 
   return (
     <>
+      <a className="dx-skip-link" href="#main-content">
+        Skip to content
+      </a>
       <header className="dx-header">
         <div className="dx-shell dx-header-inner">
           <a className="dx-brand" href="/">
@@ -102,7 +108,7 @@ export function PortalChrome(props: {
           </nav>
         </div>
       </header>
-      <main className="dx-main">
+      <main id="main-content" className="dx-main">
         <div className="dx-shell">{children}</div>
       </main>
       <footer className="dx-footer">

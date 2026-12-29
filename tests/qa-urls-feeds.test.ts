@@ -536,7 +536,7 @@ Unpublished draft content.
       const sitemapXml = await fs.readFile(path.join(outDir, 'sitemap.xml'), 'utf8');
 
       // Atom feed assertions
-      expect(feedXml).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+      expect(feedXml).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
       expect(feedXml).toContain('Published &amp; &lt;Escaped&gt; &quot;Essay&quot;');
       expect(feedXml).toContain('Check &amp; &lt; &gt; &quot; escaping');
       expect(feedXml).not.toMatch(/&(?!amp;|lt;|gt;|quot;|#39;)/);

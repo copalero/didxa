@@ -549,14 +549,14 @@ describe('2. Theme & Font Adversarial Cases (src/render/theme.ts & layouts.tsx)'
       expect(css).not.toContain('fake-dir.woff2');
 
       // My Font Regular.woff2 — spaces must be percent-encoded inside quoted url(...)
-      expect(css).toContain("src: url('/assets/fonts/My%20Font%20Regular.woff2') format('woff2');");
+      expect(css).toContain("src: url('./fonts/My%20Font%20Regular.woff2') format('woff2');");
 
       // Font-ExtraBoldItalic.woff2 -> family 'Font', weight 800, style italic
       expect(css).toContain(
         [
           '@font-face {',
           "  font-family: 'Font';",
-          "  src: url('/assets/fonts/Font-ExtraBoldItalic.woff2') format('woff2');",
+          "  src: url('./fonts/Font-ExtraBoldItalic.woff2') format('woff2');",
           '  font-weight: 800;',
           '  font-style: italic;',
           '  font-display: swap;',
@@ -569,7 +569,7 @@ describe('2. Theme & Font Adversarial Cases (src/render/theme.ts & layouts.tsx)'
         [
           '@font-face {',
           "  font-family: 'Font';",
-          "  src: url('/assets/fonts/Font-100.woff2') format('woff2');",
+          "  src: url('./fonts/Font-100.woff2') format('woff2');",
           '  font-weight: 100;',
           '  font-style: normal;',
           '  font-display: swap;',
@@ -582,7 +582,7 @@ describe('2. Theme & Font Adversarial Cases (src/render/theme.ts & layouts.tsx)'
         [
           '@font-face {',
           "  font-family: 'Display';",
-          "  src: url('/assets/fonts/Display-Bold.WOFF2') format('woff2');",
+          "  src: url('./fonts/Display-Bold.WOFF2') format('woff2');",
           '  font-weight: 700;',
           '  font-style: normal;',
           '  font-display: swap;',
@@ -591,7 +591,7 @@ describe('2. Theme & Font Adversarial Cases (src/render/theme.ts & layouts.tsx)'
       );
 
       // Inter-Variable.woff2 is emitted cleanly
-      expect(css).toContain("src: url('/assets/fonts/Inter-Variable.woff2') format('woff2');");
+      expect(css).toContain("src: url('./fonts/Inter-Variable.woff2') format('woff2');");
     });
   });
 

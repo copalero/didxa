@@ -84,7 +84,7 @@ describe('generateFontsCss', () => {
       [
         '@font-face {',
         "  font-family: 'Cormorant Garamond';",
-        "  src: url('/assets/fonts/CormorantGaramond-Regular.woff2') format('woff2');",
+        "  src: url('./fonts/CormorantGaramond-Regular.woff2') format('woff2');",
         '  font-weight: 400;',
         '  font-style: normal;',
         '  font-display: swap;',
@@ -97,7 +97,7 @@ describe('generateFontsCss', () => {
       [
         '@font-face {',
         "  font-family: 'Cormorant Garamond';",
-        "  src: url('/assets/fonts/CormorantGaramond-Bold.woff2') format('woff2');",
+        "  src: url('./fonts/CormorantGaramond-Bold.woff2') format('woff2');",
         '  font-weight: 700;',
         '  font-style: normal;',
         '  font-display: swap;',
@@ -110,7 +110,7 @@ describe('generateFontsCss', () => {
       [
         '@font-face {',
         "  font-family: 'Cormorant Garamond';",
-        "  src: url('/assets/fonts/CormorantGaramond-Italic.woff2') format('woff2');",
+        "  src: url('./fonts/CormorantGaramond-Italic.woff2') format('woff2');",
         '  font-weight: 400;',
         '  font-style: italic;',
         '  font-display: swap;',
@@ -123,7 +123,7 @@ describe('generateFontsCss', () => {
       [
         '@font-face {',
         "  font-family: 'Cormorant Garamond';",
-        "  src: url('/assets/fonts/CormorantGaramond-BoldItalic.woff2') format('woff2');",
+        "  src: url('./fonts/CormorantGaramond-BoldItalic.woff2') format('woff2');",
         '  font-weight: 700;',
         '  font-style: italic;',
         '  font-display: swap;',
@@ -136,7 +136,7 @@ describe('generateFontsCss', () => {
       [
         '@font-face {',
         "  font-family: 'My Font';",
-        "  src: url('/assets/fonts/MyFont.woff2') format('woff2');",
+        "  src: url('./fonts/MyFont.woff2') format('woff2');",
         '  font-weight: 400;',
         '  font-style: normal;',
         '  font-display: swap;',

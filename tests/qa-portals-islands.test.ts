@@ -315,10 +315,10 @@ describe('2. Self-hosted WOFF2 font end-to-end build', () => {
     const fontsCss = await fs.readFile(path.join(outDir, 'assets', 'fonts.css'), 'utf8');
     expect(fontsCss).toContain('@font-face {');
     expect(fontsCss).toContain("font-family: 'Lora';");
-    expect(fontsCss).toContain("src: url('/assets/fonts/Lora-Regular.woff2') format('woff2');");
+    expect(fontsCss).toContain("src: url('./fonts/Lora-Regular.woff2') format('woff2');");
     expect(fontsCss).toContain('font-weight: 400;');
     expect(fontsCss).toContain('font-style: normal;');
-    expect(fontsCss).toContain("src: url('/assets/fonts/Lora-BoldItalic.woff2') format('woff2');");
+    expect(fontsCss).toContain("src: url('./fonts/Lora-BoldItalic.woff2') format('woff2');");
     expect(fontsCss).toContain('font-weight: 700;');
     expect(fontsCss).toContain('font-style: italic;');
     expect(fontsCss).toContain('font-display: swap;');

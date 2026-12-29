@@ -1,5 +1,6 @@
 export * from './types.js';
 export * from './render/jsx-runtime.js';
+export * from './render/layouts.js';
 export * from './render/theme.js';
 export * from './markdown/pipeline.js';
 export * from './router/urls.js';

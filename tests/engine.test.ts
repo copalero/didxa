@@ -171,8 +171,11 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       expect(personalRedirects).toContain('/old-about/ /essays/why-self-owned-publishing/ 301');
 
       const personalFeed = await fs.readFile(path.join(tmpOut, 'personal/feed.xml'), 'utf8');
-      expect(personalFeed).toContain('<feed xmlns="http://www.w3.org/2005/Atom">');
+      expect(personalFeed).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
       expect(personalFeed).toContain('Why Self-Owned Publishing Matters');
+
+      const personalRobots = await fs.readFile(path.join(tmpOut, 'personal/robots.txt'), 'utf8');
+      expect(personalRobots).toContain('Sitemap: ');
 
       const personalJsonFeed = JSON.parse(
         await fs.readFile(path.join(tmpOut, 'personal/feed.json'), 'utf8')

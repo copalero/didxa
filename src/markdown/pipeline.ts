@@ -191,7 +191,8 @@ export function validateFrontmatter(
     if (aliases.length === 0) aliases = undefined;
   }
 
-  const island = typeof rawData.island === 'string' ? rawData.island.trim() : undefined;
+  const rawIsland = typeof rawData.island === 'string' ? rawData.island.trim() : undefined;
+  const island = rawIsland ? rawIsland.replace(/\\/g, '/') : undefined;
   if (island) {
     if (path.isAbsolute(island) || island.includes('\0')) {
       throw new Error(
@@ -200,6 +201,10 @@ export function validateFrontmatter(
     }
   }
 
+  const isDraft =
+    rawData.draft === true ||
+    (typeof rawData.draft === 'string' && rawData.draft.trim().toLowerCase() === 'true');
+
   return {
     title,
     kind,
@@ -207,7 +212,7 @@ export function validateFrontmatter(
     summary: typeof rawData.summary === 'string' ? rawData.summary.trim() : undefined,
     publishedAt,
     updatedAt,
-    draft: rawData.draft === true,
+    draft: isDraft,
     tags,
     layout,
     island,
@@ -252,6 +257,8 @@ export async function renderMarkdownFile(
   const html = String(vfile);
 
   const plainText = html
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<[^>]+>/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();

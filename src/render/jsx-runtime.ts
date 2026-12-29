@@ -115,6 +115,17 @@ export function h(
   return raw(`<${tag}${attrs}>${inner}</${tag}>`);
 }
 
+export function jsx(
+  tag: string | Component<any>,
+  props: Record<string, unknown> | null
+): SafeHtml {
+  if (!props) return h(tag, null);
+  const { children, ...rest } = props;
+  return h(tag, rest, children as Child);
+}
+
+export const jsxs = jsx;
+
 export function renderHtmlDocument(node: SafeHtml): string {
   return `<!DOCTYPE html>\n${node.__html}\n`;
 }
