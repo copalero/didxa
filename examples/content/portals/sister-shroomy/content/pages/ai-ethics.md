@@ -9,6 +9,8 @@ Honesty is the whole point of this sanctuary, so I want to be completely upfront
 
 *Scope note: This policy applies solely to Sister Mushroom's independent work and this portal. It does not represent or reflect the [Los Angeles House](https://www.lasisters.org/)'s stance on AI usage.*
 
+## Where I Stand on AI
+
 I am fully cognizant of, and deeply concerned about, the real-world harms of AI: its environmental toll on energy and water resources, and its destabilizing impact on human employment, creative livelihoods, and artists. I do not shrug those costs off, and I do not use AI casually.
 
 ## How This Website Was Built
