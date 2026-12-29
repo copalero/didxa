@@ -1,12 +1,12 @@
 ---
-title: Contact Sister Mushroom
+title: Contact Quiet Sanctuary
 kind: page
 slug: contact
-summary: Send a message to Sister Mushroom for psychedelic education, speaking, mutual aid, or feedback—without exposing email addresses to spam.
+summary: Example privacy-preserving contact page backed by a Cloudflare Pages Function (/api/contact).
 island: islands/contact-form.ts
 ---
 
-Questions about psychedelic education, speaking or workshop invitations, fundraising collaborations, or feedback on anything published here? Send a note below.
+This example page demonstrates an optional client-side contact form backed by an isolated Cloudflare Pages Function (`functions/api/contact.ts`) so email addresses are never exposed in public HTML.
 
 <form id="ss-contact-form" class="ss-contact-form" action="/api/contact" method="POST" novalidate>
   <div class="ss-hp-field" aria-hidden="true">
@@ -18,11 +18,11 @@ Questions about psychedelic education, speaking or workshop invitations, fundrai
   <div class="ss-form-row">
     <label class="ss-field">
       <span>Your Name</span>
-      <input type="text" name="name" required maxlength="120" placeholder="Name or pronoun">
+      <input type="text" name="name" required maxlength="120" placeholder="Your name">
     </label>
     <label class="ss-field">
       <span>Your Email</span>
-      <input type="email" name="email" required maxlength="180" placeholder="you@example.com">
+      <input type="email" name="email" required maxlength="180" placeholder="you@example.org">
     </label>
   </div>
 
@@ -30,10 +30,8 @@ Questions about psychedelic education, speaking or workshop invitations, fundrai
     <span>Topic</span>
     <select name="topic">
       <option value="General Note">General Note</option>
-      <option value="Speaking, Workshops & Events">Speaking, Workshops &amp; Events</option>
-      <option value="Psychedelic Education Question">Psychedelic Education Question</option>
-      <option value="Fundraising & Mutual Aid">Fundraising &amp; Mutual Aid</option>
-      <option value="AI Ethics & Site Feedback">AI Ethics &amp; Site Feedback</option>
+      <option value="Speaking & Workshops">Speaking &amp; Workshops</option>
+      <option value="Site Feedback">Site Feedback</option>
     </select>
   </label>
 
@@ -49,9 +47,3 @@ Questions about psychedelic education, speaking or workshop invitations, fundrai
 
   <div id="ss-contact-status" class="ss-contact-status" role="status" aria-live="polite" hidden></div>
 </form>
-
-## Other Ways to Reach Me
-
-- **Instagram:** [@c0pal](https://www.instagram.com/c0pal/)
-- **Los Angeles House:** [Los Angeles Sisters of Perpetual Indulgence](https://www.lasisters.org/)
-- **Direct Donations:** [Donate via the LA Sisters](https://www.lasisters.org/donate)

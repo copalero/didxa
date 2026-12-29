@@ -1,8 +1,8 @@
 /**
- * Bespoke Layer-2 layout overrides for the Sister Shroomy portal (ADR-005).
+ * Bespoke Layer-2 layout overrides for the Quiet Sanctuary example portal (ADR-005).
  *
- * Visual direction: Subtle Velvet Sanctuary + Clean Crop portrait + Vertical Third-Eye emblem.
- * Preserves full a11y/SEO/print metadata and chrome-free Canvas Mode.
+ * Demonstrates full visual divergence (custom dark palette, header, homepage hero,
+ * and footer) while preserving a11y/SEO/print metadata and chrome-free Canvas Mode.
  * Self-contained TypeScript with zero runtime imports so it can be dynamically
  * imported cleanly under both `tsx` and compiled Node ESM.
  */
@@ -52,19 +52,13 @@ interface CompiledDocument {
   islandStyleUrls?: string[];
 }
 
-const LA_HOUSE_URL = 'https://www.lasisters.org/';
-const LA_DONATE_URL = 'https://www.lasisters.org/donate';
-const IG_URL = 'https://www.instagram.com/c0pal/';
-const PORTRAIT_SRC = '/images/sister-shroomy.webp';
-
-const THIRD_EYE_SVG = `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <path d="M16 3C11 10 11 22 16 29C21 22 21 10 16 3Z" stroke="#D9A438" stroke-width="1.6"/>
-  <circle cx="16" cy="16" r="3.2" fill="#E03A3E"/>
-  <circle cx="16" cy="16" r="1.1" fill="#F6F0E4"/>
+const EMBLEM_SVG = `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+  <circle cx="16" cy="16" r="12" stroke="#D9A438" stroke-width="1.6"/>
+  <circle cx="16" cy="16" r="4" fill="#D9A438"/>
 </svg>`;
 
-const THIRD_EYE_FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0a0d'/%3E%3Cpath d='M16 4C11.2 10.5 11.2 21.5 16 28C20.8 21.5 20.8 10.5 16 4Z' fill='none' stroke='%23d9a438' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='3.3' fill='%23e03a3e'/%3E%3Ccircle cx='16' cy='16' r='1.1' fill='%23f6f0e4'/%3E%3C/svg%3E";
+const SANCTUARY_FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0a0d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23d9a438' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23d9a438'/%3E%3C/svg%3E";
 
 function escapeHtml(input: string): string {
   return input
@@ -91,17 +85,6 @@ function isNavActive(href: string, canonicalPath: string): boolean {
   if (href === '/') return canonicalPath === '/';
   if (href.startsWith('http://') || href.startsWith('https://')) return false;
   return canonicalPath === href || canonicalPath.startsWith(href);
-}
-
-function renderPortraitFigure(): string {
-  return `<figure class="ss-portrait-figure">
-        <div class="ss-portrait-arch">
-          <img src="${PORTRAIT_SRC}" alt="Sister Mushroom in whiteface, vertical third-eye makeup, crimson ruby brooch, and pearls" width="441" height="610" loading="eager">
-        </div>
-        <figcaption class="ss-portrait-caption">
-          Sister Mushroom · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles Sisters of Perpetual Indulgence</a>
-        </figcaption>
-      </figure>`;
 }
 
 function renderShell(opts: {
@@ -183,7 +166,7 @@ function renderShell(opts: {
     <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/atom+xml" title="${escapeHtml(portal.title)} (Atom)" href="/feed.xml">
     <link rel="alternate" type="application/feed+json" title="${escapeHtml(portal.title)} (JSON)" href="/feed.json">
-    <link rel="icon" type="image/svg+xml" href="${THIRD_EYE_FAVICON}">
+    <link rel="icon" type="image/svg+xml" href="${SANCTUARY_FAVICON}">
     ${headLinks}
   </head>
   <body${bodyClassAttr}>
@@ -203,9 +186,8 @@ function renderSanctuaryChrome(
     { label: 'Sanctuary', href: '/' },
     { label: 'About', href: '/about/' },
     { label: 'Articles', href: '/posts/' },
-    { label: 'Prayer Room', href: '/rooms/prayer-room/' },
+    { label: 'Contemplative Room', href: '/rooms/prayer-room/' },
     { label: 'Contact', href: '/contact/' },
-    { label: 'Support', href: LA_DONATE_URL },
   ];
 
   const navLinks = nav
@@ -223,13 +205,13 @@ function renderSanctuaryChrome(
     : 'ss-sanctuary-header ss-sanctuary-header--compact dx-no-print';
 
   return `<a class="dx-skip-link" href="#main-content">Skip to content</a>
-    <header class="${headerClass}" data-portal-theme="sister-shroomy">
+    <header class="${headerClass}" data-portal-theme="sanctuary">
       <div class="dx-shell ss-header-bar">
         <div class="ss-brand">
-          <span class="ss-emblem">${THIRD_EYE_SVG}</span>
+          <span class="ss-emblem">${EMBLEM_SVG}</span>
           <div>
             <a class="ss-masthead" href="/">${escapeHtml(portal.title)}</a>
-            <p class="ss-house-sub"><a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House · Sisters of Perpetual Indulgence</a></p>
+            <p class="ss-house-sub">Example Custom-Layout Portal</p>
           </div>
         </div>
         <nav class="ss-nav dx-no-print" aria-label="Sanctuary navigation">
@@ -244,10 +226,7 @@ function renderSanctuaryChrome(
     </main>
     <footer class="ss-sanctuary-footer dx-no-print">
       <div class="dx-shell">
-        <div class="ss-ethics-colophon">
-          <strong>AI &amp; Transparency:</strong> This portal was built with Google's Gemini to stay self-owned and independent. Every article is human-written, human-reviewed, and never published as unverified AI text. <a href="/ai-ethics/">Read our AI Ethics Statement &rarr;</a>
-        </div>
-        <p>Sister Mushroom · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House of the Sisters of Perpetual Indulgence</a> · <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Donate</a> · <a href="/contact/">Contact</a> · <a href="/feed.xml">Atom Feed</a> · Built with <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Didxa</a>.</p>
+        <p>${escapeHtml(portal.footerNote || portal.title)} · <a href="/contact/">Contact</a> · <a href="/ai-ethics/">AI Ethics</a> · <a href="/feed.xml">Atom Feed</a> · Built with <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Didxa</a>.</p>
       </div>
     </footer>`;
 }
@@ -277,7 +256,6 @@ export function renderDocumentPage(
   }
 
   const is404 = doc.url === '/404.html';
-  const isBioPage = frontmatter.kind === 'page' && frontmatter.slug === 'about';
   const isUtilityPage = frontmatter.kind === 'page';
 
   const metaParts = [
@@ -305,26 +283,6 @@ export function renderDocumentPage(
         </div>
       </article>`;
 
-  const pageInner = isBioPage
-    ? `<div class="ss-bio-grid">
-        ${articleBody}
-        <aside class="ss-bio-aside">
-          ${renderPortraitFigure()}
-          <div class="ss-aside-card">
-            <div class="ss-eyebrow">Connect &amp; Support</div>
-            <p>Speaking inquiries, workshops, mutual-aid fundraisers, and press.</p>
-            <ul>
-              <li><a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Donate via LA Sisters &rarr;</a></li>
-              <li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram: @c0pal</a></li>
-              <li><a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House (lasisters.org)</a></li>
-              <li><a href="/contact/">Contact Sister Mushroom &rarr;</a></li>
-              <li><a href="/ai-ethics/">AI Ethics Statement &rarr;</a></li>
-            </ul>
-          </div>
-        </aside>
-      </div>`
-    : articleBody;
-
   return renderShell({
     portal,
     title: frontmatter.title,
@@ -335,7 +293,7 @@ export function renderDocumentPage(
     bodyClass: 'ss-sanctuary',
     islandScriptUrl: doc.islandScriptUrl,
     islandStyleUrls: doc.islandStyleUrls,
-    bodyHtml: renderSanctuaryChrome(portal, pageInner, doc.url, false),
+    bodyHtml: renderSanctuaryChrome(portal, articleBody, doc.url, false),
   });
 }
 
@@ -376,27 +334,20 @@ export function renderListingPage(
 
   const isHome = canonicalPath === '/';
   const heroHtml = isHome
-    ? `<div class="ss-hero">
-          <div>
-            <p class="ss-eyebrow">Sanctuary &amp; Writings</p>
-            <h1>${escapeHtml(portal.tagline || 'Sacred joy, honest psychedelic education, and fundraising for LGBT nonprofits via the LA Sisters.')}</h1>
-            <div class="ss-prism-rule" aria-hidden="true"></div>
-            <p>Welcome to the sanctuary of Sister Mushroom (Shroomy if you're nasty). I'm a Sister of Perpetual Indulgence with the <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House</a>, which means my ministry happens in full habit, a generous amount of whiteface, and deep love for our community.</p>
-            <p>Here you'll find essays, myth-busting guides, and field notes on psychedelic history, harm reduction, and drug policy, alongside dispatches from our <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">fundraising and mutual-aid work</a>.</p>
-            <div class="ss-cta-row">
-              <a class="ss-btn-secondary" href="/about/">About Sister Mushroom</a>
-              <a class="ss-btn-primary" href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Support the Fundraiser</a>
-              <a class="ss-text-link" href="/rooms/prayer-room/">Enter the Prayer Room &rarr;</a>
-            </div>
-          </div>
-          <div>
-            ${renderPortraitFigure()}
+    ? `<div class="ss-listing-hero">
+          <p class="ss-eyebrow">Example Custom Portal</p>
+          <h1>${escapeHtml(portal.tagline || portal.title)}</h1>
+          <div class="ss-prism-rule" aria-hidden="true"></div>
+          <p class="ss-listing-intro">${escapeHtml(portal.description)}</p>
+          <div class="ss-cta-row">
+            <a class="ss-btn-secondary" href="/about/">About This Example</a>
+            <a class="ss-text-link" href="/rooms/prayer-room/">Enter the Contemplative Room &rarr;</a>
           </div>
         </div>
         <div class="ss-section-header">
           <div>
-            <h2>Writings &amp; Dispatches</h2>
-            <p class="ss-listing-intro">Essays, myth-busting guides, and reflections on psychedelic medicines, harm reduction, drug policy, and queer liberation.</p>
+            <h2>Writings &amp; Spaces</h2>
+            <p class="ss-listing-intro">Notes, essays, and interactive canvas rooms.</p>
           </div>
           <a class="ss-feed-link" href="/feed.xml">RSS / Atom Feed</a>
         </div>\n        `

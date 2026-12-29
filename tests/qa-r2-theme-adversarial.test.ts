@@ -498,7 +498,7 @@ describe('1. R2 SigV4 & Media Edge Cases (src/media/r2.ts)', () => {
         return new Response(null, { status: 200, statusText: 'OK' });
       }) as unknown as typeof fetch;
 
-      const firstPush = await pushMediaToR2(mediaDir, 'shroomy', baseConfig, {
+      const firstPush = await pushMediaToR2(mediaDir, 'sanctuary', baseConfig, {
         fetchImpl: mockFetch,
       });
 
@@ -512,11 +512,11 @@ describe('1. R2 SigV4 & Media Edge Cases (src/media/r2.ts)', () => {
 
       const manifestRaw = await fs.readFile(firstPush.manifestPath, 'utf8');
       const savedManifest = JSON.parse(manifestRaw) as MediaManifest;
-      expect(savedManifest.files['shroomy/models/sanctuary.glb'].sha256).toBe(expectedSha);
-      expect(savedManifest.files['shroomy/models/sanctuary.glb'].size).toBe(512 * 1024);
+      expect(savedManifest.files['sanctuary/models/sanctuary.glb'].sha256).toBe(expectedSha);
+      expect(savedManifest.files['sanctuary/models/sanctuary.glb'].size).toBe(512 * 1024);
 
       // Re-pushing immediately must detect unchanged SHA-256 and make zero PUT requests
-      const secondPush = await pushMediaToR2(mediaDir, 'shroomy', baseConfig, {
+      const secondPush = await pushMediaToR2(mediaDir, 'sanctuary', baseConfig, {
         fetchImpl: mockFetch,
       });
       expect(secondPush.uploaded).toHaveLength(0);

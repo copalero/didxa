@@ -11,14 +11,14 @@ import {
 } from '../src/index.js';
 
 const samplePortal: PortalConfig = {
-  id: 'sister-shroomy',
-  title: 'Sister Shroomy',
+  id: 'sanctuary',
+  title: 'Quiet Sanctuary',
   tagline: 'Sanctuary',
   description: 'Nonprofit portal',
-  baseUrl: 'https://sister-shroomy.pages.dev',
+  baseUrl: 'https://sanctuary.pages.dev',
   deploy: {
     target: 'cloudflare-pages',
-    cloudflarePagesProject: 'sister-shroomy',
+    cloudflarePagesProject: 'sanctuary',
   },
 };
 
@@ -35,15 +35,15 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
 
   it('resolves project name with precedence: explicit > portal.yaml > env > default', () => {
     expect(resolvePagesProjectName(samplePortal, 'custom-proj', {})).toBe('custom-proj');
-    expect(resolvePagesProjectName(samplePortal, undefined, {})).toBe('sister-shroomy');
+    expect(resolvePagesProjectName(samplePortal, undefined, {})).toBe('sanctuary');
 
     const noDeployPortal: PortalConfig = { ...samplePortal, deploy: undefined };
     expect(
       resolvePagesProjectName(noDeployPortal, undefined, {
-        CLOUDFLARE_PAGES_PROJECT_SISTER_SHROOMY: 'env-shroomy',
+        CLOUDFLARE_PAGES_PROJECT_SANCTUARY: 'env-sanctuary',
       })
-    ).toBe('env-shroomy');
-    expect(resolvePagesProjectName(noDeployPortal, undefined, {})).toBe('didxa-sister-shroomy');
+    ).toBe('env-sanctuary');
+    expect(resolvePagesProjectName(noDeployPortal, undefined, {})).toBe('didxa-sanctuary');
   });
 
   it('rejects invalid Cloudflare Pages project names', () => {
@@ -62,7 +62,7 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
       env: {},
     });
     expect(res.dryRun).toBe(true);
-    expect(res.projectName).toBe('sister-shroomy');
+    expect(res.projectName).toBe('sanctuary');
     expect(res.branch).toBe('preview-pr-12');
     expect(res.command).toEqual([
       'npx',
@@ -72,7 +72,7 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
       'deploy',
       path.resolve(tmpDir),
       '--project-name',
-      'sister-shroomy',
+      'sanctuary',
       '--branch',
       'preview-pr-12',
     ]);
@@ -94,7 +94,7 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
     const target = resolveDeployTarget('cloudflare-pages', async (file, args) => {
       calls.push({ file, args });
       return {
-        stdout: '✨ Deployment complete! Take a peek over at https://abc123.sister-shroomy.pages.dev\n',
+        stdout: '✨ Deployment complete! Take a peek over at https://abc123.sanctuary.pages.dev\n',
         stderr: '',
       };
     });
@@ -113,7 +113,7 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
     expect(calls[0].file).toBe('npx');
     expect(calls[0].args).toContain('wrangler');
     expect(res.dryRun).toBe(false);
-    expect(res.url).toBe('https://abc123.sister-shroomy.pages.dev');
+    expect(res.url).toBe('https://abc123.sanctuary.pages.dev');
   });
 
   it('parses deploy block from portal.yaml', async () => {
@@ -133,10 +133,10 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
     const calls: Array<{ cwd?: string }> = [];
     const target = resolveDeployTarget('cloudflare-pages', async (_file, _args, options) => {
       calls.push({ cwd: options.cwd });
-      return { stdout: 'https://demo.sister-shroomy.pages.dev', stderr: '' };
+      return { stdout: 'https://demo.sanctuary.pages.dev', stderr: '' };
     });
 
-    const portalDir = path.join(tmpDir, 'portals/sister-shroomy');
+    const portalDir = path.join(tmpDir, 'portals/sanctuary');
     const res = await target.deploy({
       portal: samplePortal,
       portalDir,

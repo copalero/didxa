@@ -21,8 +21,8 @@ function sha256(buf: Buffer | string): string {
 describe('R2 media URL resolution & sync planning (ADR-004 / ADR-006)', () => {
   it('formats canonical media URLs cleanly without duplicate slashes', () => {
     expect(
-      resolveMediaUrl('https://media.didxa.org/', '/sister-shroomy/', '/audio/prayer-drone.mp3')
-    ).toBe('https://media.didxa.org/sister-shroomy/audio/prayer-drone.mp3');
+      resolveMediaUrl('https://media.example.org/', '/sanctuary/', '/audio/prayer-drone.mp3')
+    ).toBe('https://media.example.org/sanctuary/audio/prayer-drone.mp3');
 
     expect(
       resolveMediaUrl('https://cdn.example.com', 'personal', './images\\hero banner.webp')
@@ -46,25 +46,25 @@ describe('R2 media URL resolution & sync planning (ADR-004 / ADR-006)', () => {
       await fs.writeFile(path.join(tmpDir, 'cover.png'), coverBytes);
 
       const previousManifest: MediaManifest = {
-        portalId: 'sister-shroomy',
+        portalId: 'sanctuary',
         updatedAt: '2026-12-27T00:00:00.000Z',
         files: {
-          'sister-shroomy/audio/ambient.mp3': {
-            key: 'sister-shroomy/audio/ambient.mp3',
+          'sanctuary/audio/ambient.mp3': {
+            key: 'sanctuary/audio/ambient.mp3',
             relativePath: 'audio/ambient.mp3',
             sha256: sha256(ambientBytes), // unchanged
             size: ambientBytes.byteLength,
             contentType: 'audio/mpeg',
           },
-          'sister-shroomy/models/altar.glb': {
-            key: 'sister-shroomy/models/altar.glb',
+          'sanctuary/models/altar.glb': {
+            key: 'sanctuary/models/altar.glb',
             relativePath: 'models/altar.glb',
             sha256: sha256(Buffer.from('older-glb-bytes')), // modified
             size: 15,
             contentType: 'model/gltf-binary',
           },
-          'sister-shroomy/video/retired.webm': {
-            key: 'sister-shroomy/video/retired.webm',
+          'sanctuary/video/retired.webm': {
+            key: 'sanctuary/video/retired.webm',
             relativePath: 'video/retired.webm',
             sha256: sha256('gone'),
             size: 4,
@@ -73,18 +73,18 @@ describe('R2 media URL resolution & sync planning (ADR-004 / ADR-006)', () => {
         },
       };
 
-      const plan = await planMediaSync(tmpDir, 'sister-shroomy', previousManifest);
+      const plan = await planMediaSync(tmpDir, 'sanctuary', previousManifest);
 
-      expect(plan.unchanged.map((f) => f.key)).toEqual(['sister-shroomy/audio/ambient.mp3']);
+      expect(plan.unchanged.map((f) => f.key)).toEqual(['sanctuary/audio/ambient.mp3']);
       expect(plan.toUpload.map((f) => f.key)).toEqual([
-        'sister-shroomy/cover.png',
-        'sister-shroomy/models/altar.glb',
+        'sanctuary/cover.png',
+        'sanctuary/models/altar.glb',
       ]);
       expect(plan.toUpload.map((f) => f.contentType)).toEqual([
         'image/png',
         'model/gltf-binary',
       ]);
-      expect(plan.deleted).toEqual(['sister-shroomy/video/retired.webm']);
+      expect(plan.deleted).toEqual(['sanctuary/video/retired.webm']);
     } finally {
       await fs.rm(tmpDir, { recursive: true, force: true });
     }
@@ -97,13 +97,13 @@ describe('R2 SigV4 signing & pushMediaToR2 (ADR-006)', () => {
     bucket: 'didxa-media',
     accessKeyId: 'AKIAIOSFODNN7EXAMPLE',
     secretAccessKey: 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY',
-    publicBaseUrl: 'https://media.didxa.org',
+    publicBaseUrl: 'https://media.example.org',
   };
 
   it('produces valid AWS SigV4 Authorization and x-amz-content-sha256 headers', () => {
     const payloadHash = sha256('hello-audio');
     const headers = signAwsV4Put({
-      url: 'https://acc123456.r2.cloudflarestorage.com/didxa-media/sister-shroomy/audio/drone.ogg',
+      url: 'https://acc123456.r2.cloudflarestorage.com/didxa-media/sanctuary/audio/drone.ogg',
       accessKeyId: testConfig.accessKeyId,
       secretAccessKey: testConfig.secretAccessKey,
       payloadSha256: payloadHash,
@@ -131,7 +131,7 @@ describe('R2 SigV4 signing & pushMediaToR2 (ADR-006)', () => {
       const mockFetch = vi.fn<typeof fetch>(async () => new Response(null, { status: 200 }));
 
       // 1. Dry-run should not invoke fetch or write media-manifest.json
-      const dryResult = await pushMediaToR2(tmpDir, 'sister-shroomy', testConfig, {
+      const dryResult = await pushMediaToR2(tmpDir, 'sanctuary', testConfig, {
         dryRun: true,
         fetchImpl: mockFetch,
       });
@@ -143,20 +143,20 @@ describe('R2 SigV4 signing & pushMediaToR2 (ADR-006)', () => {
       await expect(fs.access(path.join(tmpDir, MEDIA_MANIFEST_FILENAME))).rejects.toThrow();
 
       // 2. Real push uploads file with SigV4 headers and writes media-manifest.json
-      const pushResult = await pushMediaToR2(tmpDir, 'sister-shroomy', testConfig, {
+      const pushResult = await pushMediaToR2(tmpDir, 'sanctuary', testConfig, {
         fetchImpl: mockFetch,
       });
 
       expect(pushResult.dryRun).toBe(false);
       expect(pushResult.uploaded).toHaveLength(1);
       expect(pushResult.uploaded[0].publicUrl).toBe(
-        'https://media.didxa.org/sister-shroomy/audio/sanctuary.ogg'
+        'https://media.example.org/sanctuary/audio/sanctuary.ogg'
       );
       expect(mockFetch).toHaveBeenCalledTimes(1);
 
       const [calledUrl, calledInit] = mockFetch.mock.calls[0];
       expect(calledUrl).toBe(
-        'https://acc123456.r2.cloudflarestorage.com/didxa-media/sister-shroomy/audio/sanctuary.ogg'
+        'https://acc123456.r2.cloudflarestorage.com/didxa-media/sanctuary/audio/sanctuary.ogg'
       );
       expect(calledInit?.method).toBe('PUT');
       const headers = calledInit?.headers as Record<string, string>;
@@ -167,14 +167,14 @@ describe('R2 SigV4 signing & pushMediaToR2 (ADR-006)', () => {
       const persisted = JSON.parse(
         await fs.readFile(path.join(tmpDir, MEDIA_MANIFEST_FILENAME), 'utf8')
       ) as MediaManifest;
-      expect(persisted.portalId).toBe('sister-shroomy');
-      expect(persisted.files['sister-shroomy/audio/sanctuary.ogg'].sha256).toBe(
+      expect(persisted.portalId).toBe('sanctuary');
+      expect(persisted.files['sanctuary/audio/sanctuary.ogg'].sha256).toBe(
         sha256(audioBytes)
       );
 
       // 3. Re-running push with unchanged files skips upload
       mockFetch.mockClear();
-      const secondPush = await pushMediaToR2(tmpDir, 'sister-shroomy', testConfig, {
+      const secondPush = await pushMediaToR2(tmpDir, 'sanctuary', testConfig, {
         fetchImpl: mockFetch,
       });
       expect(secondPush.uploaded).toHaveLength(0);
@@ -190,11 +190,11 @@ describe('Portable portal snapshot archiver (ADR-007)', () => {
   it('creates snapshot directory, accurate archive-manifest.json SHA-256 checksums, and .tar.gz archive', async () => {
     const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-archive-'));
     try {
-      const portalOut = path.join(tmpBase, 'dist', 'sister-shroomy');
+      const portalOut = path.join(tmpBase, 'dist', 'sanctuary');
       const archiveDir = path.join(tmpBase, 'archives');
       await fs.mkdir(path.join(portalOut, 'rooms', 'prayer-room'), { recursive: true });
 
-      const homeHtml = '<!doctype html><html><body>Sister Shroomy</body></html>';
+      const homeHtml = '<!doctype html><html><body>Quiet Sanctuary</body></html>';
       const roomHtml = '<!doctype html><html><body>Prayer Room</body></html>';
       await fs.writeFile(path.join(portalOut, 'index.html'), homeHtml, 'utf8');
       await fs.writeFile(
@@ -203,17 +203,17 @@ describe('Portable portal snapshot archiver (ADR-007)', () => {
         'utf8'
       );
 
-      const result = await archivePortalOutput(portalOut, 'sister-shroomy', archiveDir);
+      const result = await archivePortalOutput(portalOut, 'sanctuary', archiveDir);
 
-      expect(result.portalId).toBe('sister-shroomy');
-      expect(path.basename(result.snapshotDir)).toMatch(/^sister-shroomy-\d{4}-\d{2}-\d{2}$/);
+      expect(result.portalId).toBe('sanctuary');
+      expect(path.basename(result.snapshotDir)).toMatch(/^sanctuary-\d{4}-\d{2}-\d{2}$/);
       expect(result.manifest.fileCount).toBe(2);
       expect(result.manifest.totalBytes).toBe(
         Buffer.byteLength(homeHtml, 'utf8') + Buffer.byteLength(roomHtml, 'utf8')
       );
 
       const manifestOnDisk = JSON.parse(await fs.readFile(result.manifestPath, 'utf8'));
-      expect(manifestOnDisk.portalId).toBe('sister-shroomy');
+      expect(manifestOnDisk.portalId).toBe('sanctuary');
       expect(manifestOnDisk.files).toEqual([
         {
           path: 'index.html',

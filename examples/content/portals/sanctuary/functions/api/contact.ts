@@ -2,12 +2,12 @@
  * Cloudflare Pages Function: POST /api/contact
  *
  * Receives contact form submissions from /contact/ without ever exposing
- * Sister Mushroom's personal email address in HTML or client bundles.
+ * a portal maintainer's personal email address in HTML or client bundles.
  *
  * Required Cloudflare Pages environment variables (Secrets):
  *   - RESEND_API_KEY      Resend API key for private email forwarding
  *   - CONTACT_TO_EMAIL    Private destination inbox
- *   - CONTACT_FROM_EMAIL  Verified sender address (e.g. "Sister Mushroom Portal <noreply@sistermushroom.org>")
+ *   - CONTACT_FROM_EMAIL  Verified sender address (e.g. "Quiet Sanctuary <noreply@sanctuary.example.org>")
  *
  * Optional:
  *   - TURNSTILE_SECRET_KEY  If set, verifies cf-turnstile-response tokens
@@ -121,7 +121,7 @@ export async function onRequestPost(context: {
       from: env.CONTACT_FROM_EMAIL,
       to: [env.CONTACT_TO_EMAIL],
       reply_to: email,
-      subject: `[Sister Mushroom] ${topic} — from ${name}`,
+      subject: `[Quiet Sanctuary] ${topic} — from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}\n`,
     }),
   });

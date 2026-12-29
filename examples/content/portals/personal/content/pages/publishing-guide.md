@@ -2,54 +2,26 @@
 title: Publishing with Didxa
 kind: page
 slug: publishing-guide
-summary: How to write in Google Drive and Google Docs, publish to any Didxa portal, and start a new project effortlessly.
+summary: How to write, edit, and publish to any Didxa portal using Markdown, the CLI, or Google Docs.
 publishedAt: 2026-12-29
 tags:
   - guide
   - authoring
 ---
 
-Didxa is designed so you can focus on writing—whether in **Google Docs** or directly in Markdown—and publish cleanly across any number of self-owned portals.
+Didxa is designed so you can focus on writing—directly in Markdown or in Google Docs—and publish cleanly across any number of self-owned portals with standard tools and zero lock-in.
 
-## Publishing from Google Drive & Google Docs
+## Day-to-Day Writing & Editing (Official Workflow)
 
-You can draft in Google Docs and publish to Didxa either with an AI assistant or directly on your own.
+### 1. Create and Edit in Markdown
 
-### 1. Organize Your Drafts in Google Drive (Optional, Recommended)
+1. Scaffold a new draft from the command line:
 
-A simple folder structure in Google Drive makes drafts effortless to find later:
-
-```text
-Didxa/
-  <portal-id>/
-    Drafts/        # Works in progress (Google Docs)
-    Published/     # Synced copies of live pieces
-    Media/         # Source audio, video, or high-res visuals
+```bash
+didxa new essay "Your Title" --portal <portal-id> --content /path/to/content-repo
 ```
 
-### 2. AI-Assisted Publishing (Antigravity or Any Connected Assistant)
-
-If you are working in **Antigravity** (or another AI coding assistant with Google Drive, Google Docs, and GitHub connected):
-
-1. Write naturally in Google Docs using standard headings (`Heading 2`, `Heading 3`), lists, links, and blockquotes.
-2. Open a chat and paste the Google Doc URL (or Drive folder) with a one-line prompt:
-
-```text
-Publish this Google Doc (<Google Doc URL>) to the "<portal-id>" portal in Didxa as an <essay|post|page>. Export it to Markdown, add clean Didxa frontmatter, co-locate any images in a page bundle, run `didxa check` and `didxa build --update-ledger`, and push the changes.
-```
-
-3. To update an already-published piece later, share the revised Google Doc link and specify its live URL (for example, `/essays/<slug>/`). Keeping the same slug preserves every inbound link; if you rename a slug, Didxa's URL ledger reminds you to add an `aliases:` redirect so no link ever breaks.
-
-### 3. Direct Manual Export (No AI Required)
-
-1. In Google Docs, select **File → Download → Markdown (`.md`)**.
-2. Save the file inside your content repository at:
-   - `portals/<portal-id>/content/essays/<slug>.md` (long-form essays)
-   - `portals/<portal-id>/content/posts/<slug>.md` (blog posts)
-   - `portals/<portal-id>/content/pages/<slug>.md` (standalone pages)
-   - `portals/<portal-id>/content/releases/<slug>.md` (software releases)
-   - *With images:* use a page bundle (`<slug>/index.md`) and drop the image files right next to `index.md`.
-3. Add a minimal YAML frontmatter header at the top of the file (only `title` is required; remove any duplicate `# Title` line exported from Google Docs):
+2. Open the generated `.md` file in any text editor and write using standard Markdown. Only `title` is required in YAML frontmatter (`kind` and `slug` are inferred from the folder path):
 
 ```yaml
 ---
@@ -60,19 +32,32 @@ tags: [writing]
 ---
 ```
 
-4. Preview, validate, and build:
+   - `portals/<portal-id>/content/essays/<slug>.md` — long-form essays
+   - `portals/<portal-id>/content/posts/<slug>.md` — blog posts
+   - `portals/<portal-id>/content/pages/<slug>.md` — standalone pages
+   - `portals/<portal-id>/content/releases/<slug>.md` — software releases
+   - *With images:* use a page bundle (`<slug>/index.md`) and drop image files right next to `index.md`.
+
+3. Preview locally, check links and URL persistence, and build:
 
 ```bash
-didxa dev --content /path/to/didxa-content
-didxa check --content /path/to/didxa-content
-didxa build --content /path/to/didxa-content --out dist --update-ledger
+didxa dev --content /path/to/content-repo
+didxa check --content /path/to/content-repo
+didxa build --content /path/to/content-repo --out dist --update-ledger
 ```
 
-## Starting a New Project or Portal Later
+4. Commit and push to Git. To revise an already-published piece later, edit the same `.md` file and commit—keeping the same slug preserves every inbound link, and if you rename a slug, Didxa's URL ledger reminds you to add an `aliases:` redirect so no link ever breaks.
 
-Didxa separates the **engine** (`copalero/didxa`) from your **content** (for example, a private `didxa-content` repository), so spinning up a brand-new site or revisiting months later takes only a few lines.
+### 2. Publishing from Google Docs (Manual Export or `didxa sync`)
 
-### From the Command Line
+If you prefer drafting in **Google Docs**:
+
+1. **Direct manual export:** In Google Docs, select **File → Download → Markdown (`.md`)**. Save the file inside `portals/<portal-id>/content/<kind>/<slug>.md`, remove any duplicate leading `# Title` line, add YAML frontmatter, and run `didxa check` and `didxa build --update-ledger`.
+2. **CLI sync (`didxa sync`):** Organize drafts in a Google Drive folder (`<portal-id>/<essays|posts|pages|releases>/`), configure `sync.yaml` with your Drive folder ID, and run `didxa sync --content /path/to/content-repo` to pull updates straight into Git Markdown while keeping slugs intact.
+
+## Starting a New Project or Portal
+
+Didxa separates the **engine** (`copalero/didxa`) from your **content** repository, so spinning up a brand-new site takes only a few commands:
 
 ```bash
 npm install github:copalero/didxa
@@ -82,20 +67,14 @@ npx didxa new essay "First Essay" --portal my-portal --content .
 npx didxa dev --content . --out dist
 ```
 
-### From Antigravity (or Another AI Assistant)
+## Optional: Using an AI Assistant
 
-Create or open a project with `copalero/didxa` (and your content repo) attached, then paste:
-
-```text
-I'm using Didxa (`copalero/didxa`) for a new publishing project. Read `AGENTS.md`, `README.md`, and `docs/authoring.md` first, then help me:
-1. Initialize a new portal `<portal-id>` with `didxa init` (or connect to my existing content repo).
-2. Publish my first draft from <Google Doc URL or local file>.
-3. Verify with `didxa check` and `didxa build --update-ledger` before committing and pushing.
-```
+If you already use an AI coding assistant with GitHub (or Google Drive) connected, you can optionally ask it to run the same CLI steps for you—such as formatting frontmatter, exporting a Google Doc to Markdown, and running `didxa check` and `didxa build --update-ledger` before you review the diff. The manual Markdown and CLI workflow above is always the official, self-sufficient way to publish.
 
 ## Day-to-Day Command Reference
 
 - `didxa new <essay|post|release|room|page> "<Title>" --portal <id>` — scaffold a dated draft.
+- `didxa sync` — pull Google Docs from a configured Drive folder into Git Markdown.
 - `didxa dev` — live preview with drafts enabled and auto-rebuild on save.
 - `didxa check` — validate internal links, feeds, and persistent URL ledger without modifying `dist/`.
 - `didxa build --update-ledger` — production build that locks newly published URLs into `url-ledger.json`.

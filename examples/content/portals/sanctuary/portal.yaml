@@ -1,0 +1,19 @@
+id: sanctuary
+title: Quiet Sanctuary
+tagline: A dark-mode contemplative example portal with custom layouts and an interactive canvas room.
+description: Quiet Sanctuary — an example Didxa portal demonstrating Layer-2 custom layouts, dark-mode theming, and interactive canvas rooms.
+baseUrl: https://sanctuary.example.org
+language: en
+colorScheme: dark
+nav:
+  - label: Sanctuary
+    href: /
+  - label: About
+    href: /about/
+  - label: Articles
+    href: /posts/
+  - label: Contemplative Room
+    href: /rooms/prayer-room/
+  - label: Contact
+    href: /contact/
+footerNote: Quiet Sanctuary · Example Didxa Portal.

@@ -259,8 +259,8 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
 describe('Wave 3 Front 4 — 2. R2 resolveMediaUrl Edge Cases', () => {
   it('normalizes leading and trailing slashes across base URL, portal ID, and relative path', () => {
     expect(
-      resolveMediaUrl('https://cdn.example.org///', '///sister-shroomy///', '///audio/rain.mp3///')
-    ).toBe('https://cdn.example.org/sister-shroomy/audio/rain.mp3');
+      resolveMediaUrl('https://cdn.example.org///', '///sanctuary///', '///audio/rain.mp3///')
+    ).toBe('https://cdn.example.org/sanctuary/audio/rain.mp3');
 
     expect(
       resolveMediaUrl('https://cdn.example.org', 'journal', '././audio//ambient///rain.mp3')
@@ -283,8 +283,8 @@ describe('Wave 3 Front 4 — 2. R2 resolveMediaUrl Edge Cases', () => {
 
   it('percent-encodes spaces, Unicode, and reserved characters per path segment', () => {
     expect(
-      resolveMediaUrl('https://cdn.example.org', 'sister-shroomy', 'audio/forest rain.mp3')
-    ).toBe('https://cdn.example.org/sister-shroomy/audio/forest%20rain.mp3');
+      resolveMediaUrl('https://cdn.example.org', 'sanctuary', 'audio/forest rain.mp3')
+    ).toBe('https://cdn.example.org/sanctuary/audio/forest%20rain.mp3');
 
     expect(
       resolveMediaUrl(
@@ -305,17 +305,17 @@ describe('Wave 3 Front 4 — 2. R2 resolveMediaUrl Edge Cases', () => {
 
   it('preserves path prefixes in publicBaseUrl without double slashes', () => {
     expect(
-      resolveMediaUrl('https://cdn.example.org/media/', 'sister-shroomy', 'audio\\rain.mp3')
-    ).toBe('https://cdn.example.org/media/sister-shroomy/audio/rain.mp3');
+      resolveMediaUrl('https://cdn.example.org/media/', 'sanctuary', 'audio\\rain.mp3')
+    ).toBe('https://cdn.example.org/media/sanctuary/audio/rain.mp3');
 
     expect(
       resolveMediaUrl(
         'https://cdn.example.org/v2/static/media///',
-        '/sister-shroomy/',
+        '/sanctuary/',
         'audio\\prayer room\\雨の祈り.mp3'
       )
     ).toBe(
-      `https://cdn.example.org/v2/static/media/sister-shroomy/audio/prayer%20room/${encodeURIComponent('雨の祈り.mp3')}`
+      `https://cdn.example.org/v2/static/media/sanctuary/audio/prayer%20room/${encodeURIComponent('雨の祈り.mp3')}`
     );
   });
 });

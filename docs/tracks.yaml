@@ -120,7 +120,7 @@ tracks:
     outputs:
       - src/render/theme.ts
       - src/render/layouts.tsx
-      - examples/content/portals/sister-shroomy/theme/layouts.ts
+      - examples/content/portals/sanctuary/theme/layouts.ts
       - tests/theme.test.ts
     brief: >
       Implement Didxa's multi-persona portal system so each persona has an
@@ -146,7 +146,7 @@ tracks:
         done: true
       - item: "Build media pipeline (audio, video, high-res visuals)"
         done: true
-      - item: "Prototype first immersive experience (e.g., prayer room)"
+      - item: "Prototype first immersive experience (e.g., contemplative room)"
         done: true
     inputs:
       - docs/spec.md
@@ -154,11 +154,11 @@ tracks:
     outputs:
       - src/media/r2.ts
       - src/archive/snapshot.ts
-      - examples/content/portals/sister-shroomy/islands/prayer-room.ts
+      - examples/content/portals/sanctuary/islands/prayer-room.ts
       - tests/media-archive.test.ts
     brief: >
       Build first-class support for complex, dynamic multimedia experiences
-      (such as immersive prayer rooms) alongside Markdown pages.
+      (such as immersive contemplative rooms) alongside Markdown pages.
 
   - id: D4
     title: "Hosting, Domains, CI/CD & Archival Pipeline"
@@ -175,20 +175,19 @@ tracks:
     current_step: "Completed"
     blockers: []
     milestones:
-      - item: "Create and wire private copalero/didxa-content repo (ADR-004)"
+      - item: "Create and wire private content repo (ADR-004)"
         done: true
       - item: "Implement didxa sync (Google Docs -> Git Markdown) & per-article /history/ pages (ADR-008)"
         done: true
       - item: "Set up GitHub Actions CI/CD, didxa deploy (Cloudflare Pages + R2 media sync), and automated archival snapshots"
         done: true
-      - item: "Provision domain registration & Cloudflare DNS/Pages routing for Personal (didxa.org) and Sister Shroomy (sistermushroom.org)"
+      - item: "Provision domain registration & Cloudflare DNS/Pages routing for initial production portals"
         done: true
     inputs:
       - docs/spec.md
       - docs/decisions.md
       - docs/authoring.md
     outputs:
-      - copalero/didxa-content
       - docs/decisions.md
       - src/history/git.ts
       - src/sync/gdocs.ts
@@ -224,7 +223,6 @@ tracks:
     inputs:
       - docs/spec.md
       - docs/decisions.md
-      - didxa-content/sync.yaml
     outputs:
       - docs/decisions.md
       - src/types.ts
@@ -232,16 +230,12 @@ tracks:
       - src/markdown/pipeline.ts
       - src/render/layouts.tsx
       - src/builder/build.ts
-      - didxa-content/portals/sister-shroomy/
-      - didxa-content/portals/personal/
     brief: >
-      Launch Didxa v0.1 with the initial personas/portals (didxa.org &
-      sistermushroom.org), promote the Velvet Sanctuary Sister Mushroom theme
-      and pages from didxa/examples/ into didxa-content, publish representative
+      Launch Didxa v0.1 with the initial two portals, publish representative
       content types, and verify URL persistence, feeds, /history/, a11y, and performance.
 
   - id: D6
-    title: "Immersive Prayer Room v1.2 (3D Sphere & D1 Shared Prayers)"
+    title: "Immersive Room v1.2 (3D Sphere & D1 Shared Intentions)"
     stream: Experience
     owner: null
     priority: 7
@@ -257,26 +251,20 @@ tracks:
     milestones:
       - item: "Milestone 0: Engine prep (hashed ESM islands, minimalCss canvas, static index.html validPaths, portalDir deploy cwd)"
         done: true
-      - item: "Milestone 1: Core Sanctuary (Tier 0/1 2D canvas + procedural Web Audio + static /prayers/ + <25KB CI budget)"
+      - item: "Milestone 1: Core Sanctuary (Tier 0/1 2D canvas + procedural Web Audio + static archive + <25KB CI budget)"
         done: true
       - item: "Milestone 2: Full 3D Psychedelic Sphere (Tier 2 lazy Three.js + GLSL dome, 3D altar, flight controls, 2D<->3D crossfade)"
         done: true
       - item: "Milestone 3: Shared Intentions Backend (Cloudflare Pages Functions, D1 zero-PII schema, scoped CSP _headers, moderation digest)"
         done: false
     inputs:
-      - didxa-content/docs/prayer-room-spec.md
       - docs/decisions.md
     outputs:
       - src/builder/build.ts
       - src/deploy/adapter.ts
-      - didxa-content/portals/sister-shroomy/content/rooms/prayer-room.md
-      - didxa-content/portals/sister-shroomy/islands/prayer-room.ts
-      - didxa-content/portals/sister-shroomy/islands/prayer-room/
-      - didxa-content/scripts/check-prayer-room-budget.mjs
     brief: >
-      Implement the full v1.2 Immersive Prayer Room on sistermushroom.org per
-      didxa-content/docs/prayer-room-spec.md (Tier 0/1/2 progressive rendering,
-      procedural Web Audio, photosensitive safety, and zero-PII D1 shared prayers).
+      Implement the full v1.2 Immersive Room experience (Tier 0/1/2 progressive rendering,
+      procedural Web Audio, photosensitive safety, and zero-PII D1 shared intentions).
 
   - id: D7
     title: "Linguistic Projects Portal & Interlinear Gloss / IPA Plugins (v0.2)"

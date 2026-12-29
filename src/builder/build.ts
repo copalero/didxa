@@ -85,7 +85,7 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
   const id = typeof data.id === 'string' && data.id.trim() ? data.id.trim() : path.basename(portalDir);
   if (!PORTAL_ID_PATTERN.test(id)) {
     throw new Error(
-      `Invalid portal "id" ("${id}") in ${configPath}. Use lowercase alphanumeric kebab-case (e.g., "sister-shroomy").`
+      `Invalid portal "id" ("${id}") in ${configPath}. Use lowercase alphanumeric kebab-case (e.g., "sanctuary").`
     );
   }
   const title = typeof data.title === 'string' && data.title.trim() ? data.title.trim() : id;

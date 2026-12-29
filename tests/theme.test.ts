@@ -11,7 +11,7 @@ import { renderDocumentPage, renderListingPage } from '../src/render/layouts.js'
 import type { CompiledDocument, PortalConfig } from '../src/types.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
-const SISTER_SHROOMY_DIR = path.join(REPO_ROOT, 'examples/content/portals/sister-shroomy');
+const SANCTUARY_DIR = path.join(REPO_ROOT, 'examples/content/portals/sanctuary');
 const PERSONAL_DIR = path.join(REPO_ROOT, 'examples/content/portals/personal');
 
 const tempDirs: string[] = [];
@@ -31,11 +31,11 @@ afterEach(async () => {
 
 function makePortal(overrides: Partial<PortalConfig> = {}): PortalConfig {
   return {
-    id: 'sister-shroomy',
-    title: 'Sister Shroomy',
+    id: 'sanctuary',
+    title: 'Quiet Sanctuary',
     tagline: 'A quiet sanctuary for reflection, community care, and contemplative spaces.',
-    description: 'Sister Shroomy — nonprofit contemplative portal and immersive prayer rooms.',
-    baseUrl: 'https://shroomy.example.org',
+    description: 'Quiet Sanctuary — nonprofit contemplative portal and immersive prayer rooms.',
+    baseUrl: 'https://sanctuary.example.org',
     language: 'en',
     colorScheme: 'dark',
     ...overrides,
@@ -44,7 +44,7 @@ function makePortal(overrides: Partial<PortalConfig> = {}): PortalConfig {
 
 function makeDoc(overrides: Partial<CompiledDocument> = {}): CompiledDocument {
   return {
-    portalId: 'sister-shroomy',
+    portalId: 'sanctuary',
     sourcePath: '/tmp/note.md',
     frontmatter: {
       title: 'Evening Stillness',
@@ -192,8 +192,8 @@ describe('loadPortalLayoutOverrides', () => {
     expect(overrides).toBeNull();
   });
 
-  it('loads Sister Shroomy layout overrides and renders bespoke markup while keeping layout: canvas chrome-free', async () => {
-    const overrides = await loadPortalLayoutOverrides(SISTER_SHROOMY_DIR);
+  it('loads Quiet Sanctuary layout overrides and renders bespoke markup while keeping layout: canvas chrome-free', async () => {
+    const overrides = await loadPortalLayoutOverrides(SANCTUARY_DIR);
     expect(overrides).not.toBeNull();
     expect(typeof overrides?.renderDocumentPage).toBe('function');
     expect(typeof overrides?.renderListingPage).toBe('function');
@@ -214,7 +214,7 @@ describe('loadPortalLayoutOverrides', () => {
 
     const listingHtml = renderListingPage(
       portal,
-      'Sister Shroomy',
+      'Quiet Sanctuary',
       portal.tagline,
       '/',
       [prayerRoomDoc, noteDoc],
@@ -223,7 +223,7 @@ describe('loadPortalLayoutOverrides', () => {
       overrides
     );
     expect(listingHtml).toContain('class="ss-sanctuary-header dx-no-print"');
-    expect(listingHtml).toContain('data-portal-theme="sister-shroomy"');
+    expect(listingHtml).toContain('data-portal-theme="sanctuary"');
     expect(listingHtml).toContain('class="ss-sanctuary-list"');
     expect(listingHtml).toContain('Contemplative Room');
     expect(listingHtml).toContain('<link rel="stylesheet" href="/assets/fonts.css">');
@@ -235,7 +235,7 @@ describe('loadPortalLayoutOverrides', () => {
     const canvasHtml = renderDocumentPage(portal, prayerRoomDoc, true, false, overrides);
     expect(canvasHtml).toContain('<body class="dx-canvas">');
     expect(canvasHtml).toContain('id="didxa-canvas-root"');
-    expect(canvasHtml).toContain('data-portal="sister-shroomy"');
+    expect(canvasHtml).toContain('data-portal="sanctuary"');
     expect(canvasHtml).toContain('data-slug="prayer-room"');
     expect(canvasHtml).not.toContain('ss-sanctuary-header');
     expect(canvasHtml).not.toContain('dx-header');

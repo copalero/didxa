@@ -1,10 +1,10 @@
 id: personal
-title: Lorenzo's Notebook
+title: Example Notebook
 tagline: Essays, field notes, and software releases.
 description: Personal essays, blog posts, and self-owned software releases published with Didxa.
-baseUrl: https://lorenzo.example.org
+baseUrl: https://notebook.example.org
 language: en
-author: Lorenzo
+author: Example Author
 nav:
   - label: Home
     href: /

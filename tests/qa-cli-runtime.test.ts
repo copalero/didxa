@@ -166,19 +166,19 @@ describe('QA Front 4 — Compiled CLI subprocess tests', () => {
     expect(res.stdout).toContain('didxa media push');
   });
 
-  it('`build --content examples/content --out <tmp>` exits 0 and produces personal/ and sister-shroomy/', async () => {
+  it('`build --content examples/content --out <tmp>` exits 0 and produces personal/ and sanctuary/', async () => {
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-qa-cli-build-'));
     try {
       const res = await runCli(['build', '--content', EXAMPLES_CONTENT, '--out', tmpOut]);
       expect(res.code).toBe(0);
 
       const personalIndex = await fs.readFile(path.join(tmpOut, 'personal', 'index.html'), 'utf8');
-      const shroomyIndex = await fs.readFile(
-        path.join(tmpOut, 'sister-shroomy', 'index.html'),
+      const sanctuaryIndex = await fs.readFile(
+        path.join(tmpOut, 'sanctuary', 'index.html'),
         'utf8'
       );
-      expect(personalIndex).toContain('Lorenzo');
-      expect(shroomyIndex).toContain('Sister Mushroom');
+      expect(personalIndex).toContain('Example Author');
+      expect(sanctuaryIndex).toContain('Quiet Sanctuary');
     } finally {
       await fs.rm(tmpOut, { recursive: true, force: true });
     }
@@ -255,7 +255,7 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
   it('serves both portals, assets, themed 404, and blocks path traversal', async () => {
     const basePort = 14373;
     const personalPort = basePort;
-    const shroomyPort = basePort + 1;
+    const sanctuaryPort = basePort + 1;
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-qa-dev-'));
     let child: ChildProcess | null = null;
     let stderr = '';
@@ -282,28 +282,28 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
         stderr += chunk.toString('utf8');
       });
 
-      await waitForPorts([personalPort, shroomyPort], child, 25_000);
+      await waitForPorts([personalPort, sanctuaryPort], child, 25_000);
 
       // 1. HTTP 200 on personal portal root
       const personalRoot = await fetch(`http://localhost:${personalPort}/`);
       expect(personalRoot.status).toBe(200);
       expect(personalRoot.headers.get('content-type')).toContain('text/html');
       const personalHtml = await personalRoot.text();
-      expect(personalHtml).toContain('Lorenzo');
+      expect(personalHtml).toContain('Example Author');
 
       // 2. HTTP 200 on personal portal theme.css
       const personalTheme = await fetch(`http://localhost:${personalPort}/assets/theme.css`);
       expect(personalTheme.status).toBe(200);
       expect(personalTheme.headers.get('content-type')).toContain('text/css');
 
-      // 3. HTTP 200 on sister-shroomy root
-      const shroomyRoot = await fetch(`http://localhost:${shroomyPort}/`);
-      expect(shroomyRoot.status).toBe(200);
-      const shroomyHtml = await shroomyRoot.text();
-      expect(shroomyHtml).toContain('Sister Mushroom');
+      // 3. HTTP 200 on sanctuary root
+      const sanctuaryRoot = await fetch(`http://localhost:${sanctuaryPort}/`);
+      expect(sanctuaryRoot.status).toBe(200);
+      const sanctuaryHtml = await sanctuaryRoot.text();
+      expect(sanctuaryHtml).toContain('Quiet Sanctuary');
 
       // 4. HTTP 200 on prayer-room page and its island JS bundle
-      const prayerRoom = await fetch(`http://localhost:${shroomyPort}/rooms/prayer-room/`);
+      const prayerRoom = await fetch(`http://localhost:${sanctuaryPort}/rooms/prayer-room/`);
       expect(prayerRoom.status).toBe(200);
       const prayerRoomHtml = await prayerRoom.text();
       const islandMatch = prayerRoomHtml.match(
@@ -311,7 +311,7 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
       );
       expect(islandMatch).not.toBeNull();
 
-      const islandJs = await fetch(`http://localhost:${shroomyPort}${islandMatch![1]}`);
+      const islandJs = await fetch(`http://localhost:${sanctuaryPort}${islandMatch![1]}`);
       expect(islandJs.status).toBe(200);
       expect(islandJs.headers.get('content-type')).toContain('javascript');
       expect((await islandJs.text()).length).toBeGreaterThan(0);
@@ -341,7 +341,7 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
   it('blocks sibling-directory prefix traversal (../personal-secret/secret.txt)', async () => {
     const basePort = 14383;
     const personalPort = basePort;
-    const shroomyPort = basePort + 1;
+    const sanctuaryPort = basePort + 1;
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-qa-dev-traversal-'));
     let child: ChildProcess | null = null;
 
@@ -364,7 +364,7 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
         }
       );
 
-      await waitForPorts([personalPort, shroomyPort], child, 25_000);
+      await waitForPorts([personalPort, sanctuaryPort], child, 25_000);
 
       const siblingDir = path.join(tmpOut, 'personal-secret');
       await fs.mkdir(siblingDir, { recursive: true });
@@ -419,7 +419,7 @@ describe('QA Front 4 — R2 media edge cases', () => {
         return new Response(null, { status: 200, statusText: 'OK' });
       }) as unknown as typeof fetch;
 
-      const result = await pushMediaToR2(tmpMedia, 'sister-shroomy', testConfig, {
+      const result = await pushMediaToR2(tmpMedia, 'sanctuary', testConfig, {
         fetchImpl: mockFetch,
       });
 
@@ -429,31 +429,31 @@ describe('QA Front 4 — R2 media edge cases', () => {
       // Verify percent-encoded URLs for spaces and Unicode characters
       const urls = seenRequests.map((r) => r.url);
       expect(urls).toContain(
-        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sister-shroomy/ambient%20rain.mp3'
+        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sanctuary/ambient%20rain.mp3'
       );
       expect(urls).toContain(
-        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sister-shroomy/diidxa-%C3%B1.ogg'
+        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sanctuary/diidxa-%C3%B1.ogg'
       );
       expect(urls).toContain(
-        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sister-shroomy/audio/2026/field%20recordings/bell%20chime.wav'
+        'https://acc-qa-001.r2.cloudflarestorage.com/didxa-qa-media/sanctuary/audio/2026/field%20recordings/bell%20chime.wav'
       );
 
       // Verify resolved public URLs match resolveMediaUrl
-      expect(resolveMediaUrl(testConfig.publicBaseUrl, 'sister-shroomy', 'ambient rain.mp3')).toBe(
-        'https://media.didxa.example/sister-shroomy/ambient%20rain.mp3'
+      expect(resolveMediaUrl(testConfig.publicBaseUrl, 'sanctuary', 'ambient rain.mp3')).toBe(
+        'https://media.didxa.example/sanctuary/ambient%20rain.mp3'
       );
-      expect(resolveMediaUrl(testConfig.publicBaseUrl, 'sister-shroomy', 'diidxa-ñ.ogg')).toBe(
-        'https://media.didxa.example/sister-shroomy/diidxa-%C3%B1.ogg'
+      expect(resolveMediaUrl(testConfig.publicBaseUrl, 'sanctuary', 'diidxa-ñ.ogg')).toBe(
+        'https://media.didxa.example/sanctuary/diidxa-%C3%B1.ogg'
       );
 
       // Verify manifest persisted and second run sees all 3 as unchanged
       const manifestRaw = await fs.readFile(path.join(tmpMedia, MEDIA_MANIFEST_FILENAME), 'utf8');
       const manifest = JSON.parse(manifestRaw);
       expect(Object.keys(manifest.files)).toHaveLength(3);
-      expect(manifest.files['sister-shroomy/ambient rain.mp3'].sha256).toBe(sha256(rainBytes));
-      expect(manifest.files['sister-shroomy/diidxa-ñ.ogg'].sha256).toBe(sha256(zapotecBytes));
+      expect(manifest.files['sanctuary/ambient rain.mp3'].sha256).toBe(sha256(rainBytes));
+      expect(manifest.files['sanctuary/diidxa-ñ.ogg'].sha256).toBe(sha256(zapotecBytes));
 
-      const secondPlan = await planMediaSync(tmpMedia, 'sister-shroomy', manifest);
+      const secondPlan = await planMediaSync(tmpMedia, 'sanctuary', manifest);
       expect(secondPlan.toUpload).toHaveLength(0);
       expect(secondPlan.unchanged).toHaveLength(3);
       expect(secondPlan.deleted).toHaveLength(0);
@@ -527,11 +527,11 @@ describe('QA Front 4 — Archive tarball round-trip integrity', () => {
       const results = await buildAllPortals({
         contentRoot: EXAMPLES_CONTENT,
         outRoot,
-        portalId: 'sister-shroomy',
+        portalId: 'sanctuary',
       });
       expect(results).toHaveLength(1);
 
-      const archived = await archivePortalOutput(results[0].outDir, 'sister-shroomy', archiveDir);
+      const archived = await archivePortalOutput(results[0].outDir, 'sanctuary', archiveDir);
       expect(archived.tarballPath).not.toBeNull();
       expect(archived.manifest.fileCount).toBeGreaterThan(0);
 
@@ -546,7 +546,7 @@ describe('QA Front 4 — Archive tarball round-trip integrity', () => {
       );
       const extractedManifest = JSON.parse(extractedManifestRaw) as ArchiveManifest;
 
-      expect(extractedManifest.portalId).toBe('sister-shroomy');
+      expect(extractedManifest.portalId).toBe('sanctuary');
       expect(extractedManifest.fileCount).toBe(extractedManifest.files.length);
       expect(extractedManifest.files.length).toBeGreaterThan(0);
 

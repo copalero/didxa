@@ -134,7 +134,7 @@ describe('Dateless persistent URLs & redirect ledger (ADR-003)', () => {
 });
 
 describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
-  it('builds personal and sister-shroomy portals with isolated themes, 404.html, feeds, redirects, and canvas island', async () => {
+  it('builds personal and sanctuary portals with isolated themes, 404.html, feeds, redirects, and canvas island', async () => {
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-test-'));
     try {
       const results = await buildAllPortals({
@@ -142,7 +142,7 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
         outRoot: tmpOut,
       });
 
-      expect(results.map((r) => r.portal.id)).toEqual(['personal', 'sister-shroomy']);
+      expect(results.map((r) => r.portal.id)).toEqual(['personal', 'sanctuary']);
 
       for (const res of results) {
         expect(res.issues.filter((i) => i.level === 'error')).toEqual([]);
@@ -182,13 +182,13 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       );
       expect(personalJsonFeed.version).toBe('https://jsonfeed.org/version/1.1');
 
-      // Sister Shroomy portal + themed 404 + full-bleed canvas island checks
-      const shroomy404 = await fs.readFile(path.join(tmpOut, 'sister-shroomy/404.html'), 'utf8');
-      expect(shroomy404).toContain('ss-sanctuary-header');
-      expect(shroomy404).toContain('Page Not Found');
+      // Quiet Sanctuary portal + themed 404 + full-bleed canvas island checks
+      const sanctuary404 = await fs.readFile(path.join(tmpOut, 'sanctuary/404.html'), 'utf8');
+      expect(sanctuary404).toContain('ss-sanctuary-header');
+      expect(sanctuary404).toContain('Page Not Found');
 
       const prayerRoom = await fs.readFile(
-        path.join(tmpOut, 'sister-shroomy/rooms/prayer-room/index.html'),
+        path.join(tmpOut, 'sanctuary/rooms/prayer-room/index.html'),
         'utf8'
       );
       expect(prayerRoom).toContain('class="dx-canvas"');
@@ -199,7 +199,7 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       expect(islandMatch).not.toBeNull();
 
       const islandBundle = await fs.readFile(
-        path.join(tmpOut, 'sister-shroomy', islandMatch![1].replace(/^\//, '')),
+        path.join(tmpOut, 'sanctuary', islandMatch![1].replace(/^\//, '')),
         'utf8'
       );
       expect(islandBundle).toContain('light-candle');
@@ -256,7 +256,7 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
 
       await fs.writeFile(
         path.join(portalDir, 'portal.yaml'),
-        'id: shroomy\ntitle: Shroomy\nbaseUrl: https://shroomy.example.org\n',
+        'id: sanctuary\ntitle: Sanctuary\nbaseUrl: https://sanctuary.example.org\n',
         'utf8'
       );
       await fs.writeFile(path.join(portalDir, 'theme/theme.css'), 'body { color: #eee; }\n', 'utf8');

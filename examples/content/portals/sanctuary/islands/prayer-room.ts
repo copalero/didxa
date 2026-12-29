@@ -1,4 +1,4 @@
-// Interactive TypeScript island for Sister Shroomy's Immersive Prayer Room (ADR-002 / ADR-005 / ADR-006)
+// Interactive TypeScript island for Quiet Sanctuary's Immersive Contemplative Room (ADR-002 / ADR-005 / ADR-006)
 const MAX_CANDLES = 12;
 const canvasRoot = document.getElementById('didxa-canvas-root');
 const stage = document.querySelector<HTMLElement>('.prayer-stage');
