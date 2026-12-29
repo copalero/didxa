@@ -222,14 +222,14 @@ describe('loadPortalLayoutOverrides', () => {
       true,
       overrides
     );
-    expect(listingHtml).toContain('class="ss-sanctuary-header"');
+    expect(listingHtml).toContain('class="ss-sanctuary-header dx-no-print"');
     expect(listingHtml).toContain('data-portal-theme="sister-shroomy"');
     expect(listingHtml).toContain('class="ss-sanctuary-list"');
     expect(listingHtml).toContain('Contemplative Room');
     expect(listingHtml).toContain('<link rel="stylesheet" href="/assets/fonts.css">');
 
     const noteHtml = renderDocumentPage(portal, noteDoc, true, false, overrides);
-    expect(noteHtml).toContain('class="ss-sanctuary-header"');
+    expect(noteHtml).toContain('class="ss-sanctuary-header ss-sanctuary-header--compact dx-no-print"');
     expect(noteHtml).toContain('class="dx-prose ss-article"');
 
     const canvasHtml = renderDocumentPage(portal, prayerRoomDoc, true, false, overrides);

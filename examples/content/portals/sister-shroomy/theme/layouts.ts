@@ -71,6 +71,14 @@ function colorSchemeMeta(colorScheme?: 'auto' | 'light' | 'dark'): string {
   return 'light dark';
 }
 
+function isNavActive(href: string, canonicalPath: string): boolean {
+  if (href === '/') return canonicalPath === '/';
+  if (href.endsWith('/')) {
+    return canonicalPath === href || canonicalPath.startsWith(href);
+  }
+  return canonicalPath === href;
+}
+
 function renderShell(opts: {
   portal: PortalConfig;
   title: string;
@@ -101,6 +109,15 @@ function renderShell(opts: {
   const desc = description ?? portal.description;
   const scheme = portal.colorScheme ?? 'auto';
   const lang = portal.language ?? 'en';
+  const is404 = canonicalPath === '/404.html';
+  const ogType =
+    canonicalPath === '/' ||
+    canonicalPath.endsWith('/essays/') ||
+    canonicalPath.endsWith('/posts/') ||
+    canonicalPath.endsWith('/releases/') ||
+    canonicalPath.endsWith('/rooms/')
+      ? 'website'
+      : 'article';
 
   const headLinks = [
     '<link rel="stylesheet" href="/assets/base.css">',
@@ -117,6 +134,12 @@ function renderShell(opts: {
   const scriptTag = islandScriptUrl
     ? `\n    <script type="module" src="${escapeHtml(islandScriptUrl)}"></script>`
     : '';
+  const authorMeta = portal.author
+    ? `\n    <meta name="author" content="${escapeHtml(portal.author)}">`
+    : '';
+  const robotsOrCanonical = is404
+    ? '<meta name="robots" content="noindex">'
+    : `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">`;
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(lang)}" data-color-scheme="${escapeHtml(scheme)}">
@@ -125,12 +148,14 @@ function renderShell(opts: {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="${escapeHtml(colorSchemeMeta(scheme))}">
     <title>${escapeHtml(fullTitle)}</title>
-    <meta name="description" content="${escapeHtml(desc)}">
-    <link rel="canonical" href="${escapeHtml(canonicalUrl)}">
+    <meta name="description" content="${escapeHtml(desc)}">${authorMeta}
+    ${robotsOrCanonical}
+    <meta property="og:type" content="${ogType}">
     <meta property="og:title" content="${escapeHtml(fullTitle)}">
     <meta property="og:description" content="${escapeHtml(desc)}">
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
     <meta property="og:site_name" content="${escapeHtml(portal.title)}">
+    <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/atom+xml" title="${escapeHtml(portal.title)} (Atom)" href="/feed.xml">
     <link rel="alternate" type="application/feed+json" title="${escapeHtml(portal.title)} (JSON)" href="/feed.json">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111311'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23d9a05b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
@@ -143,7 +168,12 @@ function renderShell(opts: {
 `;
 }
 
-function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string, isHome = false): string {
+function renderSanctuaryChrome(
+  portal: PortalConfig,
+  innerHtml: string,
+  canonicalPath: string,
+  isHome = false
+): string {
   const nav = portal.nav ?? [
     { label: 'Sanctuary', href: '/' },
     { label: 'Prayer Room', href: '/rooms/prayer-room/' },
@@ -152,23 +182,28 @@ function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string, isHome =
   ];
 
   const navLinks = nav
-    .map(
-      (item) =>
-        `<a class="ss-nav-link" href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a>`
-    )
+    .map((item) => {
+      const currentAttr = isNavActive(item.href, canonicalPath) ? ' aria-current="page"' : '';
+      const titleAttr = item.href.endsWith('.xml') ? ' title="Atom RSS feed (XML)"' : '';
+      return `<a class="ss-nav-link" href="${escapeHtml(item.href)}"${currentAttr}${titleAttr}>${escapeHtml(item.label)}</a>`;
+    })
     .join('\n          ');
 
   const masthead = isHome
     ? `<h1 class="ss-masthead" style="margin:0;"><a href="/" style="color:inherit;text-decoration:none;">${escapeHtml(portal.title)}</a></h1>`
     : `<a class="ss-masthead" href="/">${escapeHtml(portal.title)}</a>`;
 
+  const headerClass = isHome
+    ? 'ss-sanctuary-header dx-no-print'
+    : 'ss-sanctuary-header ss-sanctuary-header--compact dx-no-print';
+
   return `<a class="dx-skip-link" href="#main-content">Skip to content</a>
-    <header class="ss-sanctuary-header" data-portal-theme="sister-shroomy">
+    <header class="${headerClass}" data-portal-theme="sister-shroomy">
       <div class="dx-shell ss-header-stack">
         <div class="ss-emblem" aria-hidden="true">&#10022;</div>
         ${masthead}
-        ${portal.tagline ? `<p class="ss-tagline">${escapeHtml(portal.tagline)}</p>` : ''}
-        <nav class="ss-nav" aria-label="Sanctuary navigation">
+        ${isHome && portal.tagline ? `<p class="ss-tagline">${escapeHtml(portal.tagline)}</p>` : ''}
+        <nav class="ss-nav dx-no-print" aria-label="Sanctuary navigation">
           ${navLinks}
         </nav>
       </div>
@@ -178,7 +213,7 @@ function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string, isHome =
         ${innerHtml}
       </div>
     </main>
-    <footer class="ss-sanctuary-footer">
+    <footer class="ss-sanctuary-footer dx-no-print">
       <div class="dx-shell">
         ${portal.footerNote ? `<p>${escapeHtml(portal.footerNote)}</p>` : ''}
         <p>Built with <a href="https://github.com/copalero/didxa">Didxa</a>, a minimalist open-source publishing system.</p>
@@ -193,24 +228,10 @@ export function renderDocumentPage(
   hasFontsCss = false
 ): string {
   const { frontmatter, html, readingTimeMinutes } = doc;
-
-  // Preserve full-bleed Canvas Mode (ADR-005) with zero portal chrome
-  if (frontmatter.layout === 'canvas') {
-    return renderShell({
-      portal,
-      title: frontmatter.title,
-      description: frontmatter.summary,
-      canonicalPath: doc.url,
-      hasPortalThemeCss,
-      hasFontsCss,
-      bodyClass: 'dx-canvas',
-      islandScriptUrl: doc.islandScriptUrl,
-      islandStyleUrls: doc.islandStyleUrls,
-      bodyHtml: `<main id="didxa-canvas-root" data-portal="${escapeHtml(portal.id)}" data-slug="${escapeHtml(frontmatter.slug)}">${html}</main>`,
-    });
-  }
+  const is404 = doc.url === '/404.html';
 
   const metaParts = [
+    frontmatter.draft ? '<span class="dx-badge dx-badge--draft">Draft</span>' : '',
     `<span class="dx-badge ss-badge">${escapeHtml(frontmatter.kind)}</span>`,
     frontmatter.publishedAt
       ? `<time dateTime="${escapeHtml(frontmatter.publishedAt)}">${escapeHtml(frontmatter.publishedAt)}</time>`
@@ -220,12 +241,13 @@ export function renderDocumentPage(
     .filter(Boolean)
     .join('\n          ');
 
+  const metaBlock = is404
+    ? ''
+    : `\n          <div class="dx-meta ss-meta">\n            ${metaParts}\n          </div>`;
+
   const articleHtml = `<article class="dx-prose ss-article">
         <header class="ss-article-header">
-          <h1>${escapeHtml(frontmatter.title)}</h1>
-          <div class="dx-meta ss-meta">
-            ${metaParts}
-          </div>
+          <h1>${escapeHtml(frontmatter.title)}</h1>${metaBlock}
         </header>
         <div class="ss-article-body">
           ${html}
@@ -242,7 +264,7 @@ export function renderDocumentPage(
     bodyClass: 'ss-sanctuary',
     islandScriptUrl: doc.islandScriptUrl,
     islandStyleUrls: doc.islandStyleUrls,
-    bodyHtml: renderSanctuaryChrome(portal, articleHtml),
+    bodyHtml: renderSanctuaryChrome(portal, articleHtml, doc.url, false),
   });
 }
 
@@ -281,10 +303,10 @@ export function renderListingPage(
             .join('\n          ')}
         </ul>`;
 
-  const heroHtml =
-    canonicalPath === '/'
-      ? ''
-      : `<div class="ss-listing-hero">
+  const isHome = canonicalPath === '/';
+  const heroHtml = isHome
+    ? ''
+    : `<div class="ss-listing-hero">
           <h1>${escapeHtml(title)}</h1>
           <p class="ss-listing-intro">${escapeHtml(intro)}</p>
         </div>\n        `;
@@ -301,7 +323,7 @@ export function renderListingPage(
     hasPortalThemeCss,
     hasFontsCss,
     bodyClass: 'ss-sanctuary',
-    bodyHtml: renderSanctuaryChrome(portal, sectionHtml, canonicalPath === '/'),
+    bodyHtml: renderSanctuaryChrome(portal, sectionHtml, canonicalPath, isHome),
   });
 }
 

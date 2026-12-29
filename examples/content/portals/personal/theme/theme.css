@@ -9,4 +9,15 @@
     --dx-font-heading: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
     --dx-font-body: "Charter", Georgia, serif;
   }
+
+  @media (prefers-color-scheme: dark) {
+    :root[data-color-scheme="auto"] {
+      --dx-bg: #171512;
+      --dx-surface: #221f1a;
+      --dx-fg: #efe9dc;
+      --dx-muted: #aba292;
+      --dx-accent: #df826c;
+      --dx-border: #36312a;
+    }
+  }
 }

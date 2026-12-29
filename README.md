@@ -7,26 +7,32 @@
 ```bash
 npm install
 npm test              # Run unit + end-to-end multi-portal tests
-npm run demo:build    # Build the Personal + Sister Shroomy example portals into dist/
-npm run didxa -- dev --content examples/content --out dist
+npm run demo:build    # Build Personal + Sister Shroomy into dist/
+npm run demo:dev      # Live preview with auto-rebuild on save (one port per portal)
+npm run demo:check    # Non-destructive link, feed, and URL-ledger validation
 ```
 
-## Authoring Your Own Content (`didxa-content`)
-
-Copy `examples/content/portals/` into your private content repo (e.g., `copalero/didxa-content`) and run:
+## CLI Commands
 
 ```bash
-npm run didxa -- build --content /path/to/didxa-content --out dist --update-ledger
-npm run didxa -- dev   --content /path/to/didxa-content --out dist
+didxa init <portal-id> [--content <dir>] [--title "..."] [--base-url "https://..."]
+didxa new  <essay|post|release|room|page> "<title>" [--portal <id>] [--content <dir>]
+didxa dev  [portal] [--content <dir>] [--out <dir>] [--port 4173]
+didxa check [portal] [--content <dir>]
+didxa build [portal] [--content <dir>] [--out <dir>] [--drafts] [--update-ledger]
+didxa archive [portal] [--content <dir>] [--out <dir>] [--archive-dir <dir>]
+didxa media push [portal] [--content <dir>] [--dry-run]
 ```
 
-- **Markdown content:** `portals/<id>/content/{essays,posts,releases,rooms}/*.md`
-- **Portal config & URLs:** `portals/<id>/portal.yaml`, `redirects.yaml`, `url-ledger.json`
-- **Per-portal theme:** `portals/<id>/theme/theme.css` + self-hosted `theme/fonts/`
-- **Interactive multimedia pages:** Set `layout: canvas` and `island: islands/<name>.ts` in frontmatter.
+Run `didxa --help` (or `didxa <command> --help`) for full option descriptions and R2 environment variables.
+
+## Authoring & Theming
+
+See the 1-page **[Authoring & Theming Cheat Sheet](docs/authoring.md)** for folder layout, frontmatter keys, self-hosted fonts, CSS tokens, interactive rooms, and URL-ledger recovery.
 
 ## Design & Planning Docs
 
+- [docs/authoring.md](docs/authoring.md) — 1-Page Authoring, Theming & Troubleshooting Cheat Sheet
 - [docs/spec.md](docs/spec.md) — v1.0 Architecture & Design Document
 - [docs/decisions.md](docs/decisions.md) — Architectural Decision Records (`ADR-000`–`ADR-007`)
 - [docs/tracks.yaml](docs/tracks.yaml) — Multi-conversation workstream tracker

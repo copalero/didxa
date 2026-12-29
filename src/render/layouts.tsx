@@ -1,11 +1,35 @@
 import { h, Fragment, raw, renderHtmlDocument, type SafeHtml } from './jsx-runtime.js';
 import { resolveColorSchemeMeta, type PortalLayoutOverrides } from './theme.js';
-import type { CompiledDocument, PortalConfig } from '../types.js';
+import type { CompiledDocument, ContentKind, PortalConfig } from '../types.js';
 
 function joinBaseUrl(baseUrl: string, pathname: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${cleanBase}${cleanPath}`;
+}
+
+function kindToSectionHref(kind: ContentKind): string | null {
+  switch (kind) {
+    case 'essay':
+      return '/essays/';
+    case 'post':
+      return '/posts/';
+    case 'release':
+      return '/releases/';
+    case 'room':
+      return '/rooms/';
+    default:
+      return null;
+  }
+}
+
+function isNavItemActive(href: string, canonicalPath?: string): boolean {
+  if (!canonicalPath) return false;
+  if (href === '/') return canonicalPath === '/';
+  if (href.endsWith('/')) {
+    return canonicalPath === href || canonicalPath.startsWith(href);
+  }
+  return canonicalPath === href;
 }
 
 export interface PageShellProps {
@@ -19,6 +43,11 @@ export interface PageShellProps {
   islandScriptUrl?: string;
   islandStyleUrls?: string[];
   children?: SafeHtml;
+}
+
+export interface DocumentRenderContext {
+  prevDoc?: CompiledDocument;
+  nextDoc?: CompiledDocument;
 }
 
 export function HtmlDocument(props: PageShellProps): SafeHtml {
@@ -78,11 +107,25 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
   );
 }
 
+/**
+ * Reusable shell helper for custom portal `theme/layouts.ts` modules so they
+ * stay automatically in sync with Didxa's <head> SEO, OpenGraph, feeds, and noindex tags.
+ */
+export function renderPageShell(
+  props: Omit<PageShellProps, 'children'> & { bodyHtml: string }
+): string {
+  const { bodyHtml, ...shellProps } = props;
+  return renderHtmlDocument(
+    <HtmlDocument {...shellProps}>{raw(bodyHtml)}</HtmlDocument>
+  );
+}
+
 export function PortalChrome(props: {
   portal: PortalConfig;
+  canonicalPath?: string;
   children?: SafeHtml;
 }): SafeHtml {
-  const { portal, children } = props;
+  const { portal, canonicalPath, children } = props;
   const nav = portal.nav ?? [
     { label: 'Home', href: '/' },
     { label: 'Essays', href: '/essays/' },
@@ -96,14 +139,20 @@ export function PortalChrome(props: {
       <a className="dx-skip-link" href="#main-content">
         Skip to content
       </a>
-      <header className="dx-header">
+      <header className="dx-header dx-no-print">
         <div className="dx-shell dx-header-inner">
           <a className="dx-brand" href="/">
             {portal.title}
           </a>
           <nav className="dx-nav" aria-label="Primary">
             {nav.map((item) => (
-              <a href={item.href}>{item.label}</a>
+              <a
+                href={item.href}
+                aria-current={isNavItemActive(item.href, canonicalPath) ? 'page' : undefined}
+                title={item.href.endsWith('.xml') ? 'Atom RSS feed (XML)' : undefined}
+              >
+                {item.label}
+              </a>
             ))}
           </nav>
         </div>
@@ -111,12 +160,16 @@ export function PortalChrome(props: {
       <main id="main-content" className="dx-main">
         <div className="dx-shell">{children}</div>
       </main>
-      <footer className="dx-footer">
+      <footer className="dx-footer dx-no-print">
         <div className="dx-shell">
           {portal.footerNote ? <p>{portal.footerNote}</p> : null}
           <p>
             Built with <a href="https://github.com/copalero/didxa">Didxa</a>, a minimalist open-source publishing system.
           </p>
+          <div className="dx-footer-feeds">
+            <a href="/feed.xml">Atom Feed</a>
+            <a href="/feed.json">JSON Feed</a>
+          </div>
         </div>
       </footer>
     </>
@@ -128,7 +181,8 @@ export function renderDocumentPage(
   doc: CompiledDocument,
   hasPortalThemeCss: boolean,
   hasFontsCss = false,
-  overrides?: PortalLayoutOverrides | null
+  overrides?: PortalLayoutOverrides | null,
+  context?: DocumentRenderContext
 ): string {
   const { frontmatter, html, readingTimeMinutes } = doc;
 
@@ -157,6 +211,9 @@ export function renderDocumentPage(
     return overrides.renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss);
   }
 
+  const is404 = doc.url === '/404.html';
+  const sectionHref = kindToSectionHref(frontmatter.kind);
+
   return renderHtmlDocument(
     <HtmlDocument
       portal={portal}
@@ -168,20 +225,59 @@ export function renderDocumentPage(
       islandScriptUrl={doc.islandScriptUrl}
       islandStyleUrls={doc.islandStyleUrls}
     >
-      <PortalChrome portal={portal}>
+      <PortalChrome portal={portal} canonicalPath={doc.url}>
         <article className="dx-prose">
           <h1>{frontmatter.title}</h1>
-          <div className="dx-meta">
-            <span className="dx-badge">{frontmatter.kind}</span>
-            {frontmatter.project && frontmatter.version ? (
-              <span>
-                {frontmatter.project} {frontmatter.version}
-              </span>
-            ) : null}
-            {frontmatter.publishedAt ? <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time> : null}
-            <span>{readingTimeMinutes} min read</span>
-          </div>
+          {!is404 ? (
+            <div className="dx-meta">
+              {frontmatter.draft ? <span className="dx-badge dx-badge--draft">Draft</span> : null}
+              {sectionHref ? (
+                <a className="dx-badge" href={sectionHref}>
+                  {frontmatter.kind}
+                </a>
+              ) : (
+                <span className="dx-badge">{frontmatter.kind}</span>
+              )}
+              {frontmatter.project && frontmatter.version ? (
+                <span>
+                  {frontmatter.project} {frontmatter.version}
+                </span>
+              ) : null}
+              {frontmatter.publishedAt ? (
+                <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
+              ) : null}
+              {frontmatter.updatedAt && frontmatter.updatedAt !== frontmatter.publishedAt ? (
+                <span>
+                  Updated <time dateTime={frontmatter.updatedAt}>{frontmatter.updatedAt}</time>
+                </span>
+              ) : null}
+              <span>{readingTimeMinutes} min read</span>
+            </div>
+          ) : null}
           {raw(html)}
+          {!is404 && frontmatter.tags && frontmatter.tags.length > 0 ? (
+            <div className="dx-tags" aria-label="Tags">
+              {frontmatter.tags.map((tag) => (
+                <span className="dx-tag">#{tag}</span>
+              ))}
+            </div>
+          ) : null}
+          {!is404 && (context?.prevDoc || context?.nextDoc) ? (
+            <nav className="dx-doc-nav dx-no-print" aria-label="Adjacent entries">
+              {context.prevDoc ? (
+                <a href={context.prevDoc.url}>
+                  <span className="dx-doc-nav-label">← Newer</span>
+                  <span>{context.prevDoc.frontmatter.title}</span>
+                </a>
+              ) : null}
+              {context.nextDoc ? (
+                <a href={context.nextDoc.url}>
+                  <span className="dx-doc-nav-label">Older →</span>
+                  <span>{context.nextDoc.frontmatter.title}</span>
+                </a>
+              ) : null}
+            </nav>
+          ) : null}
         </article>
       </PortalChrome>
     </HtmlDocument>
@@ -219,7 +315,7 @@ export function renderListingPage(
       hasPortalThemeCss={hasPortalThemeCss}
       hasFontsCss={hasFontsCss}
     >
-      <PortalChrome portal={portal}>
+      <PortalChrome portal={portal} canonicalPath={canonicalPath}>
         <section className="dx-prose">
           <h1>{title}</h1>
           <p>{intro}</p>
@@ -233,6 +329,7 @@ export function renderListingPage(
                     {doc.frontmatter.title}
                   </a>
                   <div className="dx-meta" style="margin-bottom: 0.35rem; margin-top: 0.35rem;">
+                    {doc.frontmatter.draft ? <span className="dx-badge dx-badge--draft">Draft</span> : null}
                     <span className="dx-badge">{doc.frontmatter.kind}</span>
                     {doc.frontmatter.publishedAt ? (
                       <time dateTime={doc.frontmatter.publishedAt}>{doc.frontmatter.publishedAt}</time>

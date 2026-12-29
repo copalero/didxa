@@ -1,8 +1,13 @@
 // Interactive TypeScript island for Sister Shroomy's Immersive Prayer Room (ADR-002 / ADR-005 / ADR-006)
+const MAX_CANDLES = 12;
 const canvasRoot = document.getElementById('didxa-canvas-root');
+const stage = document.querySelector<HTMLElement>('.prayer-stage');
 const field = document.getElementById('candle-field');
-const candleBtn = document.getElementById('light-candle');
-const soundBtn = document.getElementById('toggle-sound');
+const candleStatus = document.getElementById('candle-status');
+const candleBtn = document.getElementById('light-candle') as HTMLButtonElement | null;
+const extinguishBtn = document.getElementById('extinguish-candles') as HTMLButtonElement | null;
+const soundBtn = document.getElementById('toggle-sound') as HTMLButtonElement | null;
+const halo = document.getElementById('breathing-halo');
 
 let candles = 0;
 let audioCtx: AudioContext | null = null;
@@ -12,10 +17,45 @@ let playing = false;
 
 const ambientSrc = canvasRoot?.dataset.ambientSrc?.trim() || '';
 
+function syncCandles(announce: boolean): void {
+  if (field) {
+    field.textContent = '🕯️ '.repeat(candles).trim();
+  }
+  if (stage) {
+    stage.style.setProperty('--candle-glow', String(candles / MAX_CANDLES));
+  }
+  if (extinguishBtn) {
+    extinguishBtn.hidden = candles === 0;
+  }
+  if (candleBtn) {
+    candleBtn.textContent =
+      candles >= MAX_CANDLES ? `All ${MAX_CANDLES} Candles Lit` : 'Light a Candle';
+    candleBtn.disabled = candles >= MAX_CANDLES;
+  }
+  if (announce && candleStatus) {
+    candleStatus.textContent =
+      candles === 0
+        ? 'All candles extinguished.'
+        : candles >= MAX_CANDLES
+          ? `All ${MAX_CANDLES} of ${MAX_CANDLES} candles are lit.`
+          : `${candles} of ${MAX_CANDLES} ${candles === 1 ? 'candle' : 'candles'} lit.`;
+  }
+}
+
 if (candleBtn && field) {
   candleBtn.addEventListener('click', () => {
-    candles = Math.min(candles + 1, 12);
-    field.textContent = '🕯️ '.repeat(candles).trim();
+    if (candles < MAX_CANDLES) {
+      candles += 1;
+      syncCandles(true);
+    }
+  });
+}
+
+if (extinguishBtn) {
+  extinguishBtn.addEventListener('click', () => {
+    candles = 0;
+    syncCandles(true);
+    candleBtn?.focus();
   });
 }
 
@@ -74,34 +114,29 @@ if (soundBtn) {
     if (!usedExternalAudio) {
       await toggleSynthesizedDrone(playing);
     }
+    soundBtn.setAttribute('aria-pressed', String(playing));
     soundBtn.textContent = playing ? 'Mute Ambient Tone' : 'Play Ambient Tone';
   });
 }
 
-// Gentle breathing-cadence status hint
+window.addEventListener('pagehide', () => {
+  if (ambientAudio) {
+    ambientAudio.pause();
+  }
+  if (audioCtx && audioCtx.state !== 'closed') {
+    void audioCtx.close();
+  }
+});
+
+// Gentle breathing-cadence cue (omits aria-live so screen readers are never spammed,
+// and respects prefers-reduced-motion)
 const card = document.querySelector('.prayer-card');
 if (card) {
   const cadenceEl = document.createElement('p');
   cadenceEl.id = 'breathing-cadence';
-  cadenceEl.setAttribute('role', 'status');
-  cadenceEl.setAttribute('aria-live', 'polite');
-  cadenceEl.style.marginTop = '1.25rem';
-  cadenceEl.style.fontSize = '0.9rem';
-  cadenceEl.style.opacity = '0.8';
+  cadenceEl.className = 'prayer-cadence';
 
-  const phases = [
-    { label: 'Breathe in slowly…', durationMs: 4000 },
-    { label: 'Rest in stillness…', durationMs: 2500 },
-    { label: 'Breathe out gently…', durationMs: 5500 },
-  ];
-
-  let phaseIdx = 0;
-  const advanceCadence = () => {
-    const phase = phases[phaseIdx];
-    cadenceEl.textContent = phase.label;
-    phaseIdx = (phaseIdx + 1) % phases.length;
-    window.setTimeout(advanceCadence, phase.durationMs);
-  };
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const controls = card.querySelector('.prayer-controls');
   if (controls && controls.parentNode === card) {
@@ -110,6 +145,26 @@ if (card) {
     card.appendChild(cadenceEl);
   }
 
-  advanceCadence();
-}
+  if (prefersReducedMotion) {
+    cadenceEl.textContent = 'Breathe slowly at your own pace.';
+  } else {
+    const phases = [
+      { key: 'inhale', label: 'Breathe in slowly…', durationMs: 4000 },
+      { key: 'hold', label: 'Rest in stillness…', durationMs: 2500 },
+      { key: 'exhale', label: 'Breathe out gently…', durationMs: 5500 },
+    ];
 
+    let phaseIdx = 0;
+    const advanceCadence = () => {
+      const phase = phases[phaseIdx];
+      cadenceEl.textContent = phase.label;
+      if (halo) {
+        halo.dataset.phase = phase.key;
+      }
+      phaseIdx = (phaseIdx + 1) % phases.length;
+      window.setTimeout(advanceCadence, phase.durationMs);
+    };
+
+    advanceCadence();
+  }
+}

@@ -197,10 +197,17 @@ export async function buildPortal(
 
   for (const filePath of mdFiles) {
     const rawContent = await fs.readFile(filePath, 'utf8');
-    const parsed = await renderMarkdownFile(rawContent, filePath, options.markdownOptions);
+    const parsed = await renderMarkdownFile(rawContent, filePath, {
+      ...options.markdownOptions,
+      skipDrafts: !options.includeDrafts,
+    });
 
-    if (parsed.frontmatter.draft && !options.includeDrafts) {
+    if (parsed.skippedDraft || (parsed.frontmatter.draft && !options.includeDrafts)) {
       continue;
+    }
+
+    if (parsed.warnings && parsed.warnings.length > 0) {
+      issues.push(...parsed.warnings);
     }
 
     const url = resolveCanonicalUrl(parsed.frontmatter);
@@ -306,7 +313,21 @@ export async function buildPortal(
   // Render individual document pages (and copy co-located non-.md assets from page bundles)
   const sectionDirNames = new Set(['content', 'posts', 'essays', 'releases', 'rooms', 'pages']);
   for (const doc of documents) {
-    const html = renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss, layoutOverrides);
+    const sameKind =
+      doc.frontmatter.kind !== 'page'
+        ? documents.filter((d) => d.frontmatter.kind === doc.frontmatter.kind)
+        : [];
+    const kindIdx = sameKind.indexOf(doc);
+    const prevDoc = kindIdx > 0 ? sameKind[kindIdx - 1] : undefined;
+    const nextDoc = kindIdx >= 0 && kindIdx < sameKind.length - 1 ? sameKind[kindIdx + 1] : undefined;
+    const html = renderDocumentPage(
+      portal,
+      doc,
+      hasPortalThemeCss,
+      hasFontsCss,
+      layoutOverrides,
+      { prevDoc, nextDoc }
+    );
     const outFile = urlPathToOutputFile(outDir, doc.url);
     const docOutDir = path.dirname(outFile);
     await fs.mkdir(docOutDir, { recursive: true });
@@ -466,7 +487,9 @@ export async function buildPortal(
 export async function discoverPortals(contentRoot: string): Promise<string[]> {
   const portalsRoot = path.join(contentRoot, 'portals');
   if (!(await exists(portalsRoot))) {
-    throw new Error(`No "portals/" directory found under ${contentRoot}`);
+    throw new Error(
+      `No "portals/" directory found under ${contentRoot}. Pass --content <dir> (for example, --content examples/content) or run \`didxa init <portal>\` to scaffold one.`
+    );
   }
   const entries = await fs.readdir(portalsRoot, { withFileTypes: true });
   const portalDirs: string[] = [];

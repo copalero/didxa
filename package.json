@@ -32,7 +32,8 @@
     "test": "vitest run",
     "didxa": "tsx src/cli/index.ts",
     "demo:build": "tsx src/cli/index.ts build --content examples/content --out dist",
-    "demo:check": "tsx src/cli/index.ts check --content examples/content --out dist"
+    "demo:check": "tsx src/cli/index.ts check --content examples/content",
+    "demo:dev": "tsx src/cli/index.ts dev --content examples/content --out dist"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",

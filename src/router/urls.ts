@@ -217,7 +217,7 @@ export function validateUrlPersistence(
         issues.push({
           level: 'error',
           code: 'PERSISTENT_URL_DROPPED',
-          message: `Previously published URL "${normalized}" was removed without a 301 redirect in redirects.yaml or frontmatter aliases.`,
+          message: `Previously published URL "${normalized}" was removed without a 301 redirect in redirects.yaml or frontmatter aliases. Fix by adding \`aliases: ["${normalized}"]\` to the new page's frontmatter (or \`- from: "${normalized}" / to: "/new-path/" / status: 301\` in redirects.yaml), then run \`didxa build --update-ledger\`.`,
         });
       }
     }

@@ -6,17 +6,42 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
 import path from 'node:path';
-import type { ContentKind, Frontmatter, LayoutKind } from '../types.js';
+import type { CheckIssue, ContentKind, Frontmatter, LayoutKind } from '../types.js';
 
 const VALID_KINDS = new Set<ContentKind>(['post', 'essay', 'release', 'room', 'page']);
 const VALID_LAYOUTS = new Set<LayoutKind>(['default', 'essay', 'post', 'release', 'home', 'canvas']);
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const KNOWN_FRONTMATTER_KEYS = new Set([
+  'title',
+  'kind',
+  'slug',
+  'summary',
+  'publishedAt',
+  'updatedAt',
+  'draft',
+  'tags',
+  'layout',
+  'island',
+  'project',
+  'version',
+  'aliases',
+]);
+const KEY_SUGGESTIONS: Record<string, string> = {
+  date: 'publishedAt',
+  published: 'draft (set draft: true to hide)',
+  isDraft: 'draft',
+  alias: 'aliases',
+  tag: 'tags',
+  description: 'summary',
+};
 
 export interface MarkdownRenderOptions {
   /** Optional extra remark AST plugins (e.g., linguistic interlinear glosses in v0.2) */
   remarkPlugins?: PluggableList;
   /** Optional extra rehype HTML AST plugins */
   rehypePlugins?: PluggableList;
+  /** When true, skip strict validation and rendering for files marked draft: true */
+  skipDrafts?: boolean;
 }
 
 export interface ParsedMarkdown {
@@ -25,6 +50,8 @@ export interface ParsedMarkdown {
   plainText: string;
   wordCount: number;
   readingTimeMinutes: number;
+  warnings?: CheckIssue[];
+  skippedDraft?: boolean;
 }
 
 /**
@@ -201,9 +228,7 @@ export function validateFrontmatter(
     }
   }
 
-  const isDraft =
-    rawData.draft === true ||
-    (typeof rawData.draft === 'string' && rawData.draft.trim().toLowerCase() === 'true');
+  const isDraft = isRawDraft(rawData);
 
   return {
     title,
@@ -222,13 +247,82 @@ export function validateFrontmatter(
   };
 }
 
+export function isRawDraft(rawData: Record<string, unknown>): boolean {
+  if (rawData.draft === true) return true;
+  if (typeof rawData.draft === 'string') {
+    const normalized = rawData.draft.trim().toLowerCase();
+    return normalized === 'true' || normalized === 'yes' || normalized === '1';
+  }
+  return false;
+}
+
+function collectFrontmatterWarnings(
+  rawData: Record<string, unknown>,
+  frontmatter: Frontmatter,
+  sourcePath: string
+): CheckIssue[] {
+  const warnings: CheckIssue[] = [];
+  for (const key of Object.keys(rawData)) {
+    if (!KNOWN_FRONTMATTER_KEYS.has(key)) {
+      const suggestion = KEY_SUGGESTIONS[key];
+      warnings.push({
+        level: 'warning',
+        code: 'UNKNOWN_FRONTMATTER_KEY',
+        message: suggestion
+          ? `Unknown frontmatter key "${key}" in ${sourcePath}. Did you mean "${suggestion}"?`
+          : `Unknown frontmatter key "${key}" in ${sourcePath} (ignored).`,
+        file: sourcePath,
+      });
+    }
+  }
+  for (const [field, val] of [
+    ['publishedAt', frontmatter.publishedAt],
+    ['updatedAt', frontmatter.updatedAt],
+  ] as const) {
+    if (val && Number.isNaN(Date.parse(val))) {
+      warnings.push({
+        level: 'warning',
+        code: 'INVALID_DATE',
+        message: `Frontmatter "${field}" ("${val}") in ${sourcePath} is not a valid ISO date (expected YYYY-MM-DD).`,
+        file: sourcePath,
+      });
+    }
+  }
+  return warnings;
+}
+
 export async function renderMarkdownFile(
   rawFileContent: string,
   sourcePath: string,
   options: MarkdownRenderOptions = {}
 ): Promise<ParsedMarkdown> {
-  const parsed = matter(rawFileContent);
+  let parsed: matter.GrayMatterFile<string>;
+  try {
+    parsed = matter(rawFileContent);
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : String(err);
+    throw new Error(`YAML frontmatter parse error in ${sourcePath}: ${detail}`);
+  }
+
+  if (options.skipDrafts && isRawDraft(parsed.data)) {
+    return {
+      frontmatter: {
+        title: typeof parsed.data.title === 'string' ? parsed.data.title : '',
+        kind: 'page',
+        slug: 'draft',
+        draft: true,
+      },
+      html: '',
+      plainText: '',
+      wordCount: 0,
+      readingTimeMinutes: 1,
+      warnings: [],
+      skippedDraft: true,
+    };
+  }
+
   const frontmatter = validateFrontmatter(parsed.data, sourcePath);
+  const warnings = collectFrontmatterWarnings(parsed.data, frontmatter, sourcePath);
 
   const processor = unified()
     .use(remarkParse)
@@ -271,5 +365,6 @@ export async function renderMarkdownFile(
     plainText,
     wordCount,
     readingTimeMinutes,
+    warnings,
   };
 }
