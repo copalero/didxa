@@ -1,5 +1,7 @@
 # Didxa — Architectural Decision Log (`docs/decisions.md`)
 
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
+
 All major architectural, editorial, and infrastructure decisions for Didxa are recorded here as they are settled.
 
 ---

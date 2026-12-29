@@ -7,7 +7,12 @@
   <title>Didxa — Self-Owned Multi-Portal Publishing System</title>
   <meta name="description" content="Didxa is a minimalistic, self-owned TypeScript publishing engine for running multiple visually distinct static portals and interactive canvas rooms from one unified workflow.">
   <link rel="canonical" href="https://didxa.org/">
+  <link rel="alternate" hreflang="en" href="https://didxa.org/">
+  <link rel="alternate" hreflang="es" href="https://didxa.org/es/">
+  <link rel="alternate" hreflang="x-default" href="https://didxa.org/">
   <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_MX">
   <meta property="og:title" content="Didxa — Self-Owned Multi-Portal Publishing System">
   <meta property="og:description" content="Publish multiple distinct portals—essays, notes, software releases, and full-bleed interactive rooms—as fast, zero-JS static HTML with build-enforced persistent URLs.">
   <meta property="og:url" content="https://didxa.org/">
@@ -139,6 +144,7 @@
     nav {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 1.25rem;
       font-size: 0.95rem;
     }
@@ -148,6 +154,15 @@
       text-decoration: none;
     }
     nav a:hover { color: var(--fg); }
+
+    .lang-switch {
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--fg);
+      background: var(--surface);
+    }
 
     .hero {
       padding: 4rem 0 3rem;
@@ -355,6 +370,7 @@
         <a href="#features">Architecture</a>
         <a href="#quickstart">Quickstart</a>
         <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+        <a class="lang-switch" href="/es/" lang="es" hreflang="es">Español</a>
       </nav>
     </div>
   </header>
@@ -365,7 +381,8 @@
         <p class="eyebrow">Open-Source · TypeScript · Zero-JS Prose</p>
         <h1>One self-owned engine for all your distinct websites.</h1>
         <p class="lead">
-          <strong>Didxa</strong> is a minimalistic, multi-portal static publishing system.
+          <strong>Didxa</strong> (inspired by the Zapotec word for <em>word</em> and <em>language</em>)
+          is a minimalistic, multi-portal static publishing system.
           Write in plain Markdown, ship zero-JavaScript HTML essays and software releases alongside
           full-bleed interactive multimedia rooms, and keep every URL durable across hosts and decades.
         </p>

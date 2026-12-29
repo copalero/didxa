@@ -4,6 +4,7 @@
 **Didxa** (`copalero/didxa`) is a self-owned, minimalistic, versatile publishing system built to manage and publish multiple distinct personas/portals (for example, essays & software releases, a community sanctuary, or linguistic projects) from one unified engine—with full control over Markdown rendering, bespoke interactive multimedia experiences (such as immersive rooms), persistent URLs, and long-term sustainability.
 
 ## Source-of-Truth Docs
+- **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español) — standalone HTML summary in `site/`.
 - [README.md](README.md) — Quickstart, CLI reference, manual publishing workflow, and new-project setup.
 - [docs/authoring.md](docs/authoring.md) — Authoring, Google Drive/Docs export & `didxa sync`, theming tokens, and troubleshooting cheat sheet.
 - [docs/spec.md](docs/spec.md) — Living design document (vision, architecture, portals, rendering, hosting, MVP scope).

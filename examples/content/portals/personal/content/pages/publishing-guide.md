@@ -9,7 +9,7 @@ tags:
   - authoring
 ---
 
-Didxa is designed so you can focus on writing—directly in Markdown or in Google Docs—and publish cleanly across any number of self-owned portals with standard tools and zero lock-in.
+Didxa ([didxa.org](https://didxa.org/) · [Español](https://didxa.org/es/)) is designed so you can focus on writing—directly in Markdown or in Google Docs—and publish cleanly across any number of self-owned portals with standard tools and zero lock-in.
 
 ## Day-to-Day Writing & Editing (Official Workflow)
 

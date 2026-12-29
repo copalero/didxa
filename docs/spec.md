@@ -1,6 +1,7 @@
 # Didxa — Design Document (`docs/spec.md`)
 
-> **Status:** v1.0 — Core Architecture Settled (`D0` Complete; Ready for `D1` Implementation).
+> **Status:** v1.0 — Core Architecture Settled (`D0` Complete; Engine Shipped).  
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
 
 ## 1. Vision & Goals
 **Didxa** is a self-owned, minimalistic, versatile publishing system designed to publish and preserve multiple distinct projects under one unified engine while giving each persona or publication its own portal, theme, and visual identity.

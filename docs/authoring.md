@@ -1,5 +1,7 @@
 # Didxa Authoring & Theming Cheat Sheet
 
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
+
 Everything you need to write, edit, preview, theme, and publish directly with Markdown, Git, and the Didxa CLI.
 
 ## 1. Day-to-Day Writing & Editing (Official Workflow)

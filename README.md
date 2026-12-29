@@ -1,5 +1,7 @@
 # Didxa
 
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
+
 **Didxa** is a self-owned, minimalistic, multi-portal publishing system (`copalero/didxa`) built to publish multiple distinct personas or projects (for example, essays & software releases, a community sanctuary, or linguistic documentation) from one unified TypeScript engine—with full Markdown AST control, zero-JS static prose pages, full-bleed interactive multimedia rooms (`layout: canvas`), Git-backed `/history/` pages, and build-enforced persistent URLs.
 
 ## Quickstart

@@ -1,5 +1,7 @@
 # AI Ethics & Transparency
 
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
+
 **Didxa** was built with the assistance of **Google Gemini**.
 
 I am deeply concerned about the environmental costs of AI infrastructure, as well as its real and ongoing impact on human livelihoods, labor, and creative work. Using Gemini is not something I take lightly, nor is it an endorsement of how the broader AI industry operates.
