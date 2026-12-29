@@ -258,4 +258,63 @@ describe('ADR-008: Git-backed per-article /history/ pages', () => {
     const articleHtml = await fs.readFile(path.join(outDir, 'posts', 'plain', 'index.html'), 'utf8');
     expect(articleHtml).not.toContain('Revision history');
   });
+
+  it('respects historySince cutoff, per-portal static/favicon.svg, and ogImage', async () => {
+    const repoDir = path.join(tmpRoot, 'meta-repo');
+    const portalDir = path.join(repoDir, 'portals', 'brand');
+    const outDir = path.join(tmpRoot, 'meta-dist');
+    await fs.mkdir(path.join(portalDir, 'content', 'posts'), { recursive: true });
+    await fs.mkdir(path.join(portalDir, 'static'), { recursive: true });
+    await fs.writeFile(
+      path.join(portalDir, 'static', 'favicon.svg'),
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14"/></svg>',
+      'utf8'
+    );
+    await fs.writeFile(
+      path.join(portalDir, 'portal.yaml'),
+      `id: brand\ntitle: "Brand"\nbaseUrl: "https://brand.example.org"\nogImage: "/images/card.png"\nhistorySince: "2026-06-01T00:00:00Z"\n`,
+      'utf8'
+    );
+    const postPath = path.join(portalDir, 'content', 'posts', 'launch.md');
+    await fs.writeFile(
+      postPath,
+      `---\ntitle: "Launch"\npublishedAt: 2026-06-02\n---\n\nScaffold draft.\n`,
+      'utf8'
+    );
+
+    await execFileAsync('git', ['init'], { cwd: repoDir });
+    await execFileAsync('git', ['config', 'user.email', 'test@example.org'], { cwd: repoDir });
+    await execFileAsync('git', ['config', 'user.name', 'Test Author'], { cwd: repoDir });
+    await execFileAsync('git', ['add', '.'], { cwd: repoDir });
+    await execFileAsync('git', ['commit', '-m', 'Old scaffold commit'], {
+      cwd: repoDir,
+      env: { ...process.env, GIT_AUTHOR_DATE: '2026-01-01T00:00:00Z', GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z' },
+    });
+
+    await fs.writeFile(
+      postPath,
+      `---\ntitle: "Launch"\npublishedAt: 2026-06-02\n---\n\nClean launch copy.\n`,
+      'utf8'
+    );
+    await execFileAsync('git', ['add', '.'], { cwd: repoDir });
+    await execFileAsync('git', ['commit', '-m', 'Publish launch post'], {
+      cwd: repoDir,
+      env: { ...process.env, GIT_AUTHOR_DATE: '2026-06-02T12:00:00Z', GIT_COMMITTER_DATE: '2026-06-02T12:00:00Z' },
+    });
+
+    const res = await buildPortal(portalDir, outDir);
+    expect(res.issues.filter((i) => i.level === 'error')).toHaveLength(0);
+
+    const postHtml = await fs.readFile(path.join(outDir, 'posts', 'launch', 'index.html'), 'utf8');
+    expect(postHtml).toContain('href="/favicon.svg"');
+    expect(postHtml).toContain('property="og:image" content="https://brand.example.org/images/card.png"');
+    expect(postHtml).toContain('name="twitter:card" content="summary_large_image"');
+
+    const historyHtml = await fs.readFile(
+      path.join(outDir, 'posts', 'launch', 'history', 'index.html'),
+      'utf8'
+    );
+    expect(historyHtml).toContain('Publish launch post');
+    expect(historyHtml).not.toContain('Old scaffold commit');
+  });
 });

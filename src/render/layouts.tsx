@@ -40,6 +40,8 @@ export interface PageShellProps {
   canonicalPath: string;
   hasPortalThemeCss: boolean;
   hasFontsCss?: boolean;
+  hasFaviconSvg?: boolean;
+  ogImage?: string;
   minimalCss?: boolean;
   bodyClass?: string;
   islandScriptUrl?: string;
@@ -50,7 +52,11 @@ export interface PageShellProps {
 export interface DocumentRenderContext {
   prevDoc?: CompiledDocument;
   nextDoc?: CompiledDocument;
+  hasFaviconSvg?: boolean;
 }
+
+const DEFAULT_FAVICON_DATA_URI =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181816'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23fafaf8'%3ED%3C/text%3E%3C/svg%3E";
 
 export function HtmlDocument(props: PageShellProps): SafeHtml {
   const {
@@ -60,6 +66,8 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
     canonicalPath,
     hasPortalThemeCss,
     hasFontsCss = false,
+    hasFaviconSvg = false,
+    ogImage,
     minimalCss = false,
     bodyClass,
     islandScriptUrl,
@@ -71,6 +79,13 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
   const desc = description ?? portal.description;
   const colorScheme = portal.colorScheme ?? 'auto';
   const colorSchemeMeta = resolveColorSchemeMeta(colorScheme);
+  const rawOgImage = ogImage ?? portal.ogImage;
+  const ogImageUrl = rawOgImage
+    ? /^https?:\/\//i.test(rawOgImage)
+      ? rawOgImage
+      : joinBaseUrl(portal.baseUrl, rawOgImage)
+    : undefined;
+  const faviconHref = hasFaviconSvg ? '/favicon.svg' : DEFAULT_FAVICON_DATA_URI;
 
   return (
     <html lang={portal.language ?? 'en'} data-color-scheme={colorScheme}>
@@ -87,14 +102,11 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={canonicalUrl} />
         <meta property="og:site_name" content={portal.title} />
-        <meta name="twitter:card" content="summary" />
+        {ogImageUrl ? <meta property="og:image" content={ogImageUrl} /> : null}
+        <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
         <link rel="alternate" type="application/atom+xml" title={`${portal.title} (Atom)`} href="/feed.xml" />
         <link rel="alternate" type="application/feed+json" title={`${portal.title} (JSON)`} href="/feed.json" />
-        <link
-          rel="icon"
-          type="image/svg+xml"
-          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181816'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23fafaf8'%3ED%3C/text%3E%3C/svg%3E"
-        />
+        <link rel="icon" type="image/svg+xml" href={faviconHref} />
         {!minimalCss ? <link rel="stylesheet" href="/assets/base.css" /> : null}
         {!minimalCss && hasFontsCss ? <link rel="stylesheet" href="/assets/fonts.css" /> : null}
         {!minimalCss && hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
@@ -199,6 +211,8 @@ export function renderDocumentPage(
         canonicalPath={doc.url}
         hasPortalThemeCss={hasPortalThemeCss}
         hasFontsCss={hasFontsCss}
+        hasFaviconSvg={context?.hasFaviconSvg}
+        ogImage={frontmatter.ogImage}
         minimalCss={Boolean(frontmatter.minimalCss)}
         bodyClass="dx-canvas"
         islandScriptUrl={doc.islandScriptUrl}
@@ -226,6 +240,8 @@ export function renderDocumentPage(
       canonicalPath={doc.url}
       hasPortalThemeCss={hasPortalThemeCss}
       hasFontsCss={hasFontsCss}
+      hasFaviconSvg={context?.hasFaviconSvg}
+      ogImage={frontmatter.ogImage}
       islandScriptUrl={doc.islandScriptUrl}
       islandStyleUrls={doc.islandStyleUrls}
     >
@@ -303,7 +319,8 @@ export function renderListingPage(
   docs: CompiledDocument[],
   hasPortalThemeCss: boolean,
   hasFontsCss = false,
-  overrides?: PortalLayoutOverrides | null
+  overrides?: PortalLayoutOverrides | null,
+  hasFaviconSvg = false
 ): string {
   if (overrides?.renderListingPage) {
     return overrides.renderListingPage(
@@ -325,6 +342,7 @@ export function renderListingPage(
       canonicalPath={canonicalPath}
       hasPortalThemeCss={hasPortalThemeCss}
       hasFontsCss={hasFontsCss}
+      hasFaviconSvg={hasFaviconSvg}
     >
       <PortalChrome portal={portal} canonicalPath={canonicalPath}>
         <section className="dx-prose">
@@ -369,7 +387,8 @@ export function renderHistoryPage(
   portal: PortalConfig,
   doc: CompiledDocument,
   hasPortalThemeCss: boolean,
-  hasFontsCss = false
+  hasFontsCss = false,
+  hasFaviconSvg = false
 ): string {
   const revisions = doc.revisions ?? [];
   const historyPath = doc.historyUrl ?? `${doc.url}history/`;
@@ -382,6 +401,7 @@ export function renderHistoryPage(
       canonicalPath={historyPath}
       hasPortalThemeCss={hasPortalThemeCss}
       hasFontsCss={hasFontsCss}
+      hasFaviconSvg={hasFaviconSvg}
     >
       <PortalChrome portal={portal} canonicalPath={doc.url}>
         <section className="dx-prose">

@@ -20,6 +20,10 @@ export interface PortalConfig {
   colorScheme?: 'auto' | 'light' | 'dark';
   /** Emit Git-backed /history/ pages for essays, posts, and releases (default: true, ADR-008) */
   history?: boolean;
+  /** Optional ISO date/timestamp cutoff passed to `git log --since` for /history/ pages */
+  historySince?: string;
+  /** Optional default Open Graph image path (e.g. "/images/og.png") or absolute URL */
+  ogImage?: string;
   /** Optional provider-agnostic deployment configuration (ADR-006) */
   deploy?: PortalDeployConfig;
 }
@@ -50,6 +54,8 @@ export interface Frontmatter {
   aliases?: string[];
   /** Override portal default for emitting a Git-backed /history/ page (ADR-008) */
   history?: boolean;
+  /** Optional per-page Open Graph image path or absolute URL */
+  ogImage?: string;
   /** Stable Google Doc ID tracked by `didxa sync` to preserve slugs across re-syncs (ADR-008) */
   sourceDocId?: string;
 }

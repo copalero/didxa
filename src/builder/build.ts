@@ -263,6 +263,7 @@ export async function buildPortal(
     await fs.writeFile(path.join(outDir, 'assets', 'fonts.css'), fontsCss, 'utf8');
   }
   const layoutOverrides = await loadPortalLayoutOverrides(portalDir);
+  const hasFaviconSvg = await exists(path.join(portalDir, 'static', 'favicon.svg'));
   await copyDir(path.join(portalDir, 'static'), outDir);
 
   // Compile all Markdown content
@@ -394,12 +395,15 @@ export async function buildPortal(
   ]);
   if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
   if (hasFontsCss) validPaths.add('/assets/fonts.css');
+  if (hasFaviconSvg) validPaths.add('/favicon.svg');
 
   // Populate Git-backed revision history for eligible documents (ADR-008)
   const historyUrls = new Set<string>();
   for (const doc of documents) {
     if (!shouldEmitHistory(portal, doc)) continue;
-    const revisions = await getDocumentRevisions(doc.sourcePath);
+    const revisions = await getDocumentRevisions(doc.sourcePath, {
+      since: portal.historySince,
+    });
     if (revisions.length > 0) {
       doc.revisions = revisions;
       doc.historyUrl = `${normalizeUrlPath(doc.url)}history/`;
@@ -422,7 +426,7 @@ export async function buildPortal(
       hasPortalThemeCss,
       hasFontsCss,
       layoutOverrides,
-      { prevDoc, nextDoc }
+      { prevDoc, nextDoc, hasFaviconSvg }
     );
     const outFile = urlPathToOutputFile(outDir, doc.url);
     const docOutDir = path.dirname(outFile);
@@ -446,7 +450,13 @@ export async function buildPortal(
     validPaths.add(normalizeUrlPath(doc.url));
 
     if (doc.historyUrl && doc.revisions && doc.revisions.length > 0) {
-      const historyHtml = renderHistoryPage(portal, doc, hasPortalThemeCss, hasFontsCss);
+      const historyHtml = renderHistoryPage(
+        portal,
+        doc,
+        hasPortalThemeCss,
+        hasFontsCss,
+        hasFaviconSvg
+      );
       const historyOutFile = urlPathToOutputFile(outDir, doc.historyUrl);
       await fs.mkdir(path.dirname(historyOutFile), { recursive: true });
       await fs.writeFile(historyOutFile, historyHtml, 'utf8');
@@ -467,7 +477,8 @@ export async function buildPortal(
       homeDocs,
       hasPortalThemeCss,
       hasFontsCss,
-      layoutOverrides
+      layoutOverrides,
+      hasFaviconSvg
     );
     await fs.writeFile(path.join(outDir, 'index.html'), homeHtml, 'utf8');
     renderedPages.push({ url: '/', html: homeHtml });
@@ -504,7 +515,8 @@ export async function buildPortal(
       sectionDocs,
       hasPortalThemeCss,
       hasFontsCss,
-      layoutOverrides
+      layoutOverrides,
+      hasFaviconSvg
     );
     const outFile = urlPathToOutputFile(outDir, section.url);
     await fs.mkdir(path.dirname(outFile), { recursive: true });
@@ -535,7 +547,8 @@ export async function buildPortal(
     notFoundDoc,
     hasPortalThemeCss,
     hasFontsCss,
-    layoutOverrides
+    layoutOverrides,
+    { hasFaviconSvg }
   );
   await fs.writeFile(path.join(outDir, '404.html'), notFoundHtml, 'utf8');
 

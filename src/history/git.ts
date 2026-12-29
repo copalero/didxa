@@ -12,6 +12,8 @@ const MAX_DIFF_LINES = 250;
 export interface HistoryOptions {
   maxRevisions?: number;
   includeDiff?: boolean;
+  /** Optional ISO date/timestamp cutoff passed to `git log --since` */
+  since?: string;
 }
 
 /**
@@ -45,19 +47,20 @@ export async function getDocumentRevisions(
 
   let rawLog = '';
   try {
-    const { stdout } = await execFileAsync(
-      'git',
-      [
-        'log',
-        '--follow',
-        `-n`,
-        String(maxRevisions),
-        `--format=${RECORD_SEP}%H${FIELD_SEP}%h${FIELD_SEP}%cs${FIELD_SEP}%cI${FIELD_SEP}%s${FIELD_SEP}%an`,
-        '--',
-        resolved,
-      ],
-      { cwd, maxBuffer: 4 * 1024 * 1024 }
-    );
+    const gitArgs = [
+      'log',
+      '--follow',
+      `-n`,
+      String(maxRevisions),
+      ...(options.since ? [`--since=${options.since}`] : []),
+      `--format=${RECORD_SEP}%H${FIELD_SEP}%h${FIELD_SEP}%cs${FIELD_SEP}%cI${FIELD_SEP}%s${FIELD_SEP}%an`,
+      '--',
+      resolved,
+    ];
+    const { stdout } = await execFileAsync('git', gitArgs, {
+      cwd,
+      maxBuffer: 4 * 1024 * 1024,
+    });
     rawLog = stdout;
   } catch {
     return [];

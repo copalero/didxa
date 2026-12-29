@@ -27,6 +27,7 @@ const KNOWN_FRONTMATTER_KEYS = new Set([
   'version',
   'aliases',
   'history',
+  'ogImage',
   'sourceDocId',
 ]);
 const KEY_SUGGESTIONS: Record<string, string> = {
@@ -240,6 +241,10 @@ export function validateFrontmatter(
     typeof rawData.minimalCss === 'boolean' ? rawData.minimalCss : undefined;
   const history =
     typeof rawData.history === 'boolean' ? rawData.history : undefined;
+  const ogImage =
+    typeof rawData.ogImage === 'string' && rawData.ogImage.trim()
+      ? rawData.ogImage.trim()
+      : undefined;
   const sourceDocId =
     typeof rawData.sourceDocId === 'string' && rawData.sourceDocId.trim()
       ? rawData.sourceDocId.trim()
@@ -261,6 +266,7 @@ export function validateFrontmatter(
     version,
     aliases,
     history,
+    ogImage,
     sourceDocId,
   };
 }
