@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Didxa — Self-Owned Multi-Portal Publishing System</title>
+  <meta name="description" content="Didxa is a minimalistic, self-owned TypeScript publishing engine for running multiple visually distinct static portals and interactive canvas rooms from one unified workflow.">
+  <link rel="canonical" href="https://didxa.org/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Didxa — Self-Owned Multi-Portal Publishing System">
+  <meta property="og:description" content="Publish multiple distinct portals—essays, notes, software releases, and full-bleed interactive rooms—as fast, zero-JS static HTML with build-enforced persistent URLs.">
+  <meta property="og:url" content="https://didxa.org/">
+  <meta property="og:site_name" content="Didxa">
+  <meta property="og:image" content="https://didxa.org/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #fafaf8;
+      --surface-light: #f2f1ec;
+      --fg-light: #181816;
+      --muted-light: #5a5953;
+      --accent-light: #2c4c7e;
+      --accent-fg-light: #fafaf8;
+      --border-light: #dedcd3;
+
+      --bg-dark: #141412;
+      --surface-dark: #1d1d1a;
+      --fg-dark: #f2f0ea;
+      --muted-dark: #a9a69d;
+      --accent-dark: #d9a438;
+      --accent-fg-dark: #141412;
+      --border-dark: #2e2d28;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --fg: var(--fg-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --border: var(--border-light);
+
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-heading: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --fg: var(--fg-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover { text-decoration-thickness: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      z-index: 10;
+    }
+
+    .shell {
+      max-width: 64rem;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.1rem 0;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.95rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    nav a:hover { color: var(--fg); }
+
+    .hero {
+      padding: 4rem 0 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 0.9rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      line-height: 1.2;
+      margin-top: 0;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.2rem);
+      max-width: 24ch;
+      margin-bottom: 1.1rem;
+    }
+
+    .lead {
+      font-size: 1.18rem;
+      color: var(--muted);
+      max-width: 60ch;
+      margin: 0 0 1.8rem;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 0.68rem 1.25rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.96rem;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      transition: opacity 0.15s ease;
+    }
+
+    .btn--primary {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+    }
+
+    .btn--secondary {
+      background: var(--surface);
+      color: var(--fg);
+    }
+
+    .btn:hover { opacity: 0.88; }
+
+    section {
+      padding: 3.25rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: clamp(1.45rem, 2.5vw, 1.9rem);
+      margin-bottom: 0.65rem;
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 62ch;
+      margin: 0 0 2rem;
+    }
+
+    .grid-features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.3rem 1.4rem;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 48rem) {
+      .gallery {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .gallery .shot--wide {
+        grid-column: 1 / -1;
+      }
+    }
+
+    figure.shot {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    figure.shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      border-bottom: 1px solid var(--border);
+    }
+
+    figure.shot figcaption {
+      padding: 1rem 1.2rem;
+      font-size: 0.93rem;
+      color: var(--muted);
+    }
+
+    figure.shot figcaption strong {
+      display: block;
+      color: var(--fg);
+      margin-bottom: 0.25rem;
+      font-family: var(--font-heading);
+      font-size: 1.02rem;
+    }
+
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.15rem 1.3rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      margin: 0 0 1.25rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+    }
+
+    .docs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.5rem;
+      list-style: none;
+      padding: 0;
+      margin: 1rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      padding: 2.25rem 0 3rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header>
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <img src="/favicon.svg" alt="" width="24" height="24">
+        <span>Didxa</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="#examples">Examples</a>
+        <a href="#features">Architecture</a>
+        <a href="#quickstart">Quickstart</a>
+        <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">GitHub Repository</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="shell">
+      <div class="hero">
+        <p class="eyebrow">Open-Source · TypeScript · Zero-JS Prose</p>
+        <h1>One self-owned engine for all your distinct websites.</h1>
+        <p class="lead">
+          <strong>Didxa</strong> is a minimalistic, multi-portal static publishing system.
+          Write in plain Markdown, ship zero-JavaScript HTML essays and software releases alongside
+          full-bleed interactive multimedia rooms, and keep every URL durable across hosts and decades.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn--primary" href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+          <a class="btn btn--secondary" href="#quickstart">CLI Quickstart</a>
+          <a href="https://github.com/copalero/didxa/blob/main/docs/authoring.md" target="_blank" rel="noopener noreferrer">Authoring Cheat Sheet &rarr;</a>
+        </div>
+      </div>
+
+      <section id="examples" aria-labelledby="examples-heading">
+        <h2 id="examples-heading">What Didxa Portals Look Like</h2>
+        <p class="section-intro">
+          These screenshots are rendered directly from the neutral example portals bundled inside the
+          <code>copalero/didxa</code> repository—showing how one engine produces completely different
+          visual worlds from plain Markdown and layered CSS.
+        </p>
+        <div class="gallery">
+          <figure class="shot shot--wide">
+            <img
+              src="/screenshots/example-notebook.webp"
+              alt="Example Notebook portal built with Didxa showing a clean light-mode editorial list of essays, blog posts, and software releases"
+              width="1280"
+              height="800"
+              fetchpriority="high"
+            >
+            <figcaption>
+              <strong>Example Notebook (Layer-1 Editorial Defaults)</strong>
+              Zero-JS static HTML with semantic typography, dateless canonical URLs (<code>/essays/</code>, <code>/posts/</code>, <code>/releases/</code>), automatic Atom &amp; JSON feeds, and Git-backed <code>/history/</code> pages.
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img
+              src="/screenshots/example-sanctuary.webp"
+              alt="Quiet Sanctuary example portal built with Didxa showing a bespoke dark-mode Layer-2 custom layout and gold-accented header"
+              width="1280"
+              height="800"
+              loading="lazy"
+            >
+            <figcaption>
+              <strong>Quiet Sanctuary (Layer-2 Custom Layout)</strong>
+              Complete visual divergence via per-portal CSS tokens (<code>theme/theme.css</code>) and optional layout overrides (<code>theme/layouts.ts</code>) compiled from the same engine.
+            </figcaption>
+          </figure>
+
+          <figure class="shot">
+            <img
+              src="/screenshots/example-room.webp"
+              alt="Contemplative Room example built with Didxa Canvas Mode showing a full-viewport dark interactive space with zero portal chrome"
+              width="1280"
+              height="800"
+              loading="lazy"
+            >
+            <figcaption>
+              <strong>Contemplative Room (<code>layout: canvas</code>)</strong>
+              Drops all portal chrome to own 100% of the viewport for bespoke Web Audio, Canvas, or WebGL islands bundled with Vite while keeping canonical metadata.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="features" aria-labelledby="features-heading">
+        <h2 id="features-heading">Built for Ownership &amp; Longevity</h2>
+        <p class="section-intro">
+          No CMS database, no framework lock-in, and no runtime AI. Every portal compiles into plain static
+          files that can be hosted anywhere or archived offline.
+        </p>
+        <div class="grid-features">
+          <article class="card">
+            <h3>Multi-Portal Isolation</h3>
+            <p>Manage multiple independent sites—each with its own domain, theme, navigation, feeds, and favicon—from a single content workspace.</p>
+          </article>
+          <article class="card">
+            <h3>Build-Enforced URLs</h3>
+            <p>Dateless canonical paths backed by a per-portal <code>url-ledger.json</code> and <code>_redirects</code> emitter so published links never silently rot.</p>
+          </article>
+          <article class="card">
+            <h3>Custom Markdown AST</h3>
+            <p>Powered by <code>unified</code>/<code>remark</code> and static TSX layouts for full typographic control, automatic heading anchors, and clean print CSS.</p>
+          </article>
+          <article class="card">
+            <h3>Archive &amp; History</h3>
+            <p>Export self-contained offline <code>.tar.gz</code> snapshots with SHA-256 manifests (<code>didxa archive</code>) and optional Git-backed <code>/history/</code> pages.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="quickstart" aria-labelledby="quickstart-heading">
+        <h2 id="quickstart-heading">Manual CLI Quickstart</h2>
+        <p class="section-intro">
+          Didxa separates the reusable engine (<code>copalero/didxa</code>) from your content repository.
+          Everything runs directly from standard Markdown files, Git, and the CLI:
+        </p>
+        <pre><code># 1. Install Didxa into your content repository
+npm install github:copalero/didxa
+
+# 2. Scaffold a new portal
+npx didxa init my-portal --content . \
+  --title "My Portal" --base-url "https://example.org"
+
+# 3. Create your first piece and preview locally
+npx didxa new essay "First Essay" --portal my-portal --content .
+npx didxa dev --content . --out dist
+
+# 4. Validate links &amp; build with persistent URL tracking
+npx didxa check --content .
+npx didxa build --content . --out dist --update-ledger</code></pre>
+        <ul class="docs-list">
+          <li><a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Source Code &amp; README</a></li>
+          <li><a href="https://github.com/copalero/didxa/blob/main/docs/authoring.md" target="_blank" rel="noopener noreferrer">Authoring &amp; Theming Guide</a></li>
+          <li><a href="https://github.com/copalero/didxa/blob/main/docs/spec.md" target="_blank" rel="noopener noreferrer">Architecture Spec</a></li>
+          <li><a href="https://github.com/copalero/didxa/blob/main/docs/ai-ethics.md" target="_blank" rel="noopener noreferrer">AI Ethics &amp; Transparency</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>Didxa — Self-owned static publishing engine. Zero runtime AI, zero trackers.</span>
+      <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">github.com/copalero/didxa</a>
+    </div>
+  </footer>
+</body>
+</html>
