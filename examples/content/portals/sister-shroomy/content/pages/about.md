@@ -2,12 +2,12 @@
 title: About Sister Mushroom
 kind: page
 slug: about
-summary: Sister of Perpetual Indulgence in the Los Angeles House — honest education on psychedelic medicines and fundraising for incarcerated queer people.
+summary: Sister of Perpetual Indulgence in the Los Angeles House — honest education on psychedelic medicines and fundraising for LGBT nonprofits via the LA Sisters.
 ---
 
 I'm Sister Mushroom (Shroomy if you're nasty), a Sister of Perpetual Indulgence in the [**Los Angeles House**](https://www.lasisters.org/). Like my fellow queer and trans nuns in the Order, I put on the habit and the face to spread universal joy, poke holes in inherited shame, and turn community love into real material support. (Yes, the makeup takes forever. Yes, it's worth it.)
 
-My ministry focuses on two commitments: **clearing away the misinformation around psychedelic medicines** and [**raising funds for people incarcerated for non-violent drug-related offenses**](https://www.lasisters.org/donate), with a special focus on the queer community.
+My ministry focuses on two commitments: **clearing away the misinformation around psychedelic medicines** and [**fundraising for LGBT nonprofits via the LA Sisters**](https://www.lasisters.org/donate).
 
 ## Honest Education on Psychedelic Medicines
 
@@ -15,13 +15,13 @@ For more than fifty years, fear-driven policy and sensational headlines have cro
 
 Through writing, talks, and community workshops, I work to bring accuracy, care, and common sense back to the table. That means looking at what the research actually shows, honoring the cultural and spiritual traditions behind these medicines, and giving people grounded, practical information so they can make informed choices.
 
-> “Prayers are sacred, and commissary money buys phone calls, warm clothes, and dignity.”
+> “Prayers are sacred, and a full collection plate keeps community nonprofits running.”
 
-## Bringing Our People Home
+## Fundraising for LGBT Nonprofits
 
-It's a cruel irony that psychedelic medicines are being celebrated in medical journals and magazine profiles while thousands of people remain behind bars for non-violent drug offenses. The War on Drugs has fallen hardest on queer and trans people, especially queer people of color, and education alone isn't enough while members of our community are still locked away.
+Showing up in full habit isn't just about visibility—it's about turning queer joy into real resources for the people doing grassroots work across Los Angeles. Through the [Los Angeles Sisters of Perpetual Indulgence](https://www.lasisters.org/), I raise funds that go toward LGBT nonprofits supporting our community through care, shelter, health services, art, education, and activism.
 
-A central part of my ministry is [passing the collection plate](https://www.lasisters.org/donate) and directing funds to the people and organizations doing the hardest work: bail funds, commissary support, legal aid, and re-entry programs for incarcerated queer folks and others harmed by drug prohibition.
+When you [donate through the LA Sisters](https://www.lasisters.org/donate), you can designate a specific beneficiary or cause, or let the House direct your gift where it's needed most right now.
 
 ## The Los Angeles House
 

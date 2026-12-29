@@ -379,7 +379,7 @@ export function renderListingPage(
     ? `<div class="ss-hero">
           <div>
             <p class="ss-eyebrow">Sanctuary &amp; Writings</p>
-            <h1>${escapeHtml(portal.tagline || 'Sacred joy, honest psychedelic education, and a collection plate for queer people behind bars.')}</h1>
+            <h1>${escapeHtml(portal.tagline || 'Sacred joy, honest psychedelic education, and fundraising for LGBT nonprofits via the LA Sisters.')}</h1>
             <div class="ss-prism-rule" aria-hidden="true"></div>
             <p>Welcome to the sanctuary of Sister Mushroom (Shroomy if you're nasty). I'm a Sister of Perpetual Indulgence with the <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House</a>, which means my ministry happens in full habit, a generous amount of whiteface, and deep love for our community.</p>
             <p>Here you'll find essays, myth-busting guides, and field notes on psychedelic history, harm reduction, and drug policy, alongside dispatches from our <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">fundraising and mutual-aid work</a>.</p>
