@@ -110,8 +110,8 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
   - Decouples domains and public publishing from the personal Google Account, reducing censorship/account-review blast radius.
   - Plain static output + S3-compatible media + independent registrar allow full migration to Firebase Hosting, Bunny, or a VPS in under 30 minutes without breaking URLs.
 - **Follow-up Flags:**
-  - `P1` (Confirm in `D4`): Inventory any already-owned domains vs. fresh umbrella/persona domain registrations at Porkbun.
-  - `P2` (Revisit in `D4`): Support an optional secondary mirror target (e.g., Firebase Hosting or GitHub Pages) in `didxa deploy` for fast DNS failover.
+  - `P1` *(Settled in `D4`)*: Registered `didxa.org` (Personal/publishing hub) and `sistermushroom.org` (Sister Shroomy nonprofit portal) directly on **Cloudflare Registrar** for unified zero-friction DNS/SSL at launch (~\$10.11/yr each, free WHOIS privacy); both remain transferable to Porkbun after the 60-day ICANN lock if registrar/host separation is desired later.
+  - `P2` (Revisit in `D5`/v0.2): Support an optional secondary mirror target (e.g., Firebase Hosting or GitHub Pages) in `didxa deploy` for fast DNS failover.
 
 ---
 
