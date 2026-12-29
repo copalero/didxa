@@ -21,7 +21,7 @@ Every article published on this portal is written by a human. Gemini may occasio
 
 ## Real Photography Only
 
-All photographs on this portal are real photographs of Sister Shroomy's manifestations and community work, never AI-generated imagery.
+All photographs on this portal are real photographs of Sister Mushroom's manifestations and community work, never AI-generated imagery.
 
 ## Questions or Concerns?
 

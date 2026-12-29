@@ -2,7 +2,7 @@
 title: Welcome to the Sanctuary
 kind: post
 slug: welcome-to-the-sanctuary
-summary: Introducing the Sister Shroomy portal and its first contemplative room.
+summary: Introducing the Sister Mushroom portal and its first contemplative room.
 publishedAt: 2026-12-28
 ---
 

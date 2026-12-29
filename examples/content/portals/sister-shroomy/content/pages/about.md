@@ -1,11 +1,11 @@
 ---
-title: About Sister Shroomy
+title: About Sister Mushroom
 kind: page
 slug: about
 summary: Sister of Perpetual Indulgence in the Los Angeles House — honest education on psychedelic medicines and fundraising for incarcerated queer people.
 ---
 
-I'm Sister Shroomy, a Sister of Perpetual Indulgence in the [**Los Angeles House**](https://www.lasisters.org/). Like my fellow queer and trans nuns in the Order, I put on the habit and the face to spread universal joy, poke holes in inherited shame, and turn community love into real material support. (Yes, the makeup takes forever. Yes, it's worth it.)
+I'm Sister Mushroom (Shroomy if you're nasty), a Sister of Perpetual Indulgence in the [**Los Angeles House**](https://www.lasisters.org/). Like my fellow queer and trans nuns in the Order, I put on the habit and the face to spread universal joy, poke holes in inherited shame, and turn community love into real material support. (Yes, the makeup takes forever. Yes, it's worth it.)
 
 My ministry focuses on two commitments: **clearing away the misinformation around psychedelic medicines** and [**raising funds for people incarcerated for non-violent drug-related offenses**](https://www.lasisters.org/donate), with a special focus on the queer community.
 

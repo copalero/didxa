@@ -1,8 +1,8 @@
 id: sister-shroomy
-title: Sister Shroomy
+title: Sister Mushroom
 tagline: Sacred joy, honest psychedelic education, and a collection plate for queer people behind bars.
-description: Sister Shroomy — Los Angeles House of the Sisters of Perpetual Indulgence. Honest education on psychedelic medicines, fundraising for incarcerated queer people, and contemplative spaces.
-baseUrl: https://shroomy.example.org
+description: Sister Mushroom (Shroomy if you're nasty) — Los Angeles House of the Sisters of Perpetual Indulgence. Honest education on psychedelic medicines, fundraising for incarcerated queer people, and contemplative spaces.
+baseUrl: https://sistermushroom.org
 language: en
 colorScheme: dark
 nav:
@@ -18,4 +18,4 @@ nav:
     href: /contact/
   - label: Support
     href: https://www.lasisters.org/donate
-footerNote: Sister Shroomy · Los Angeles House of the Sisters of Perpetual Indulgence.
+footerNote: Sister Mushroom · Los Angeles House of the Sisters of Perpetual Indulgence.

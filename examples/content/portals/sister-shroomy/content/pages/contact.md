@@ -1,8 +1,8 @@
 ---
-title: Contact Sister Shroomy
+title: Contact Sister Mushroom
 kind: page
 slug: contact
-summary: Send a message to Sister Shroomy for psychedelic education, speaking, mutual aid, or feedback—without exposing email addresses to spam.
+summary: Send a message to Sister Mushroom for psychedelic education, speaking, mutual aid, or feedback—without exposing email addresses to spam.
 island: islands/contact-form.ts
 ---
 

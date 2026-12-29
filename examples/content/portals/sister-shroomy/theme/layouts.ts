@@ -96,10 +96,10 @@ function isNavActive(href: string, canonicalPath: string): boolean {
 function renderPortraitFigure(): string {
   return `<figure class="ss-portrait-figure">
         <div class="ss-portrait-arch">
-          <img src="${PORTRAIT_SRC}" alt="Sister Shroomy in whiteface, vertical third-eye makeup, crimson ruby brooch, and pearls" width="441" height="610" loading="eager">
+          <img src="${PORTRAIT_SRC}" alt="Sister Mushroom in whiteface, vertical third-eye makeup, crimson ruby brooch, and pearls" width="441" height="610" loading="eager">
         </div>
         <figcaption class="ss-portrait-caption">
-          Sister Shroomy · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles Sisters of Perpetual Indulgence</a>
+          Sister Mushroom · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles Sisters of Perpetual Indulgence</a>
         </figcaption>
       </figure>`;
 }
@@ -247,7 +247,7 @@ function renderSanctuaryChrome(
         <div class="ss-ethics-colophon">
           <strong>AI &amp; Transparency:</strong> This portal was built with Google's Gemini to stay self-owned and independent. Every article is human-written, human-reviewed, and never published as unverified AI text. <a href="/ai-ethics/">Read our AI Ethics Statement &rarr;</a>
         </div>
-        <p>Sister Shroomy · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House of the Sisters of Perpetual Indulgence</a> · <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Donate</a> · <a href="/contact/">Contact</a> · <a href="/feed.xml">Atom Feed</a> · Built with <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Didxa</a>.</p>
+        <p>Sister Mushroom · <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House of the Sisters of Perpetual Indulgence</a> · <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Donate</a> · <a href="/contact/">Contact</a> · <a href="/feed.xml">Atom Feed</a> · Built with <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Didxa</a>.</p>
       </div>
     </footer>`;
 }
@@ -317,7 +317,7 @@ export function renderDocumentPage(
               <li><a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Donate via LA Sisters &rarr;</a></li>
               <li><a href="${IG_URL}" target="_blank" rel="noopener noreferrer">Instagram: @c0pal</a></li>
               <li><a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House (lasisters.org)</a></li>
-              <li><a href="/contact/">Contact Sister Shroomy &rarr;</a></li>
+              <li><a href="/contact/">Contact Sister Mushroom &rarr;</a></li>
               <li><a href="/ai-ethics/">AI Ethics Statement &rarr;</a></li>
             </ul>
           </div>
@@ -381,10 +381,10 @@ export function renderListingPage(
             <p class="ss-eyebrow">Sanctuary &amp; Writings</p>
             <h1>${escapeHtml(portal.tagline || 'Sacred joy, honest psychedelic education, and a collection plate for queer people behind bars.')}</h1>
             <div class="ss-prism-rule" aria-hidden="true"></div>
-            <p>Welcome to the sanctuary of Sister Shroomy. I'm a Sister of Perpetual Indulgence with the <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House</a>, which means my ministry happens in full habit, a generous amount of whiteface, and deep love for our community.</p>
+            <p>Welcome to the sanctuary of Sister Mushroom (Shroomy if you're nasty). I'm a Sister of Perpetual Indulgence with the <a href="${LA_HOUSE_URL}" target="_blank" rel="noopener noreferrer">Los Angeles House</a>, which means my ministry happens in full habit, a generous amount of whiteface, and deep love for our community.</p>
             <p>Here you'll find essays, myth-busting guides, and field notes on psychedelic history, harm reduction, and drug policy, alongside dispatches from our <a href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">fundraising and mutual-aid work</a>.</p>
             <div class="ss-cta-row">
-              <a class="ss-btn-secondary" href="/about/">About Sister Shroomy</a>
+              <a class="ss-btn-secondary" href="/about/">About Sister Mushroom</a>
               <a class="ss-btn-primary" href="${LA_DONATE_URL}" target="_blank" rel="noopener noreferrer">Support the Fundraiser</a>
               <a class="ss-text-link" href="/rooms/prayer-room/">Enter the Prayer Room &rarr;</a>
             </div>

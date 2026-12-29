@@ -178,7 +178,7 @@ describe('QA Front 4 — Compiled CLI subprocess tests', () => {
         'utf8'
       );
       expect(personalIndex).toContain('Lorenzo');
-      expect(shroomyIndex).toContain('Sister Shroomy');
+      expect(shroomyIndex).toContain('Sister Mushroom');
     } finally {
       await fs.rm(tmpOut, { recursive: true, force: true });
     }
@@ -300,7 +300,7 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
       const shroomyRoot = await fetch(`http://localhost:${shroomyPort}/`);
       expect(shroomyRoot.status).toBe(200);
       const shroomyHtml = await shroomyRoot.text();
-      expect(shroomyHtml).toContain('Sister Shroomy');
+      expect(shroomyHtml).toContain('Sister Mushroom');
 
       // 4. HTTP 200 on prayer-room page and its island JS bundle
       const prayerRoom = await fetch(`http://localhost:${shroomyPort}/rooms/prayer-room/`);

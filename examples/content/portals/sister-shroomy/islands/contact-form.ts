@@ -1,5 +1,5 @@
 /**
- * Lightweight client island for the Sister Shroomy Contact form (/contact/).
+ * Lightweight client island for the Sister Mushroom Contact form (/contact/).
  * Submits JSON to /api/contact (Cloudflare Pages Function) with honeypot + timing checks
  * so no personal email address is ever exposed in HTML.
  */
@@ -54,7 +54,7 @@ if (form) {
         throw new Error(body.error || 'Could not send message right now.');
       }
 
-      showStatus('Thank you — your message has been sent to Sister Shroomy.', 'ok');
+      showStatus('Thank you — your message has been sent to Sister Mushroom.', 'ok');
       form.reset();
       if (loadedAtInput) loadedAtInput.value = String(Date.now());
     } catch (err) {

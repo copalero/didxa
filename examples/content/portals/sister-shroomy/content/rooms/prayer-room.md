@@ -21,6 +21,6 @@ publishedAt: 2026-12-28
       <button id="extinguish-candles" class="prayer-btn prayer-btn--subtle" type="button" hidden>Extinguish Candles</button>
     </div>
     <noscript><p class="prayer-cadence">Enable JavaScript to light candles and play the ambient harmonic drone.</p></noscript>
-    <p class="prayer-return-wrap"><a class="prayer-return" href="/">← Return to Sister Shroomy</a></p>
+    <p class="prayer-return-wrap"><a class="prayer-return" href="/">← Return to Sister Mushroom</a></p>
   </div>
 </section>
