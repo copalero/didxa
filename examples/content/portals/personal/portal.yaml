@@ -14,5 +14,7 @@ nav:
     href: /posts/
   - label: Releases
     href: /releases/
+  - label: Guide
+    href: /publishing-guide/
   - label: Feed
     href: /feed.xml

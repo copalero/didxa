@@ -116,3 +116,42 @@ didxa media push [portal] --content /path/to/didxa-content
 # Create a self-contained offline snapshot (.tar.gz + SHA-256 manifest)
 didxa archive [portal] --content /path/to/didxa-content --archive-dir archives
 ```
+
+## 7. Publishing from Google Drive & Google Docs
+
+### Recommended Google Drive Organization
+Keep a simple folder tree in Google Drive so both you and any AI assistant can locate drafts immediately:
+
+```text
+Didxa/
+  <portal-id>/
+    Drafts/        # Works in progress (Google Docs)
+    Published/     # Archived/synced Google Docs matching live slugs
+    Media/         # Optional source audio, video, or high-res visuals
+```
+
+### AI-Assisted Workflow (Antigravity / Assistant with Google Drive & Docs Connected)
+1. Write in Google Docs using standard styles (**Heading 2** / **Heading 3** for sections, bulleted/numbered lists, links, blockquotes).
+2. Share the Google Doc URL (or Drive folder) in chat:
+   ```text
+   Publish <Google Doc URL> to portal "<portal-id>" as an <essay|post|page>. Export to Markdown, add clean frontmatter, put any images in a page bundle, verify with `didxa check`, and build with `--update-ledger`.
+   ```
+3. To edit a published piece later, share the updated Doc URL and reference its live path (e.g., `/essays/<slug>/`). Keep the same slug to preserve URLs; if you rename the slug, add the old path to `aliases:`.
+
+### Manual Export Workflow (No AI Required)
+1. In Google Docs: **File → Download → Markdown (`.md`)**.
+2. Move the exported file to `portals/<portal-id>/content/<essays|posts|pages|releases>/<slug>.md` (or `<slug>/index.md` if it has images, copying image files into the same folder).
+3. Clean up two common Google Docs export quirks:
+   - Remove a leading `# Title` line if it duplicates the YAML `title:` field (Didxa renders `title:` as the page's `<h1>`).
+   - Check that section headings start at `##` and image links point to local filenames (`./diagram.png`).
+4. Add YAML frontmatter at the top (`title`, `summary`, `publishedAt`, optional `tags` / `draft`), then run `didxa dev`, `didxa check`, and `didxa build --update-ledger`.
+
+## 8. Starting a New Project or Revisiting Later (Handoff)
+
+- **Install Didxa into a new content repo:** `npm install github:copalero/didxa`
+- **Initialize a new portal:** `npx didxa init <portal-id> --content . --title "<Title>" --base-url "https://..."`
+- **Ready-to-paste AI starter prompt:**
+  ```text
+  Read `AGENTS.md`, `README.md`, and `docs/authoring.md` in `copalero/didxa`. Help me initialize/update portal `<portal-id>`, publish my draft from <Google Doc URL or path>, and verify everything with `didxa check` and `didxa build --update-ledger`.
+  ```
+- **Resume engine work:** Open a chat in the **Didxa** project and run `orchestrate` to view `docs/tracks.yaml`.
