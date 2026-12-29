@@ -30,14 +30,17 @@ Run `didxa --help` (or `didxa <command> --help`) for full option descriptions an
 
 ## Publishing & Editing (Official Manual Workflow)
 
-Didxa is designed to be authored, edited, and published directly with standard Markdown files, Git, and the CLI—no external platform or AI tooling required.
+Didxa is designed to be authored, edited, and published directly with standard Markdown files and Git—no external publishing platform or AI tooling required.
 
-### 1. Write & Edit in Markdown (Recommended)
-1. Scaffold a new draft (sets folder, kebab-case slug, today's date, and `draft: true`):
-   ```bash
-   didxa new essay "Your Title" --portal <portal-id> --content /path/to/content-repo
-   ```
-2. Edit the Markdown file in any text editor. Only `title` is required in YAML frontmatter (`kind` and `slug` are inferred from the path):
+### What the Didxa CLI Is & Prerequisites
+The `didxa` CLI is the command-line tool bundled inside this repository (`copalero/didxa`); it is not built into GitHub.
+- **To run CLI commands locally**, open a terminal app on your computer (**Terminal** on macOS, **Windows Terminal / PowerShell** on Windows, or the built-in terminal in an editor like VS Code) with **[Node.js 22+](https://nodejs.org/)** and **Git** installed. Running `npm install` inside your content repository downloads the `didxa` CLI automatically so you can run `npx didxa ...` in that terminal.
+- **For everyday writing without a terminal**, once your content repository is wired up with GitHub Actions, you can create and edit Markdown files directly in any web browser on GitHub.com.
+
+### 1. Edit & Publish in Your Browser on GitHub.com (No Terminal Needed)
+1. Open your content repository on GitHub.com (works on desktop, tablet, or phone).
+2. Click **Add file → Create new file** inside `portals/<portal-id>/content/<essays|posts|pages|releases>/<slug>.md` (or click an existing `.md` file and click the pencil **Edit** icon).
+3. Add minimal YAML frontmatter (only `title` is required; `kind` and `slug` are inferred from the folder path):
    ```yaml
    ---
    title: "Your Title"
@@ -46,19 +49,27 @@ Didxa is designed to be authored, edited, and published directly with standard M
    tags: [notes]
    ---
    ```
-   For posts with images, use a page bundle (`content/<kind>/<slug>/index.md`) and place image files right next to `index.md`.
-3. Preview locally, validate links and URL persistence, and build:
-   ```bash
-   didxa dev --content /path/to/content-repo
-   didxa check --content /path/to/content-repo
-   didxa build --content /path/to/content-repo --out dist --update-ledger
-   ```
-4. Commit and push to Git (or run `didxa deploy` directly). To revise an already-published piece later, edit the same `.md` file and commit—keeping the same slug preserves every inbound link, and Didxa's URL ledger prevents accidental link rot.
+4. Click **Commit changes**. GitHub Actions automatically runs `didxa check`, builds your static site, and deploys it in about a minute.
 
-### 2. Publishing from Google Docs (Manual Export or `didxa sync`)
+### 2. Write, Preview & Build Locally in a Terminal
+1. Open your terminal, `cd` into your cloned content repository, and run `npm install` once.
+2. Scaffold a new draft (sets folder, kebab-case slug, today's date, and `draft: true`):
+   ```bash
+   npx didxa new essay "Your Title" --portal <portal-id> --content .
+   ```
+3. Edit the Markdown file in any text editor. For posts with images, use a page bundle (`content/<kind>/<slug>/index.md`) and place image files right next to `index.md`.
+4. Preview locally, validate links and URL persistence, and build:
+   ```bash
+   npx didxa dev --content .
+   npx didxa check --content .
+   npx didxa build --content . --out dist --update-ledger
+   ```
+5. Commit and push to Git (or run `npx didxa deploy` directly). To revise an already-published piece later, edit the same `.md` file and commit—keeping the same slug preserves every inbound link, and Didxa's URL ledger prevents accidental link rot.
+
+### 3. Publishing from Google Docs (Manual Export or `didxa sync`)
 If you prefer drafting in **Google Docs**:
-1. **Direct export:** Choose **File → Download → Markdown (`.md`)** in Google Docs, place the file at `portals/<portal-id>/content/<essays|posts|pages|releases>/<slug>.md` (removing any duplicate leading `# Title`), add YAML frontmatter, and run `didxa check` and `didxa build --update-ledger`.
-2. **CLI sync (`didxa sync`):** Configure `sync.yaml` with your Google Drive folder ID and run `didxa sync --content /path/to/content-repo` to pull Google Docs into Git Markdown while preserving `sourceDocId` and canonical slugs across edits.
+1. **Direct export:** Choose **File → Download → Markdown (`.md`)** in Google Docs, place the file at `portals/<portal-id>/content/<essays|posts|pages|releases>/<slug>.md` (removing any duplicate leading `# Title`), add YAML frontmatter, and commit (or run `npx didxa check` and `npx didxa build --update-ledger` locally).
+2. **CLI sync (`didxa sync`):** Configure `sync.yaml` with your Google Drive folder ID and run `npx didxa sync --content .` in your terminal to pull Google Docs into Git Markdown while preserving `sourceDocId` and canonical slugs across edits.
 
 ### Optional: AI-Assisted Publishing
 If you already use an AI coding assistant with GitHub (or Google Drive) connected, you can optionally ask it to run the exact same CLI steps on your behalf—for example, formatting frontmatter, exporting a draft to Markdown, and running `didxa check` and `didxa build --update-ledger` before you review the diff. The manual CLI and Markdown workflow above remains the official, canonical way to use Didxa.

@@ -455,19 +455,29 @@
       </section>
 
       <section id="quickstart" aria-labelledby="quickstart-heading">
-        <h2 id="quickstart-heading">Manual CLI Quickstart</h2>
+        <h2 id="quickstart-heading">How to Use Didxa</h2>
         <p class="section-intro">
-          Didxa separates the reusable engine (<code>copalero/didxa</code>) from your content repository.
-          Everything runs directly from standard Markdown files, Git, and the CLI:
+          Didxa separates the reusable engine (<code>copalero/didxa</code>) from your own content repository.
+          You can edit and publish in two manual ways:
         </p>
-        <pre><code># 1. Install Didxa into your content repository
+        <div class="grid-features" style="margin-bottom: 1.75rem;">
+          <article class="card">
+            <h3>1. In Your Browser on GitHub.com</h3>
+            <p>No terminal needed. Once your content repo uses GitHub Actions, create or edit any <code>.md</code> file directly in your web browser on GitHub.com and click <strong>Commit changes</strong>—your site builds and deploys automatically.</p>
+          </article>
+          <article class="card">
+            <h3>2. Locally in a Terminal (Didxa CLI)</h3>
+            <p>The <code>didxa</code> CLI is bundled inside <code>copalero/didxa</code> (not built into GitHub). Open <strong>Terminal</strong> (macOS), <strong>Windows Terminal / PowerShell</strong> (Windows), or VS Code's terminal with <strong>Node.js 22+</strong> and <strong>Git</strong> installed, then run the commands below inside your content repository folder.</p>
+          </article>
+        </div>
+        <pre><code># 1. Install the Didxa CLI inside your content repository folder (one-time)
 npm install github:copalero/didxa
 
 # 2. Scaffold a new portal
 npx didxa init my-portal --content . \
   --title "My Portal" --base-url "https://example.org"
 
-# 3. Create your first piece and preview locally
+# 3. Create your first piece and preview locally in your browser
 npx didxa new essay "First Essay" --portal my-portal --content .
 npx didxa dev --content . --out dist
 

@@ -4,21 +4,26 @@ Everything you need to write, edit, preview, theme, and publish directly with Ma
 
 ## 1. Day-to-Day Writing & Editing (Official Workflow)
 
+The `didxa` CLI is bundled inside `copalero/didxa` (it is not built into GitHub). You can edit and publish in two manual ways:
+
+- **In your web browser on GitHub.com (no terminal needed):** Open your content repository on GitHub, click **Add file → Create new file** (or open an existing `.md` file and click the pencil **Edit** icon), write your Markdown, and click **Commit changes**. GitHub Actions runs `didxa check`, builds your site, and deploys automatically.
+- **Locally in a Terminal (for live preview & full CLI tools):** Install **[Node.js 22+](https://nodejs.org/)** and **Git** once on your computer, open **Terminal** (macOS), **Windows Terminal / PowerShell** (Windows), or VS Code's built-in terminal, `cd` into your cloned content repository, and run `npm install` once to install the `didxa` CLI locally:
+
 ```bash
 # Scaffold a new draft (sets folder, kebab-case slug, today's date, draft: true)
-didxa new essay "My Essay Title" --portal my-portal --content /path/to/content-repo
+npx didxa new essay "My Essay Title" --portal my-portal --content .
 
-# Live preview (includes drafts, serves _redirects locally, auto-rebuilds on save)
-didxa dev --content /path/to/content-repo --out dist
+# Live preview in your browser (includes drafts, serves _redirects locally, auto-rebuilds on save)
+npx didxa dev --content . --out dist
 
 # Validate links, feeds, and URL persistence without touching dist/
-didxa check --content /path/to/content-repo
+npx didxa check --content .
 
 # Production build & lock newly published URLs into url-ledger.json
-didxa build --content /path/to/content-repo --out dist --update-ledger
+npx didxa build --content . --out dist --update-ledger
 ```
 
-To edit an already-published piece, open its Markdown file in your editor, save your changes, verify with `didxa check`, and commit to Git. Keeping the same slug preserves every inbound link.
+To edit an already-published piece, open its Markdown file in your editor (or on GitHub.com), save your changes, and commit. Keeping the same slug preserves every inbound link.
 
 ## 2. Content Folder Layout
 
