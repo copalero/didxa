@@ -20,6 +20,13 @@ export interface PortalConfig {
   colorScheme?: 'auto' | 'light' | 'dark';
   /** Emit Git-backed /history/ pages for essays, posts, and releases (default: true, ADR-008) */
   history?: boolean;
+  /** Optional provider-agnostic deployment configuration (ADR-006) */
+  deploy?: PortalDeployConfig;
+}
+
+export interface PortalDeployConfig {
+  target?: 'cloudflare-pages';
+  cloudflarePagesProject?: string;
 }
 
 export interface Frontmatter {

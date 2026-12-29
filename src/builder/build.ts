@@ -127,6 +127,19 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
     });
   }
 
+  let deploy: PortalConfig['deploy'];
+  if (data.deploy && typeof data.deploy === 'object') {
+    const dep = data.deploy as Record<string, unknown>;
+    const target = dep.target === 'cloudflare-pages' ? 'cloudflare-pages' : undefined;
+    const cloudflarePagesProject =
+      typeof dep.cloudflarePagesProject === 'string' && dep.cloudflarePagesProject.trim()
+        ? dep.cloudflarePagesProject.trim()
+        : undefined;
+    if (target || cloudflarePagesProject) {
+      deploy = { target, cloudflarePagesProject };
+    }
+  }
+
   return {
     id,
     title,
@@ -142,6 +155,7 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
         ? data.colorScheme
         : 'auto',
     history: typeof data.history === 'boolean' ? data.history : true,
+    deploy,
   };
 }
 

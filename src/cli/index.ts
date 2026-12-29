@@ -14,6 +14,7 @@ import {
   loadSyncConfig,
   syncPortalsFromSource,
 } from '../sync/gdocs.js';
+import { resolveDeployTarget } from '../deploy/adapter.js';
 import type { ContentKind } from '../types.js';
 
 interface CliArgs {
@@ -33,6 +34,9 @@ interface CliArgs {
   baseUrl?: string;
   driveFolderId?: string;
   fromDir?: string;
+  deployTarget?: string;
+  deployProject?: string;
+  deployBranch?: string;
 }
 
 function readFlagValue(argv: string[], index: number, flagName: string): [string, number] {
@@ -63,6 +67,9 @@ function parseArgs(argv: string[]): CliArgs {
   let baseUrlFlag: string | undefined;
   let driveFolderFlag: string | undefined;
   let fromDirFlag: string | undefined;
+  let deployTargetFlag: string | undefined;
+  let deployProjectFlag: string | undefined;
+  let deployBranchFlag: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -108,6 +115,18 @@ function parseArgs(argv: string[]): CliArgs {
       const [val, nextI] = readFlagValue(argv, i, '--from-dir');
       fromDirFlag = path.resolve(val);
       i = nextI;
+    } else if (arg === '--target' || arg.startsWith('--target=')) {
+      const [val, nextI] = readFlagValue(argv, i, '--target');
+      deployTargetFlag = val;
+      i = nextI;
+    } else if (arg === '--project' || arg.startsWith('--project=')) {
+      const [val, nextI] = readFlagValue(argv, i, '--project');
+      deployProjectFlag = val;
+      i = nextI;
+    } else if (arg === '--branch' || arg.startsWith('--branch=')) {
+      const [val, nextI] = readFlagValue(argv, i, '--branch');
+      deployBranchFlag = val;
+      i = nextI;
     } else if (arg === '--drafts') {
       includeDrafts = true;
     } else if (arg === '--update-ledger') {
@@ -140,6 +159,9 @@ function parseArgs(argv: string[]): CliArgs {
       baseUrl: baseUrlFlag,
       driveFolderId: driveFolderFlag,
       fromDir: fromDirFlag,
+      deployTarget: deployTargetFlag,
+      deployProject: deployProjectFlag,
+      deployBranch: deployBranchFlag,
     };
   }
 
@@ -159,6 +181,9 @@ function parseArgs(argv: string[]): CliArgs {
     baseUrl: baseUrlFlag,
     driveFolderId: driveFolderFlag,
     fromDir: fromDirFlag,
+    deployTarget: deployTargetFlag,
+    deployProject: deployProjectFlag,
+    deployBranch: deployBranchFlag,
   };
 }
 
@@ -434,6 +459,7 @@ Usage:
   didxa archive    [portal] [--content <dir>] [--out <dir>] [--archive-dir <dir>]
   didxa media push [portal] [--content <dir>] [--dry-run]
   didxa sync       [portal] [--content <dir>] [--drive-folder <id>] [--from-dir <dir>] [--dry-run]
+  didxa deploy     [portal] [--content <dir>] [--out <dir>] [--target cloudflare-pages] [--project <name>] [--branch <name>] [--dry-run]
   didxa new        <essay|post|release|room|page> "<title>" [--portal <id>] [--content <dir>]
   didxa init       <portal-id> [--content <dir>] [--title "..."] [--base-url "https://..."]
 
@@ -447,11 +473,16 @@ Options:
   --archive-dir <dir>  Output directory for offline snapshots (default: ./archives)
   --drive-folder <id>  Google Drive folder ID to sync from (or set driveFolderId in sync.yaml)
   --from-dir <dir>     Sync from a local directory mirror instead of Google Drive
-  --dry-run            Preview uploads or sync changes without writing
+  --target <provider>  Deploy adapter target (default: cloudflare-pages)
+  --project <name>     Override Cloudflare Pages project name for deploy
+  --branch <name>      Deploy preview branch name (for PR previews)
+  --dry-run            Preview uploads, sync changes, or deploys without writing
   -h, --help           Show this help message
 
 R2 media push environment variables:
   R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BASE_URL
+Cloudflare Pages deploy environment variables:
+  CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 Google Drive sync environment variables (optional REST mode):
   DIDXA_DRIVE_FOLDER_ID, GOOGLE_DRIVE_ACCESS_TOKEN
 `);
@@ -673,6 +704,48 @@ async function main(): Promise<void> {
       const icon = item.action === 'created' ? '+' : item.action === 'updated' ? '~' : '=';
       const imgNote = item.extractedImages > 0 ? ` (${item.extractedImages} image${item.extractedImages === 1 ? '' : 's'} extracted)` : '';
       console.log(`  ${icon} [${item.portalId}] ${item.title} -> ${path.relative(args.contentRoot, item.filePath)}${imgNote}`);
+    }
+    return;
+  }
+
+  if (args.command === 'deploy') {
+    const results = await buildAllPortals({
+      contentRoot: args.contentRoot,
+      outRoot: args.outRoot,
+      portalId: args.portalId,
+    });
+    let errorCount = 0;
+    for (const res of results) {
+      for (const issue of res.issues) {
+        const prefix = issue.level === 'error' ? 'ERROR' : 'WARN';
+        console.error(`  ${prefix} [${issue.code}]: ${issue.message}`);
+        if (issue.level === 'error') errorCount++;
+      }
+    }
+    if (errorCount > 0) {
+      console.error(`\nDidxa deploy aborted with ${errorCount} build error(s).`);
+      process.exit(1);
+    }
+
+    for (const res of results) {
+      const targetName = args.deployTarget ?? res.portal.deploy?.target ?? 'cloudflare-pages';
+      const target = resolveDeployTarget(targetName);
+      const deployed = await target.deploy({
+        portal: res.portal,
+        outDir: res.outDir,
+        projectName: args.deployProject,
+        branch: args.deployBranch,
+        dryRun: args.dryRun,
+      });
+      if (deployed.dryRun) {
+        console.log(
+          `[${res.portal.id}] deploy (dry-run -> ${deployed.target}/${deployed.projectName}): ${deployed.command.join(' ')}`
+        );
+      } else {
+        console.log(
+          `[${res.portal.id}] Deployed to ${deployed.target} (${deployed.projectName})${deployed.url ? ` -> ${deployed.url}` : ''}`
+        );
+      }
     }
     return;
   }

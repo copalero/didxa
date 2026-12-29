@@ -9,4 +9,5 @@ export * from './media/r2.js';
 export * from './archive/snapshot.js';
 export * from './history/git.js';
 export * from './sync/gdocs.js';
+export * from './deploy/adapter.js';
 export * from './builder/build.js';
