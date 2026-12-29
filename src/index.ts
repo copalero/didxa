@@ -7,4 +7,6 @@ export * from './router/urls.js';
 export * from './feeds/generators.js';
 export * from './media/r2.js';
 export * from './archive/snapshot.js';
+export * from './history/git.js';
+export * from './sync/gdocs.js';
 export * from './builder/build.js';

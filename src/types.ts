@@ -18,6 +18,8 @@ export interface PortalConfig {
   nav?: NavItem[];
   footerNote?: string;
   colorScheme?: 'auto' | 'light' | 'dark';
+  /** Emit Git-backed /history/ pages for essays, posts, and releases (default: true, ADR-008) */
+  history?: boolean;
 }
 
 export interface Frontmatter {
@@ -37,6 +39,22 @@ export interface Frontmatter {
   version?: string;
   /** Optional legacy URLs that should redirect to this document's canonical URL */
   aliases?: string[];
+  /** Override portal default for emitting a Git-backed /history/ page (ADR-008) */
+  history?: boolean;
+  /** Stable Google Doc ID tracked by `didxa sync` to preserve slugs across re-syncs (ADR-008) */
+  sourceDocId?: string;
+}
+
+export interface RevisionEntry {
+  hash: string;
+  shortHash: string;
+  date: string;
+  isoDate: string;
+  subject: string;
+  author: string;
+  addedLines: number;
+  removedLines: number;
+  diff?: string;
 }
 
 export interface CompiledDocument {
@@ -50,6 +68,8 @@ export interface CompiledDocument {
   readingTimeMinutes: number;
   islandScriptUrl?: string;
   islandStyleUrls?: string[];
+  revisions?: RevisionEntry[];
+  historyUrl?: string;
 }
 
 export interface RedirectRule {

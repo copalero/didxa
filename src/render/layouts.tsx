@@ -253,6 +253,13 @@ export function renderDocumentPage(
                 </span>
               ) : null}
               <span>{readingTimeMinutes} min read</span>
+              {doc.historyUrl && doc.revisions && doc.revisions.length > 0 ? (
+                <a className="dx-history-link dx-no-print" href={doc.historyUrl}>
+                  {doc.revisions.length > 1
+                    ? `Revision history (${doc.revisions.length})`
+                    : 'Revision history'}
+                </a>
+              ) : null}
             </div>
           ) : null}
           {raw(html)}
@@ -346,6 +353,91 @@ export function renderListingPage(
               ))}
             </ul>
           )}
+        </section>
+      </PortalChrome>
+    </HtmlDocument>
+  );
+}
+
+/**
+ * Render a zero-JS static per-article `/history/` page backed by Git commits (ADR-008).
+ */
+export function renderHistoryPage(
+  portal: PortalConfig,
+  doc: CompiledDocument,
+  hasPortalThemeCss: boolean,
+  hasFontsCss = false
+): string {
+  const revisions = doc.revisions ?? [];
+  const historyPath = doc.historyUrl ?? `${doc.url}history/`;
+
+  return renderHtmlDocument(
+    <HtmlDocument
+      portal={portal}
+      title={`Revision History: ${doc.frontmatter.title}`}
+      description={`Revision history for ${doc.frontmatter.title} on ${portal.title}.`}
+      canonicalPath={historyPath}
+      hasPortalThemeCss={hasPortalThemeCss}
+      hasFontsCss={hasFontsCss}
+    >
+      <PortalChrome portal={portal} canonicalPath={doc.url}>
+        <section className="dx-prose">
+          <p className="dx-no-print">
+            <a className="dx-return-link" href={doc.url}>
+              ← Back to article
+            </a>
+          </p>
+          <h1>Revision History</h1>
+          <p>
+            <strong>{doc.frontmatter.title}</strong> — {revisions.length}{' '}
+            {revisions.length === 1 ? 'recorded revision' : 'recorded revisions'}.
+          </p>
+          {revisions.length === 0 ? (
+            <p>No revision history is recorded for this document yet.</p>
+          ) : (
+            <ol className="dx-history-list">
+              {revisions.map((rev, idx) => (
+                <li className="dx-history-item">
+                  <div className="dx-history-head">
+                    <time dateTime={rev.isoDate || rev.date}>{rev.date}</time>
+                    <code className="dx-history-hash">{rev.shortHash}</code>
+                    {idx === 0 ? <span className="dx-badge">Latest</span> : null}
+                    {(rev.addedLines > 0 || rev.removedLines > 0) ? (
+                      <span className="dx-diff-stat">
+                        <span className="dx-diff-stat-add">+{rev.addedLines}</span>{' '}
+                        <span className="dx-diff-stat-del">-{rev.removedLines}</span>
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="dx-history-subject">{rev.subject || 'Update document'}</p>
+                  {rev.diff ? (
+                    <details className="dx-diff-details">
+                      <summary>View diff</summary>
+                      <pre className="dx-diff">
+                        <code>
+                          {rev.diff.split('\n').map((line) => {
+                            const cls = line.startsWith('@@')
+                              ? 'dx-diff-line dx-diff-hunk'
+                              : line.startsWith('+')
+                                ? 'dx-diff-line dx-diff-add'
+                                : line.startsWith('-')
+                                  ? 'dx-diff-line dx-diff-del'
+                                  : 'dx-diff-line';
+                            return <span className={cls}>{line + '\n'}</span>;
+                          })}
+                        </code>
+                      </pre>
+                    </details>
+                  ) : null}
+                </li>
+              ))}
+            </ol>
+          )}
+          <p className="dx-no-print" style="margin-top: 2rem;">
+            <a className="dx-return-link" href={doc.url}>
+              ← Back to article
+            </a>
+          </p>
         </section>
       </PortalChrome>
     </HtmlDocument>

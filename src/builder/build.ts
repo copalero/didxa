@@ -3,8 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { renderMarkdownFile, type MarkdownRenderOptions } from '../markdown/pipeline.js';
-import { renderDocumentPage, renderListingPage } from '../render/layouts.js';
+import { renderDocumentPage, renderHistoryPage, renderListingPage } from '../render/layouts.js';
 import { generateFontsCss, loadPortalLayoutOverrides } from '../render/theme.js';
+import { getDocumentRevisions, shouldEmitHistory } from '../history/git.js';
 import {
   checkInternalLinks,
   formatCloudflareRedirects,
@@ -140,6 +141,7 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
       data.colorScheme === 'light' || data.colorScheme === 'dark' || data.colorScheme === 'auto'
         ? data.colorScheme
         : 'auto',
+    history: typeof data.history === 'boolean' ? data.history : true,
   };
 }
 
@@ -360,6 +362,17 @@ export async function buildPortal(
   if (hasPortalThemeCss) validPaths.add('/assets/theme.css');
   if (hasFontsCss) validPaths.add('/assets/fonts.css');
 
+  // Populate Git-backed revision history for eligible documents (ADR-008)
+  const historyUrls = new Set<string>();
+  for (const doc of documents) {
+    if (!shouldEmitHistory(portal, doc)) continue;
+    const revisions = await getDocumentRevisions(doc.sourcePath);
+    if (revisions.length > 0) {
+      doc.revisions = revisions;
+      doc.historyUrl = `${normalizeUrlPath(doc.url)}history/`;
+    }
+  }
+
   // Render individual document pages (and copy co-located non-.md assets from page bundles)
   const sectionDirNames = new Set(['content', 'posts', 'essays', 'releases', 'rooms', 'pages']);
   for (const doc of documents) {
@@ -398,6 +411,16 @@ export async function buildPortal(
 
     renderedPages.push({ url: doc.url, html });
     validPaths.add(normalizeUrlPath(doc.url));
+
+    if (doc.historyUrl && doc.revisions && doc.revisions.length > 0) {
+      const historyHtml = renderHistoryPage(portal, doc, hasPortalThemeCss, hasFontsCss);
+      const historyOutFile = urlPathToOutputFile(outDir, doc.historyUrl);
+      await fs.mkdir(path.dirname(historyOutFile), { recursive: true });
+      await fs.writeFile(historyOutFile, historyHtml, 'utf8');
+      renderedPages.push({ url: doc.historyUrl, html: historyHtml });
+      validPaths.add(doc.historyUrl);
+      historyUrls.add(doc.historyUrl);
+    }
   }
 
   // Render home page (unless a custom page with slug: index exists)
@@ -484,7 +507,11 @@ export async function buildPortal(
   await fs.writeFile(path.join(outDir, '404.html'), notFoundHtml, 'utf8');
 
   // Generate feeds, sitemap & robots.txt (ADR-007)
-  const publishedUrls = renderedPages.map((p) => normalizeUrlPath(p.url));
+  // Auxiliary /history/ pages remain link-checked via renderedPages/validPaths, but stay out of
+  // sitemap.xml and url-ledger.json so shallow clones or non-Git copies never fail persistence checks.
+  const publishedUrls = renderedPages
+    .map((p) => normalizeUrlPath(p.url))
+    .filter((u) => !historyUrls.has(u));
   await fs.writeFile(path.join(outDir, 'feed.xml'), generateAtomFeed(portal, documents), 'utf8');
   await fs.writeFile(path.join(outDir, 'feed.json'), generateJsonFeed(portal, documents), 'utf8');
   await fs.writeFile(path.join(outDir, 'sitemap.xml'), generateSitemap(portal, publishedUrls), 'utf8');

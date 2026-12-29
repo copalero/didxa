@@ -133,6 +133,21 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
   - Every core architectural pillar (`ADR-001`–`ADR-006`) is proven end-to-end in v0.1 with real content.
   - Track `D0` is complete; implementation Track `D1` (Core Engine & Custom Markdown Pipeline) is unblocked.
 
+---
+
+## ADR-008: Zero-Dependency Google Docs Sync (`didxa sync`) & Git-Backed `/history/` Pages (`D4-2`)
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** Drafting happens comfortably in Google Docs (organized in a Drive workspace mirroring `portals/<portal>/<kind>/`), while canonical publishing, persistent URLs, and long-term preservation live in Git (`copalero/didxa-content`). Readers also benefit from transparent revision history on essays, posts, and releases without introducing client-side JavaScript or duplicating Git storage.
+- **Decision:** Adopt **Option A — Pluggable Zero-Dependency `didxa sync` + Git-Backed Static `/history/` Pages**.
+  - **`didxa sync`:** Supports three zero-dependency transports (`gdrive` CLI by default, native `fetch` against the Google Drive REST API via `GOOGLE_DRIVE_ACCESS_TOKEN`, and `--from-dir` for offline exports/tests). Tracks each synced document by `sourceDocId` in YAML frontmatter so re-syncs update the exact same file/slug (preserving `publishedAt`, `aliases`, and `ADR-003` persistent URLs), strips duplicate leading `# Title` headings, extracts inline base64 images into page bundles (`<slug>/index.md`), and defaults newly synced documents to `draft: true` until explicitly published.
+  - **Per-article `/history/` pages:** At build time, `didxa build` reads `git log --follow` for each published document (enabled by default for `essay`, `post`, and `release`; opt-out via `history: false` in `portal.yaml` or frontmatter). Emits a zero-JS static `/<canonical-path>history/` page listing commit dates, short hashes, messages, and native `<details>` diffs, linked gently from the article metadata header. Gracefully skipped outside Git repositories and excluded from `url-ledger.json` so shallow clones never break builds.
+- **Consequences:**
+  - Core engine dependencies remain minimal (`ADR-002`)—no heavy `googleapis` SDK required.
+  - CI workflows using `actions/checkout` must pass `fetch-depth: 0` so full revision history is available during production builds.
+- **Follow-up Flags:**
+  - `P2` (Revisit in `D4` Step 3): Decide whether `didxa sync` stays manual/assistant-triggered or also runs on a scheduled GitHub Action that opens a draft PR.
+
 
 
 

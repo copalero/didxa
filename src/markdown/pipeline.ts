@@ -25,6 +25,8 @@ const KNOWN_FRONTMATTER_KEYS = new Set([
   'project',
   'version',
   'aliases',
+  'history',
+  'sourceDocId',
 ]);
 const KEY_SUGGESTIONS: Record<string, string> = {
   date: 'publishedAt',
@@ -233,6 +235,12 @@ export function validateFrontmatter(
   }
 
   const isDraft = isRawDraft(rawData);
+  const history =
+    typeof rawData.history === 'boolean' ? rawData.history : undefined;
+  const sourceDocId =
+    typeof rawData.sourceDocId === 'string' && rawData.sourceDocId.trim()
+      ? rawData.sourceDocId.trim()
+      : undefined;
 
   return {
     title,
@@ -248,6 +256,8 @@ export function validateFrontmatter(
     project,
     version,
     aliases,
+    history,
+    sourceDocId,
   };
 }
 

@@ -7,6 +7,13 @@ import path from 'node:path';
 import { buildAllPortals, discoverPortals } from '../builder/build.js';
 import { archivePortalOutput } from '../archive/snapshot.js';
 import { pushMediaToR2, type R2Config } from '../media/r2.js';
+import {
+  createDriveRestSyncSource,
+  createGdriveCliSyncSource,
+  createLocalDirSyncSource,
+  loadSyncConfig,
+  syncPortalsFromSource,
+} from '../sync/gdocs.js';
 import type { ContentKind } from '../types.js';
 
 interface CliArgs {
@@ -24,6 +31,8 @@ interface CliArgs {
   help: boolean;
   title?: string;
   baseUrl?: string;
+  driveFolderId?: string;
+  fromDir?: string;
 }
 
 function readFlagValue(argv: string[], index: number, flagName: string): [string, number] {
@@ -52,6 +61,8 @@ function parseArgs(argv: string[]): CliArgs {
   let portalIdFlag: string | undefined;
   let titleFlag: string | undefined;
   let baseUrlFlag: string | undefined;
+  let driveFolderFlag: string | undefined;
+  let fromDirFlag: string | undefined;
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -89,6 +100,14 @@ function parseArgs(argv: string[]): CliArgs {
       const [val, nextI] = readFlagValue(argv, i, '--base-url');
       baseUrlFlag = val;
       i = nextI;
+    } else if (arg === '--drive-folder' || arg.startsWith('--drive-folder=')) {
+      const [val, nextI] = readFlagValue(argv, i, '--drive-folder');
+      driveFolderFlag = val;
+      i = nextI;
+    } else if (arg === '--from-dir' || arg.startsWith('--from-dir=')) {
+      const [val, nextI] = readFlagValue(argv, i, '--from-dir');
+      fromDirFlag = path.resolve(val);
+      i = nextI;
     } else if (arg === '--drafts') {
       includeDrafts = true;
     } else if (arg === '--update-ledger') {
@@ -119,6 +138,8 @@ function parseArgs(argv: string[]): CliArgs {
       help,
       title: titleFlag,
       baseUrl: baseUrlFlag,
+      driveFolderId: driveFolderFlag,
+      fromDir: fromDirFlag,
     };
   }
 
@@ -136,6 +157,8 @@ function parseArgs(argv: string[]): CliArgs {
     help,
     title: titleFlag,
     baseUrl: baseUrlFlag,
+    driveFolderId: driveFolderFlag,
+    fromDir: fromDirFlag,
   };
 }
 
@@ -410,6 +433,7 @@ Usage:
   didxa dev        [portal] [--content <dir>] [--out <dir>] [--port 4173]
   didxa archive    [portal] [--content <dir>] [--out <dir>] [--archive-dir <dir>]
   didxa media push [portal] [--content <dir>] [--dry-run]
+  didxa sync       [portal] [--content <dir>] [--drive-folder <id>] [--from-dir <dir>] [--dry-run]
   didxa new        <essay|post|release|room|page> "<title>" [--portal <id>] [--content <dir>]
   didxa init       <portal-id> [--content <dir>] [--title "..."] [--base-url "https://..."]
 
@@ -421,11 +445,15 @@ Options:
   --update-ledger      Append newly published URLs to url-ledger.json (build only)
   --port <num>         Starting port for dev preview servers (default: 4173)
   --archive-dir <dir>  Output directory for offline snapshots (default: ./archives)
-  --dry-run            Preview R2 media uploads without writing to the bucket
+  --drive-folder <id>  Google Drive folder ID to sync from (or set driveFolderId in sync.yaml)
+  --from-dir <dir>     Sync from a local directory mirror instead of Google Drive
+  --dry-run            Preview uploads or sync changes without writing
   -h, --help           Show this help message
 
 R2 media push environment variables:
   R2_ACCOUNT_ID, R2_BUCKET, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BASE_URL
+Google Drive sync environment variables (optional REST mode):
+  DIDXA_DRIVE_FOLDER_ID, GOOGLE_DRIVE_ACCESS_TOKEN
 `);
 }
 
@@ -608,6 +636,44 @@ async function main(): Promise<void> {
 
   if (args.command === 'init') {
     await runInitCommand(args);
+    return;
+  }
+
+  if (args.command === 'sync') {
+    const syncConfig = await loadSyncConfig(args.contentRoot);
+    const folderId = args.driveFolderId ?? syncConfig.driveFolderId ?? process.env.DIDXA_DRIVE_FOLDER_ID;
+    const accessToken = process.env.GOOGLE_DRIVE_ACCESS_TOKEN;
+
+    const source = args.fromDir
+      ? createLocalDirSyncSource(args.fromDir)
+      : folderId
+        ? accessToken
+          ? createDriveRestSyncSource(folderId, accessToken)
+          : createGdriveCliSyncSource(folderId)
+        : null;
+
+    if (!source) {
+      throw new Error(
+        'Missing Google Drive folder ID. Pass --drive-folder <id>, set driveFolderId in sync.yaml, set DIDXA_DRIVE_FOLDER_ID, or pass --from-dir <local-dir>.'
+      );
+    }
+
+    const summary = await syncPortalsFromSource({
+      contentRoot: args.contentRoot,
+      source,
+      portalId: args.portalId,
+      dryRun: args.dryRun,
+      defaultDraft: syncConfig.defaultDraft ?? true,
+    });
+
+    console.log(
+      `Didxa sync (${summary.source})${summary.dryRun ? ' [dry-run]' : ''}: ${summary.created} created, ${summary.updated} updated, ${summary.unchanged} unchanged`
+    );
+    for (const item of summary.results) {
+      const icon = item.action === 'created' ? '+' : item.action === 'updated' ? '~' : '=';
+      const imgNote = item.extractedImages > 0 ? ` (${item.extractedImages} image${item.extractedImages === 1 ? '' : 's'} extracted)` : '';
+      console.log(`  ${icon} [${item.portalId}] ${item.title} -> ${path.relative(args.contentRoot, item.filePath)}${imgNote}`);
+    }
     return;
   }
 
