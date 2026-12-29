@@ -30,7 +30,11 @@ function truncateCodePoints(input: string, maxChars: number): string {
   return Array.from(input).slice(0, maxChars).join('');
 }
 
-export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[]): string {
+export function generateAtomFeed(
+  portal: PortalConfig,
+  docs: CompiledDocument[],
+  options: { stylesheetHref?: string } = {}
+): string {
   const feedItems = docs
     .filter((d) => d.frontmatter.kind !== 'page')
     .slice(0, 50);
@@ -66,7 +70,11 @@ export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[])
     })
     .join('\n');
 
-  return `<?xml version="1.0" encoding="utf-8"?>
+  const stylesheetPi = options.stylesheetHref
+    ? `\n<?xml-stylesheet type="text/xsl" href="${escapeXml(options.stylesheetHref)}"?>`
+    : '';
+
+  return `<?xml version="1.0" encoding="utf-8"?>${stylesheetPi}
 <feed xmlns="http://www.w3.org/2005/Atom" xml:base="${escapeXml(homeUrl)}">
   <title>${escapeXml(portal.title)}</title>
   <subtitle>${escapeXml(portal.tagline || portal.description)}</subtitle>

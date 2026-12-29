@@ -1,17 +1,21 @@
 id: sister-shroomy
 title: Sister Shroomy
-tagline: A quiet sanctuary for reflection, community care, and contemplative spaces.
-description: Sister Shroomy — nonprofit contemplative portal and immersive prayer rooms.
+tagline: Sacred joy, honest psychedelic education, and a collection plate for queer people behind bars.
+description: Sister Shroomy — Los Angeles House of the Sisters of Perpetual Indulgence. Honest education on psychedelic medicines, fundraising for incarcerated queer people, and contemplative spaces.
 baseUrl: https://shroomy.example.org
 language: en
 colorScheme: dark
 nav:
   - label: Sanctuary
     href: /
+  - label: About
+    href: /about/
+  - label: Articles
+    href: /posts/
   - label: Prayer Room
     href: /rooms/prayer-room/
-  - label: Notes
-    href: /posts/
-  - label: Feed
-    href: /feed.xml
-footerNote: Sister Shroomy — A quiet, independent space.
+  - label: Contact
+    href: /contact/
+  - label: Support
+    href: https://www.lasisters.org/donate
+footerNote: Sister Shroomy · Los Angeles House of the Sisters of Perpetual Indulgence.

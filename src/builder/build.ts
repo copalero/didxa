@@ -526,7 +526,12 @@ export async function buildPortal(
   const publishedUrls = renderedPages
     .map((p) => normalizeUrlPath(p.url))
     .filter((u) => !historyUrls.has(u));
-  await fs.writeFile(path.join(outDir, 'feed.xml'), generateAtomFeed(portal, documents), 'utf8');
+  const hasFeedXsl = await exists(path.join(outDir, 'feed.xsl'));
+  await fs.writeFile(
+    path.join(outDir, 'feed.xml'),
+    generateAtomFeed(portal, documents, hasFeedXsl ? { stylesheetHref: '/feed.xsl' } : {}),
+    'utf8'
+  );
   await fs.writeFile(path.join(outDir, 'feed.json'), generateJsonFeed(portal, documents), 'utf8');
   await fs.writeFile(path.join(outDir, 'sitemap.xml'), generateSitemap(portal, publishedUrls), 'utf8');
   const robotsPath = path.join(outDir, 'robots.txt');
