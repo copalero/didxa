@@ -177,7 +177,7 @@ function renderSanctuaryChrome(portal: PortalConfig, innerHtml: string): string 
     <footer class="ss-sanctuary-footer">
       <div class="dx-shell">
         ${portal.footerNote ? `<p>${escapeHtml(portal.footerNote)}</p>` : ''}
-        <p>Didxa is an open source project that you can build on yourself. <a href="https://github.com/copalero/didxa">Click here for more information.</a></p>
+        <p>Built with <a href="https://github.com/copalero/didxa">Didxa</a>, a minimalist open-source publishing system.</p>
       </div>
     </footer>`;
 }

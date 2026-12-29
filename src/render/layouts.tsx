@@ -104,8 +104,7 @@ export function PortalChrome(props: {
         <div className="dx-shell">
           {portal.footerNote ? <p>{portal.footerNote}</p> : null}
           <p>
-            Didxa is an open source project that you can build on yourself.{' '}
-            <a href="https://github.com/copalero/didxa">Click here for more information.</a>
+            Built with <a href="https://github.com/copalero/didxa">Didxa</a>, a minimalist open-source publishing system.
           </p>
         </div>
       </footer>
