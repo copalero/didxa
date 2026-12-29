@@ -91,9 +91,14 @@ To resume engine/infra work on `copalero/didxa` itself, open a chat in the **Did
 
 See the **[Authoring, Google Docs & Handoff Cheat Sheet](docs/authoring.md)** (also published as the public-facing [`/publishing-guide/`](examples/content/portals/personal/content/pages/publishing-guide.md) page in the example portal) for folder layout, frontmatter keys, self-hosted fonts, CSS tokens, interactive rooms, and URL-ledger recovery.
 
+## AI Ethics & Transparency
+
+Didxa was built with the assistance of **Google Gemini**. I share serious concerns about AI's environmental footprint and its impact on human employment and creativity, and I use Gemini strictly to bridge technical or financial gaps that would otherwise be out of reach—never to replace human creators or generate filler content. Didxa itself uses zero runtime AI and compiles to lightweight static pages. *(Read the full [AI Ethics & Transparency Statement](docs/ai-ethics.md).)*
+
 ## Design & Planning Docs
 
 - [docs/authoring.md](docs/authoring.md) — Authoring, Google Docs, Theming & Handoff Cheat Sheet
+- [docs/ai-ethics.md](docs/ai-ethics.md) — AI Ethics & Transparency Statement
 - [docs/spec.md](docs/spec.md) — v1.0 Architecture & Design Document
 - [docs/decisions.md](docs/decisions.md) — Architectural Decision Records (`ADR-000`–`ADR-007`)
 - [docs/tracks.yaml](docs/tracks.yaml) — Multi-conversation workstream tracker

@@ -16,5 +16,7 @@ nav:
     href: /releases/
   - label: Guide
     href: /publishing-guide/
+  - label: AI Ethics
+    href: /ai-ethics/
   - label: Feed
     href: /feed.xml
