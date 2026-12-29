@@ -128,4 +128,28 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
       cloudflarePagesProject: 'didxa-personal',
     });
   });
+
+  it('scopes Wrangler execution cwd to portalDir for per-portal functions isolation', async () => {
+    const calls: Array<{ cwd?: string }> = [];
+    const target = resolveDeployTarget('cloudflare-pages', async (_file, _args, options) => {
+      calls.push({ cwd: options.cwd });
+      return { stdout: 'https://demo.sister-shroomy.pages.dev', stderr: '' };
+    });
+
+    const portalDir = path.join(tmpDir, 'portals/sister-shroomy');
+    const res = await target.deploy({
+      portal: samplePortal,
+      portalDir,
+      outDir: tmpDir,
+      dryRun: false,
+      env: {
+        CLOUDFLARE_API_TOKEN: 'test-token',
+        CLOUDFLARE_ACCOUNT_ID: 'test-account',
+      },
+    });
+
+    expect(calls).toHaveLength(1);
+    expect(calls[0].cwd).toBe(path.resolve(portalDir));
+    expect(res.cwd).toBe(path.resolve(portalDir));
+  });
 });

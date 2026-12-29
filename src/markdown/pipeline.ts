@@ -22,6 +22,7 @@ const KNOWN_FRONTMATTER_KEYS = new Set([
   'tags',
   'layout',
   'island',
+  'minimalCss',
   'project',
   'version',
   'aliases',
@@ -235,6 +236,8 @@ export function validateFrontmatter(
   }
 
   const isDraft = isRawDraft(rawData);
+  const minimalCss =
+    typeof rawData.minimalCss === 'boolean' ? rawData.minimalCss : undefined;
   const history =
     typeof rawData.history === 'boolean' ? rawData.history : undefined;
   const sourceDocId =
@@ -253,6 +256,7 @@ export function validateFrontmatter(
     tags,
     layout,
     island,
+    minimalCss,
     project,
     version,
     aliases,

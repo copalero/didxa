@@ -375,7 +375,7 @@ island: islands\\prayer-room.ts
     // Assert zero errors so Vitest flags the gap if POSIX fails to resolve it
     expect(result.issues.filter((i) => i.code === 'MISSING_ISLAND_ENTRY')).toHaveLength(0);
     const roomDoc = result.documents.find((d) => d.url === '/rooms/win-island/');
-    expect(roomDoc?.islandScriptUrl).toBe('/assets/islands/win-island/index.js');
+    expect(roomDoc?.islandScriptUrl).toMatch(/^\/assets\/islands\/win-island\/index-[A-Za-z0-9_-]+\.js$/);
   });
 
   it('documents uppercase slug rejection and string draft: "true" footgun', async () => {

@@ -228,7 +228,11 @@ summary: Interactive room for ${spec.id}
 
           // Ensure island outputs actually exist for island-enabled portals
           if (spec.hasIsland) {
-            expect(filesA).toContain(`assets/islands/sanctuary-${spec.id}/index.js`);
+            expect(
+              filesA.some((f) =>
+                new RegExp(`^assets/islands/sanctuary-${spec.id}/index-[A-Za-z0-9_-]+\\.js$`).test(f)
+              )
+            ).toBe(true);
             expect(
               filesA.some(
                 (f) => f.startsWith(`assets/islands/sanctuary-${spec.id}/`) && f.endsWith('.css')

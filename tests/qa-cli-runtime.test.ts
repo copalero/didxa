@@ -306,11 +306,12 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
       const prayerRoom = await fetch(`http://localhost:${shroomyPort}/rooms/prayer-room/`);
       expect(prayerRoom.status).toBe(200);
       const prayerRoomHtml = await prayerRoom.text();
-      expect(prayerRoomHtml).toContain('/assets/islands/prayer-room/index.js');
-
-      const islandJs = await fetch(
-        `http://localhost:${shroomyPort}/assets/islands/prayer-room/index.js`
+      const islandMatch = prayerRoomHtml.match(
+        /(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)/
       );
+      expect(islandMatch).not.toBeNull();
+
+      const islandJs = await fetch(`http://localhost:${shroomyPort}${islandMatch![1]}`);
       expect(islandJs.status).toBe(200);
       expect(islandJs.headers.get('content-type')).toContain('javascript');
       expect((await islandJs.text()).length).toBeGreaterThan(0);

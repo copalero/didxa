@@ -193,10 +193,13 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       );
       expect(prayerRoom).toContain('class="dx-canvas"');
       expect(prayerRoom).not.toContain('class="dx-header"'); // Zero portal chrome in canvas mode
-      expect(prayerRoom).toContain('<script type="module" src="/assets/islands/prayer-room/index.js"></script>');
+      const islandMatch = prayerRoom.match(
+        /<script type="module" src="(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)"><\/script>/
+      );
+      expect(islandMatch).not.toBeNull();
 
       const islandBundle = await fs.readFile(
-        path.join(tmpOut, 'sister-shroomy/assets/islands/prayer-room/index.js'),
+        path.join(tmpOut, 'sister-shroomy', islandMatch![1].replace(/^\//, '')),
         'utf8'
       );
       expect(islandBundle).toContain('light-candle');
@@ -236,6 +239,62 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
         'utf8'
       );
       expect(copiedSvg).toContain('<svg');
+    } finally {
+      await fs.rm(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it('supports minimalCss on layout: canvas, static index.html directory links, and dynamic island chunks', async () => {
+    const tmpRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-m0-'));
+    try {
+      const portalDir = path.join(tmpRoot, 'portal');
+      const outDir = path.join(tmpRoot, 'out');
+      await fs.mkdir(path.join(portalDir, 'content/rooms'), { recursive: true });
+      await fs.mkdir(path.join(portalDir, 'islands'), { recursive: true });
+      await fs.mkdir(path.join(portalDir, 'static/rooms/sanctuary/prayers'), { recursive: true });
+      await fs.mkdir(path.join(portalDir, 'theme'), { recursive: true });
+
+      await fs.writeFile(
+        path.join(portalDir, 'portal.yaml'),
+        'id: shroomy\ntitle: Shroomy\nbaseUrl: https://shroomy.example.org\n',
+        'utf8'
+      );
+      await fs.writeFile(path.join(portalDir, 'theme/theme.css'), 'body { color: #eee; }\n', 'utf8');
+      await fs.writeFile(
+        path.join(portalDir, 'static/rooms/sanctuary/prayers/index.html'),
+        '<!doctype html><html><body><h1>Prayers</h1></body></html>',
+        'utf8'
+      );
+      await fs.writeFile(
+        path.join(portalDir, 'islands/lazy-3d.ts'),
+        'export function boot3D() { return "3d-sphere-ready"; }\n',
+        'utf8'
+      );
+      await fs.writeFile(
+        path.join(portalDir, 'islands/sanctuary.ts'),
+        'export async function upgrade() { const m = await import("./lazy-3d.ts"); return m.boot3D(); }\nconsole.log("tier1-ready", typeof upgrade);\n',
+        'utf8'
+      );
+      await fs.writeFile(
+        path.join(portalDir, 'content/rooms/sanctuary.md'),
+        '---\ntitle: Sanctuary\nkind: room\nslug: sanctuary\nlayout: canvas\nminimalCss: true\nisland: islands/sanctuary.ts\n---\n\n<a href="/rooms/sanctuary/prayers/">Prayers</a>\n',
+        'utf8'
+      );
+
+      const res = await buildPortal(portalDir, outDir);
+      expect(res.issues).toEqual([]);
+      expect(res.portalDir).toBe(path.resolve(portalDir));
+
+      const html = await fs.readFile(path.join(outDir, 'rooms/sanctuary/index.html'), 'utf8');
+      expect(html).not.toContain('/assets/base.css');
+      expect(html).not.toContain('/assets/theme.css');
+
+      const doc = res.documents.find((d) => d.url === '/rooms/sanctuary/');
+      expect(doc?.islandScriptUrl).toMatch(/^\/assets\/islands\/sanctuary\/index-[A-Za-z0-9_-]+\.js$/);
+
+      const chunksDir = path.join(outDir, 'assets/islands/sanctuary/chunks');
+      const chunks = await fs.readdir(chunksDir);
+      expect(chunks.some((c) => c.startsWith('lazy-3d-') && c.endsWith('.js'))).toBe(true);
     } finally {
       await fs.rm(tmpRoot, { recursive: true, force: true });
     }

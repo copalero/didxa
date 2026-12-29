@@ -177,6 +177,12 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
         expectedBodySubstring?: string;
       }
 
+      const roomRes = await fetch(`http://localhost:${SISTER_SHROOMY_PORT}/rooms/prayer-room/`);
+      const roomHtml = await roomRes.text();
+      const islandRoute =
+        roomHtml.match(/(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)/)?.[1] ??
+        '/assets/islands/prayer-room/index.js';
+
       const validRoutes: BurstTarget[] = [
         // personal (14573)
         {
@@ -230,7 +236,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
         },
         {
           port: SISTER_SHROOMY_PORT,
-          route: '/assets/islands/prayer-room/index.js',
+          route: islandRoute,
           expectedStatus: 200,
           expectedContentType: 'text/javascript',
         },

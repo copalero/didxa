@@ -169,35 +169,54 @@ async function bundleIsland(
 
   const { build: viteBuild } = await import('vite');
 
-  await viteBuild({
+  const result = await viteBuild({
     configFile: false,
     root: path.dirname(entryPath),
+    base: `/assets/islands/${islandId}/`,
     publicDir: false,
     logLevel: 'silent',
     build: {
       outDir: islandOutDir,
       emptyOutDir: true,
-      lib: {
-        entry: entryPath,
-        formats: ['es'],
-        fileName: () => 'index.js',
-        cssFileName: 'style',
-      },
+      modulePreload: false,
       rollupOptions: {
+        input: entryPath,
         output: {
-          assetFileNames: '[name][extname]',
+          format: 'es',
+          entryFileNames: 'index-[hash].js',
+          chunkFileNames: 'chunks/[name]-[hash].js',
+          assetFileNames: '[name]-[hash][extname]',
         },
       },
     },
   });
 
+  const outputs = Array.isArray(result) ? result : [result];
+  let entryFileName: string | undefined;
+  for (const out of outputs) {
+    if (out && 'output' in out && Array.isArray(out.output)) {
+      const entryChunk = out.output.find((item) => item.type === 'chunk' && item.isEntry);
+      if (entryChunk) {
+        entryFileName = entryChunk.fileName;
+        break;
+      }
+    }
+  }
+
   const producedFiles = await walkFiles(islandOutDir);
+  if (!entryFileName) {
+    const fallbackJs = producedFiles.find((f) => f.endsWith('.js'));
+    entryFileName = fallbackJs
+      ? path.relative(islandOutDir, fallbackJs).split(path.sep).join('/')
+      : 'index.js';
+  }
+
   const styleUrls = producedFiles
     .filter((f) => f.endsWith('.css'))
     .map((f) => `/assets/islands/${islandId}/${path.relative(islandOutDir, f).split(path.sep).join('/')}`);
 
   return {
-    scriptUrl: `/assets/islands/${islandId}/index.js`,
+    scriptUrl: `/assets/islands/${islandId}/${entryFileName}`,
     styleUrls,
   };
 }
@@ -561,6 +580,9 @@ export async function buildPortal(
   for (const f of allOutputFiles) {
     const rel = '/' + path.relative(outDir, f).split(path.sep).join('/');
     validPaths.add(rel);
+    if (rel.endsWith('/index.html')) {
+      validPaths.add(rel.slice(0, -'index.html'.length));
+    }
   }
   issues.push(...checkInternalLinks(renderedPages, validPaths, redirects));
 
@@ -576,6 +598,7 @@ export async function buildPortal(
 
   return {
     portal,
+    portalDir: path.resolve(portalDir),
     outDir,
     documents,
     publishedUrls,

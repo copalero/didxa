@@ -721,10 +721,11 @@ export const islandReady = true;
     expect(canvasHtml).not.toContain('SANCTUARY_PORTAL_FOOTER');
 
     // 3) Confirm Vite-bundled island script is mounted and exists on disk
-    expect(canvasHtml).toContain(
-      '<script type="module" src="/assets/islands/prayer-canvas/index.js"></script>'
+    const islandMatch = canvasHtml.match(
+      /<script type="module" src="(\/assets\/islands\/prayer-canvas\/index-[A-Za-z0-9_-]+\.js)"><\/script>/
     );
-    const bundledJsPath = path.join(outDir, 'assets', 'islands', 'prayer-canvas', 'index.js');
+    expect(islandMatch).not.toBeNull();
+    const bundledJsPath = path.join(outDir, islandMatch![1].replace(/^\//, ''));
     expect(await exists(bundledJsPath)).toBe(true);
     const bundledJs = await fs.readFile(bundledJsPath, 'utf8');
     expect(bundledJs).toContain('prayer-canvas-ready');

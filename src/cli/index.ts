@@ -732,6 +732,7 @@ async function main(): Promise<void> {
       const target = resolveDeployTarget(targetName);
       const deployed = await target.deploy({
         portal: res.portal,
+        portalDir: res.portalDir,
         outDir: res.outDir,
         projectName: args.deployProject,
         branch: args.deployBranch,

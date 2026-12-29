@@ -10,6 +10,7 @@ const SAFE_PROJECT_NAME = /^[a-z0-9](?:[a-z0-9-]{0,56}[a-z0-9])?$/;
 
 export interface DeployContext {
   portal: PortalConfig;
+  portalDir?: string;
   outDir: string;
   projectName?: string;
   branch?: string;
@@ -25,6 +26,7 @@ export interface DeployResult {
   branch?: string;
   dryRun: boolean;
   command: string[];
+  cwd?: string;
   url?: string;
   output?: string;
 }
@@ -37,7 +39,7 @@ export interface DeployTarget {
 export type CommandRunner = (
   file: string,
   args: string[],
-  options: { env: NodeJS.ProcessEnv }
+  options: { env: NodeJS.ProcessEnv; cwd?: string }
 ) => Promise<{ stdout: string; stderr: string }>;
 
 /**
@@ -80,6 +82,7 @@ export function createCloudflarePagesTarget(
     (async (file, args, options) => {
       const { stdout, stderr } = await execFileAsync(file, args, {
         env: options.env,
+        cwd: options.cwd,
         maxBuffer: 8 * 1024 * 1024,
       });
       return { stdout, stderr };
@@ -90,6 +93,7 @@ export function createCloudflarePagesTarget(
     async deploy(ctx: DeployContext): Promise<DeployResult> {
       const env = ctx.env ?? process.env;
       const resolvedOut = path.resolve(ctx.outDir);
+      const resolvedCwd = ctx.portalDir ? path.resolve(ctx.portalDir) : undefined;
       try {
         const stat = await fs.stat(resolvedOut);
         if (!stat.isDirectory()) {
@@ -126,6 +130,7 @@ export function createCloudflarePagesTarget(
           branch: ctx.branch?.trim() || undefined,
           dryRun: true,
           command,
+          cwd: resolvedCwd,
         };
       }
 
@@ -135,7 +140,7 @@ export function createCloudflarePagesTarget(
         );
       }
 
-      const { stdout, stderr } = await execRunner('npx', args, { env });
+      const { stdout, stderr } = await execRunner('npx', args, { env, cwd: resolvedCwd });
       const combined = `${stdout}\n${stderr}`.trim();
       const urlMatch = combined.match(/https:\/\/[a-z0-9.-]+\.pages\.dev[^\s]*/i);
 
@@ -147,6 +152,7 @@ export function createCloudflarePagesTarget(
         branch: ctx.branch?.trim() || undefined,
         dryRun: false,
         command,
+        cwd: resolvedCwd,
         url: urlMatch?.[0],
         output: combined,
       };

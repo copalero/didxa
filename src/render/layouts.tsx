@@ -40,6 +40,7 @@ export interface PageShellProps {
   canonicalPath: string;
   hasPortalThemeCss: boolean;
   hasFontsCss?: boolean;
+  minimalCss?: boolean;
   bodyClass?: string;
   islandScriptUrl?: string;
   islandStyleUrls?: string[];
@@ -59,6 +60,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
     canonicalPath,
     hasPortalThemeCss,
     hasFontsCss = false,
+    minimalCss = false,
     bodyClass,
     islandScriptUrl,
     islandStyleUrls,
@@ -93,9 +95,9 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
           type="image/svg+xml"
           href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181816'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23fafaf8'%3ED%3C/text%3E%3C/svg%3E"
         />
-        <link rel="stylesheet" href="/assets/base.css" />
-        {hasFontsCss ? <link rel="stylesheet" href="/assets/fonts.css" /> : null}
-        {hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
+        {!minimalCss ? <link rel="stylesheet" href="/assets/base.css" /> : null}
+        {!minimalCss && hasFontsCss ? <link rel="stylesheet" href="/assets/fonts.css" /> : null}
+        {!minimalCss && hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
         {islandStyleUrls?.map((href) => (
           <link rel="stylesheet" href={href} />
         ))}
@@ -197,6 +199,7 @@ export function renderDocumentPage(
         canonicalPath={doc.url}
         hasPortalThemeCss={hasPortalThemeCss}
         hasFontsCss={hasFontsCss}
+        minimalCss={Boolean(frontmatter.minimalCss)}
         bodyClass="dx-canvas"
         islandScriptUrl={doc.islandScriptUrl}
         islandStyleUrls={doc.islandStyleUrls}

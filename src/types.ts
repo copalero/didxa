@@ -41,6 +41,8 @@ export interface Frontmatter {
   layout?: LayoutKind;
   /** Optional relative path (from portal dir) to a TS/JS interactive island entry */
   island?: string;
+  /** Skip prose base.css/fonts.css/theme.css on layout: canvas pages for minimal dial-up payloads */
+  minimalCss?: boolean;
   /** Required when kind === 'release' */
   project?: string;
   version?: string;
@@ -100,6 +102,7 @@ export interface CheckIssue {
 
 export interface PortalBuildResult {
   portal: PortalConfig;
+  portalDir: string;
   outDir: string;
   documents: CompiledDocument[];
   publishedUrls: string[];
