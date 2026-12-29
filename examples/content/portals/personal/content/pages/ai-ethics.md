@@ -9,7 +9,7 @@ tags:
   - transparency
 ---
 
-**Didxa** was built with the assistance of **Google Gemini**. I want to be transparent about that—and equally direct about the tension it carries.
+**Didxa** was built with the assistance of **Google Gemini**.
 
 I am deeply concerned about the environmental costs of AI infrastructure, as well as its real and ongoing impact on human livelihoods, labor, and creative work. Using Gemini is not something I take lightly, nor is it an endorsement of how the broader AI industry operates.
 
