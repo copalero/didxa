@@ -241,10 +241,10 @@ tracks:
     status: in_progress
     depends_on: [D3, D4]
     started_at: "2026-12-29"
-    last_updated_at: "2026-12-29T20:55:00Z"
+    last_updated_at: "2026-12-29T21:01:00Z"
     completed_at: null
-    progress_pct: 50
-    current_step: "Milestone 2: Full 3D Psychedelic Sphere (Tier 2 Three.js + GLSL)"
+    progress_pct: 75
+    current_step: "Milestone 3: Shared Intentions Backend (Cloudflare Pages Functions + D1)"
     blockers: []
     milestones:
       - item: "Milestone 0: Engine prep (hashed ESM islands, minimalCss canvas, static index.html validPaths, portalDir deploy cwd)"
@@ -252,7 +252,7 @@ tracks:
       - item: "Milestone 1: Core Sanctuary (Tier 0/1 2D canvas + procedural Web Audio + static /prayers/ + <25KB CI budget)"
         done: true
       - item: "Milestone 2: Full 3D Psychedelic Sphere (Tier 2 lazy Three.js + GLSL dome, 3D altar, flight controls, 2D<->3D crossfade)"
-        done: false
+        done: true
       - item: "Milestone 3: Shared Intentions Backend (Cloudflare Pages Functions, D1 zero-PII schema, scoped CSP _headers, moderation digest)"
         done: false
     inputs:
