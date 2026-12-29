@@ -206,13 +206,13 @@ tracks:
     owner: null
     priority: 6
     mode: interactive
-    status: in_progress
+    status: done
     depends_on: [D2, D3, D4]
     started_at: "2026-12-29"
-    last_updated_at: "2026-12-29T21:36:00Z"
-    completed_at: null
-    progress_pct: 67
-    current_step: "Running build, ledger, archive, and live HTTPS verification on didxa.org & sistermushroom.org"
+    last_updated_at: "2026-12-29T21:41:00Z"
+    completed_at: "2026-12-29"
+    progress_pct: 100
+    current_step: "Completed"
     blockers: []
     milestones:
       - item: "Stand up initial portals & themes per D0-7 MVP scope"
@@ -220,12 +220,20 @@ tracks:
       - item: "Publish initial essays, blog posts, release notes & immersive page"
         done: true
       - item: "Verify URL persistence, feeds, accessibility & performance"
-        done: false
+        done: true
     inputs:
       - docs/spec.md
       - docs/decisions.md
       - didxa-content/sync.yaml
-    outputs: []
+    outputs:
+      - docs/decisions.md
+      - src/types.ts
+      - src/history/git.ts
+      - src/markdown/pipeline.ts
+      - src/render/layouts.tsx
+      - src/builder/build.ts
+      - didxa-content/portals/sister-shroomy/
+      - didxa-content/portals/personal/
     brief: >
       Launch Didxa v0.1 with the initial personas/portals (didxa.org &
       sistermushroom.org), promote the Velvet Sanctuary Sister Mushroom theme
@@ -276,13 +284,13 @@ tracks:
     owner: null
     priority: 8
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D5]
     started_at: null
-    last_updated_at: "2026-12-29T20:55:00Z"
+    last_updated_at: "2026-12-29T21:41:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D5 (v0.1 MVP launch)"
+    current_step: "Ready to start"
     blockers: []
     milestones:
       - item: "Build custom remark AST plugins for interlinear glosses (Leipzig-style) and IPA blocks"
@@ -305,13 +313,13 @@ tracks:
     owner: null
     priority: 9
     mode: batchable
-    status: blocked
+    status: ready
     depends_on: [D5]
     started_at: null
-    last_updated_at: "2026-12-29T20:55:00Z"
+    last_updated_at: "2026-12-29T21:41:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D5 (v0.1 MVP launch)"
+    current_step: "Ready to start"
     blockers: []
     milestones:
       - item: "Integrate per-portal static Pagefind search index & accessible search UI"
@@ -334,13 +342,13 @@ tracks:
     owner: null
     priority: 10
     mode: interactive
-    status: blocked
+    status: ready
     depends_on: [D5]
     started_at: null
-    last_updated_at: "2026-12-29T20:55:00Z"
+    last_updated_at: "2026-12-29T21:41:00Z"
     completed_at: null
     progress_pct: 0
-    current_step: "Blocked on D5 (v0.1 MVP launch)"
+    current_step: "Ready to start"
     blockers: []
     milestones:
       - item: "Add optional scheduled GitHub Action running didxa sync and opening draft PRs (ADR-008 P2)"

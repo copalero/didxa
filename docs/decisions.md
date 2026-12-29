@@ -148,6 +148,23 @@ All major architectural, editorial, and infrastructure decisions for Didxa are r
 - **Follow-up Flags:**
   - `P2` (Revisit in `D4` Step 3): Decide whether `didxa sync` stays manual/assistant-triggered or also runs on a scheduled GitHub Action that opens a draft PR.
 
+---
+
+## ADR-009: v0.1 Public Launch Hygiene, Persona-Safe `/history/` Cutoff & Contact Form Deferral (`D5`)
+- **Date:** 2026-12-29
+- **Status:** Accepted
+- **Context:** Launching both `didxa.org` (Personal) and `sistermushroom.org` (Sister Mushroom) publicly requires clean persona separation, zero empty navigation tabs or unconfigured forms, per-portal favicons and Open Graph images, and transparent `/history/` pages on both portals without exposing pre-launch scaffolding diffs on `sistermushroom.org`.
+- **Decision:**
+  - **Sister Mushroom `/contact/` (`D5-1`):** Ship `/contact/` with direct links (`@c0pal` on Instagram, Los Angeles House, and LA Sisters Donate) for day-one launch while keeping `functions/api/contact.ts` and `islands/contact-form.ts` staged in `didxa-content` until a privacy-respecting mail delivery provider is chosen.
+  - **Personal `didxa.org` launch content (`D5-2`):** Publish the starter Essay (`why-self-owned-publishing`), Post (`hello-didxa`), Release (`didxa-v0-1-0`), and `AI Ethics & Transparency` page so every navigation section is populated on day one.
+  - **Persona-safe `/history/` on `sistermushroom.org` (`D5-3`):** Keep `/history/` enabled on both portals (Git commit author names are already omitted from rendered HTML), and add `historySince` in `portal.yaml` (passed to `git log --since`) so `sistermushroom.org` starts its public revision history cleanly from today's launch commit.
+  - **Metadata & favicons:** Add engine support for per-portal `static/favicon.svg` and `ogImage` (`portal.yaml` and frontmatter), emitting `og:image` and `twitter:card="summary_large_image"` across both portals.
+- **Follow-up Flags:**
+  - `P1` (Post-launch): Compare contact-form delivery options for `sistermushroom.org` (Resend, Cloudflare Email Routing/Workers, or privacy-respecting alternatives) and enable the live `/contact/` form once configured.
+  - `P1` (Post-launch): Publish first full-length personal essay on `didxa.org` via `didxa sync` from Google Docs.
+  - `P2`: Keep commit messages touching `portals/sister-shroomy/` scoped to Sister Mushroom since commit subjects appear on `/history/` pages.
+
+
 
 
 
