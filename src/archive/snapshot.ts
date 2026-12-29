@@ -59,7 +59,7 @@ export async function archivePortalOutput(
 
   await fs.mkdir(archiveDir, { recursive: true });
   await fs.rm(snapshotDir, { recursive: true, force: true });
-  await fs.cp(portalOutDir, snapshotDir, { recursive: true });
+  await fs.cp(portalOutDir, snapshotDir, { recursive: true, dereference: true });
 
   const allFiles = await collectFiles(snapshotDir);
   const fileEntries: ArchiveFileEntry[] = [];

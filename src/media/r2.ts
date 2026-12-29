@@ -137,7 +137,15 @@ function canonicalizeUriPath(pathname: string): string {
   }
   return pathname
     .split('/')
-    .map((segment) => encodeRfc3986Segment(decodeURIComponent(segment)))
+    .map((segment) => {
+      let decoded = segment;
+      try {
+        decoded = decodeURIComponent(segment);
+      } catch {
+        decoded = segment;
+      }
+      return encodeRfc3986Segment(decoded);
+    })
     .join('/');
 }
 
@@ -147,6 +155,10 @@ function formatAmzDate(date: Date): { amzDate: string; dateStamp: string } {
     amzDate: iso,
     dateStamp: iso.slice(0, 8),
   };
+}
+
+function compareCodePoint(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 export function signAwsV4Put(params: AwsV4PutParams): Record<string, string> {
@@ -166,12 +178,12 @@ export function signAwsV4Put(params: AwsV4PutParams): Record<string, string> {
   const { amzDate, dateStamp } = formatAmzDate(now);
   const canonicalUri = canonicalizeUriPath(parsed.pathname);
 
-  const queryPairs = Array.from(parsed.searchParams.entries()).sort(([aKey, aVal], [bKey, bVal]) =>
-    aKey === bKey ? aVal.localeCompare(bVal) : aKey.localeCompare(bKey)
-  );
-  const canonicalQueryString = queryPairs
-    .map(([k, v]) => `${encodeRfc3986Segment(k)}=${encodeRfc3986Segment(v)}`)
-    .join('&');
+  const queryPairs = Array.from(parsed.searchParams.entries())
+    .map(([k, v]) => [encodeRfc3986Segment(k), encodeRfc3986Segment(v)] as const)
+    .sort(([aKey, aVal], [bKey, bVal]) =>
+      aKey === bKey ? compareCodePoint(aVal, bVal) : compareCodePoint(aKey, bKey)
+    );
+  const canonicalQueryString = queryPairs.map(([k, v]) => `${k}=${v}`).join('&');
 
   const headerEntries: Array<[string, string]> = [
     ['content-type', contentType],
@@ -259,7 +271,11 @@ export async function planMediaSync(
 ): Promise<MediaSyncPlan> {
   const cleanPortal = portalId.replace(/^\/+|\/+$/g, '');
   const files = await walkFiles(mediaDir, mediaDir);
-  const prevFiles = previousManifest?.files ?? {};
+  const rawPrevFiles = previousManifest?.files;
+  const prevFiles: Record<string, MediaManifestEntry> =
+    rawPrevFiles && typeof rawPrevFiles === 'object' && !Array.isArray(rawPrevFiles)
+      ? rawPrevFiles
+      : {};
 
   const toUpload: MediaSyncItem[] = [];
   const unchanged: MediaSyncItem[] = [];
@@ -281,7 +297,7 @@ export async function planMediaSync(
     };
 
     const prev = prevFiles[key];
-    if (prev && prev.sha256 === item.sha256) {
+    if (prev && typeof prev === 'object' && prev.sha256 === item.sha256) {
       unchanged.push(item);
     } else {
       toUpload.push(item);
@@ -306,7 +322,27 @@ export async function planMediaSync(
 async function readManifestIfExists(manifestPath: string): Promise<MediaManifest | null> {
   try {
     const raw = await fs.readFile(manifestPath, 'utf8');
-    return JSON.parse(raw) as MediaManifest;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (parseErr: unknown) {
+      throw new Error(
+        `Invalid JSON in media manifest ${manifestPath}: ${parseErr instanceof Error ? parseErr.message : String(parseErr)}`
+      );
+    }
+    if (parsed === null) return null;
+    if (
+      typeof parsed !== 'object' ||
+      (parsed as Record<string, unknown>).files === undefined ||
+      typeof (parsed as Record<string, unknown>).files !== 'object' ||
+      (parsed as Record<string, unknown>).files === null ||
+      Array.isArray((parsed as Record<string, unknown>).files)
+    ) {
+      throw new Error(
+        `Invalid media manifest ${manifestPath}: expected an object with a plain "files" map.`
+      );
+    }
+    return parsed as MediaManifest;
   } catch (err: unknown) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;

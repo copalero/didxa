@@ -133,6 +133,7 @@ function renderShell(opts: {
     <meta property="og:site_name" content="${escapeHtml(portal.title)}">
     <link rel="alternate" type="application/atom+xml" title="${escapeHtml(portal.title)} (Atom)" href="/feed.xml">
     <link rel="alternate" type="application/feed+json" title="${escapeHtml(portal.title)} (JSON)" href="/feed.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111311'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-size='18' fill='%23d9a05b'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
     ${headLinks}
   </head>
   <body${bodyClassAttr}>
@@ -277,12 +278,16 @@ export function renderListingPage(
             .join('\n          ')}
         </ul>`;
 
-  const sectionHtml = `<section class="ss-listing">
-        <div class="ss-listing-hero">
+  const heroHtml =
+    canonicalPath === '/'
+      ? ''
+      : `<div class="ss-listing-hero">
           <h1>${escapeHtml(title)}</h1>
           <p class="ss-listing-intro">${escapeHtml(intro)}</p>
-        </div>
-        ${cardsHtml}
+        </div>\n        `;
+
+  const sectionHtml = `<section class="ss-listing">
+        ${heroHtml}${cardsHtml}
       </section>`;
 
   return renderShell({

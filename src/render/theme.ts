@@ -207,8 +207,14 @@ export async function generateFontsCss(fontsDir: string): Promise<string> {
 
   const rules = woff2Files.map((filename) => {
     const { family, weight, style } = parseFontFilename(filename);
-    const safeFamily = family.replace(/'/g, "\\'");
-    const encodedFilename = encodeURIComponent(filename);
+    const safeFamily = family
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/[\r\n]+/g, ' ');
+    const encodedFilename = encodeURIComponent(filename).replace(
+      /[!'()*]/g,
+      (ch) => `%${ch.charCodeAt(0).toString(16).toUpperCase()}`
+    );
     return [
       '@font-face {',
       `  font-family: '${safeFamily}';`,

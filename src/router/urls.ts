@@ -52,11 +52,24 @@ export async function loadRedirects(redirectsPath: string): Promise<RedirectRule
       : typeof parsed === 'object' && parsed !== null && Array.isArray((parsed as any).redirects)
         ? (parsed as any).redirects
         : [];
-    return list.map((entry: any) => ({
-      from: normalizeUrlPath(String(entry.from)),
-      to: String(entry.to).trim(),
-      status: typeof entry.status === 'number' ? entry.status : 301,
-    }));
+    return list.map((entry: unknown, idx: number) => {
+      if (!entry || typeof entry !== 'object') {
+        throw new Error(`Invalid redirect entry #${idx + 1} in ${redirectsPath}: expected an object with "from" and "to".`);
+      }
+      const record = entry as Record<string, unknown>;
+      const rawFrom = typeof record.from === 'string' ? record.from.trim() : '';
+      const rawTo = typeof record.to === 'string' ? record.to.trim() : '';
+      if (!rawFrom || !rawTo) {
+        throw new Error(
+          `Invalid redirect entry #${idx + 1} in ${redirectsPath}: both "from" and "to" must be non-empty strings.`
+        );
+      }
+      return {
+        from: normalizeUrlPath(rawFrom),
+        to: rawTo,
+        status: typeof record.status === 'number' ? record.status : 301,
+      };
+    });
   } catch (err: any) {
     if (err?.code === 'ENOENT') return [];
     throw err;
@@ -66,7 +79,18 @@ export async function loadRedirects(redirectsPath: string): Promise<RedirectRule
 export async function loadUrlLedger(ledgerPath: string): Promise<UrlLedger | null> {
   try {
     const content = await fs.readFile(ledgerPath, 'utf8');
-    return JSON.parse(content) as UrlLedger;
+    const parsed = JSON.parse(content) as unknown;
+    if (
+      !parsed ||
+      typeof parsed !== 'object' ||
+      !Array.isArray((parsed as Record<string, unknown>).urls) ||
+      !(parsed as Record<string, unknown[]>).urls.every((u) => typeof u === 'string')
+    ) {
+      throw new Error(
+        `Invalid url-ledger.json in ${ledgerPath}: expected a JSON object with a string array "urls".`
+      );
+    }
+    return parsed as UrlLedger;
   } catch (err: any) {
     if (err?.code === 'ENOENT') return null;
     throw err;
@@ -193,7 +217,8 @@ export function formatCloudflareRedirects(redirects: RedirectRule[]): string {
 }
 
 /**
- * Scans rendered HTML pages for broken internal links.
+ * Scans rendered HTML pages for broken internal links (`href`) and local asset references (`src`),
+ * resolving both root-relative (`/foo/`) and page-relative (`./img.svg`, `../other/`) paths.
  */
 export function checkInternalLinks(
   pages: Array<{ url: string; html: string }>,
@@ -202,31 +227,38 @@ export function checkInternalLinks(
 ): CheckIssue[] {
   const issues: CheckIssue[] = [];
   const redirectSources = new Set(redirects.map((r) => normalizeUrlPath(r.from)));
-  const hrefRegex = /href="([^"]+)"/g;
+  const attrRegex = /\b(?:href|src)="([^"]+)"/g;
 
   for (const page of pages) {
+    const pageDir = page.url.endsWith('/') ? page.url : path.posix.dirname(page.url);
     let match: RegExpExecArray | null;
-    while ((match = hrefRegex.exec(page.html)) !== null) {
-      const href = match[1];
+    while ((match = attrRegex.exec(page.html)) !== null) {
+      const ref = match[1];
       if (
-        !href ||
-        href.startsWith('http://') ||
-        href.startsWith('https://') ||
-        href.startsWith('//') ||
-        href.startsWith('mailto:') ||
-        href.startsWith('#') ||
-        href.startsWith('tel:')
+        !ref ||
+        ref.startsWith('http://') ||
+        ref.startsWith('https://') ||
+        ref.startsWith('//') ||
+        ref.startsWith('data:') ||
+        ref.startsWith('mailto:') ||
+        ref.startsWith('#') ||
+        ref.startsWith('tel:')
       ) {
         continue;
       }
-      const cleanPath = href.split('#')[0].split('?')[0];
-      if (!cleanPath.startsWith('/')) continue;
-      const normalized = normalizeUrlPath(cleanPath);
+      const cleanPath = ref.split('#')[0].split('?')[0];
+      if (!cleanPath) continue;
+
+      const resolved = cleanPath.startsWith('/')
+        ? cleanPath
+        : path.posix.resolve(pageDir, cleanPath);
+      const normalized = normalizeUrlPath(resolved);
+
       if (!validPaths.has(normalized) && !redirectSources.has(normalized)) {
         issues.push({
           level: 'error',
           code: 'BROKEN_INTERNAL_LINK',
-          message: `Broken internal link "${href}" found on page "${page.url}".`,
+          message: `Broken internal link "${ref}" found on page "${page.url}".`,
           file: page.url,
         });
       }
