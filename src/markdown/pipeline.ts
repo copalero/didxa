@@ -53,14 +53,17 @@ function extractNodeText(node: any): string {
 
 function remarkHeadingAnchors() {
   return (tree: any) => {
-    const seen = new Map<string, number>();
+    const usedIds = new Set<string>();
     const visit = (node: any) => {
       if (node && node.type === 'heading' && node.depth >= 2 && node.depth <= 4) {
         const text = extractNodeText(node);
         const base = slugifyHeading(text) || 'section';
-        const count = seen.get(base) ?? 0;
-        seen.set(base, count + 1);
-        const id = count === 0 ? base : `${base}-${count + 1}`;
+        let id = base;
+        let suffix = 2;
+        while (usedIds.has(id)) {
+          id = `${base}-${suffix++}`;
+        }
+        usedIds.add(id);
         node.data = node.data ?? {};
         node.data.hProperties = { ...(node.data.hProperties ?? {}), id };
       }
@@ -135,10 +138,23 @@ export function validateFrontmatter(
 
   const project = typeof rawData.project === 'string' ? rawData.project.trim() : undefined;
   const version = typeof rawData.version === 'string' ? rawData.version.trim() : undefined;
-  if (kind === 'release' && (!project || !version)) {
-    throw new Error(
-      `Release document ${sourcePath} must declare both "project" and "version" in frontmatter.`
-    );
+  const SAFE_SEGMENT = /^[a-z0-9][a-z0-9._+-]*$/i;
+  if (kind === 'release') {
+    if (!project || !version) {
+      throw new Error(
+        `Release document ${sourcePath} must declare both "project" and "version" in frontmatter.`
+      );
+    }
+    if (!SAFE_SEGMENT.test(project) || project === '.' || project === '..' || project.includes('..')) {
+      throw new Error(
+        `Invalid release "project" ("${project}") in ${sourcePath}. Must be a safe URL segment without slashes or "..".`
+      );
+    }
+    if (!SAFE_SEGMENT.test(version) || version === '.' || version === '..' || version.includes('..')) {
+      throw new Error(
+        `Invalid release "version" ("${version}") in ${sourcePath}. Must be a safe URL segment without slashes or "..".`
+      );
+    }
   }
 
   const publishedAt =
@@ -159,9 +175,30 @@ export function validateFrontmatter(
     ? rawData.tags.map((t) => String(t).trim()).filter(Boolean)
     : undefined;
 
-  const aliases = Array.isArray(rawData.aliases)
-    ? rawData.aliases.map((a) => String(a).trim()).filter(Boolean)
-    : undefined;
+  let aliases: string[] | undefined;
+  if (Array.isArray(rawData.aliases)) {
+    aliases = [];
+    for (const rawAlias of rawData.aliases) {
+      const a = String(rawAlias).trim();
+      if (!a) continue;
+      if (/[\s\x00-\x1F\x7F]/.test(a)) {
+        throw new Error(
+          `Invalid alias ("${a.replace(/[\r\n]/g, '\\n')}") in ${sourcePath}: aliases cannot contain whitespace or control characters.`
+        );
+      }
+      aliases.push(a);
+    }
+    if (aliases.length === 0) aliases = undefined;
+  }
+
+  const island = typeof rawData.island === 'string' ? rawData.island.trim() : undefined;
+  if (island) {
+    if (path.isAbsolute(island) || island.includes('\0')) {
+      throw new Error(
+        `Invalid island path ("${island}") in ${sourcePath}: island path must be relative to the portal directory.`
+      );
+    }
+  }
 
   return {
     title,
@@ -173,7 +210,7 @@ export function validateFrontmatter(
     draft: rawData.draft === true,
     tags,
     layout,
-    island: typeof rawData.island === 'string' ? rawData.island.trim() : undefined,
+    island,
     project,
     version,
     aliases,

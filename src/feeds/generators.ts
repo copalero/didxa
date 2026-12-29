@@ -13,6 +13,12 @@ function toIsoDate(dateStr?: string): string {
   return Number.isNaN(parsed.getTime()) ? new Date().toISOString() : parsed.toISOString();
 }
 
+function escapeXml(input: string): string {
+  // Strip illegal XML 1.0 C0 control characters (W3C XML 1.0 §2.2) before entity escaping
+  const cleaned = input.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  return escapeHtml(cleaned);
+}
+
 export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[]): string {
   const feedItems = docs
     .filter((d) => d.frontmatter.kind !== 'page')
@@ -25,22 +31,22 @@ export function generateAtomFeed(portal: PortalConfig, docs: CompiledDocument[])
       const pub = toIsoDate(doc.frontmatter.updatedAt ?? doc.frontmatter.publishedAt);
       const summary = doc.frontmatter.summary ?? doc.plainText.slice(0, 220);
       return `  <entry>
-    <title>${escapeHtml(doc.frontmatter.title)}</title>
-    <link href="${escapeHtml(url)}" />
-    <id>${escapeHtml(url)}</id>
+    <title>${escapeXml(doc.frontmatter.title)}</title>
+    <link href="${escapeXml(url)}" />
+    <id>${escapeXml(url)}</id>
     <updated>${pub}</updated>
-    <summary>${escapeHtml(summary)}</summary>
+    <summary>${escapeXml(summary)}</summary>
   </entry>`;
     })
     .join('\n');
 
   return `<?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
-  <title>${escapeHtml(portal.title)}</title>
-  <subtitle>${escapeHtml(portal.tagline || portal.description)}</subtitle>
-  <link href="${escapeHtml(joinUrl(portal.baseUrl, '/feed.xml'))}" rel="self" />
-  <link href="${escapeHtml(joinUrl(portal.baseUrl, '/'))}" />
-  <id>${escapeHtml(joinUrl(portal.baseUrl, '/'))}</id>
+  <title>${escapeXml(portal.title)}</title>
+  <subtitle>${escapeXml(portal.tagline || portal.description)}</subtitle>
+  <link href="${escapeXml(joinUrl(portal.baseUrl, '/feed.xml'))}" rel="self" />
+  <link href="${escapeXml(joinUrl(portal.baseUrl, '/'))}" />
+  <id>${escapeXml(joinUrl(portal.baseUrl, '/'))}</id>
   <updated>${toIsoDate(updated)}</updated>
 ${entries}
 </feed>
@@ -84,7 +90,7 @@ export function generateJsonFeed(portal: PortalConfig, docs: CompiledDocument[])
 export function generateSitemap(portal: PortalConfig, urls: string[]): string {
   const entries = [...new Set(urls)]
     .sort()
-    .map((u) => `  <url><loc>${escapeHtml(joinUrl(portal.baseUrl, u))}</loc></url>`)
+    .map((u) => `  <url><loc>${escapeXml(joinUrl(portal.baseUrl, u))}</loc></url>`)
     .join('\n');
 
   return `<?xml version="1.0" encoding="utf-8"?>

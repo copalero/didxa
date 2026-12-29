@@ -40,7 +40,9 @@ async function exists(p: string): Promise<boolean> {
 
 async function walkFiles(dir: string): Promise<string[]> {
   if (!(await exists(dir))) return [];
-  const entries = await fs.readdir(dir, { withFileTypes: true });
+  const entries = (await fs.readdir(dir, { withFileTypes: true })).sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
   const results: string[] = [];
   for (const entry of entries) {
     const full = path.join(dir, entry.name);
@@ -213,8 +215,20 @@ export async function buildPortal(
     let islandStyleUrls: string[] | undefined;
 
     if (parsed.frontmatter.island) {
-      const islandEntry = path.resolve(portalDir, parsed.frontmatter.island);
-      if (!(await exists(islandEntry))) {
+      const portalRoot = path.resolve(portalDir);
+      const islandEntry = path.resolve(portalRoot, parsed.frontmatter.island);
+      const escapesLexically =
+        path.isAbsolute(parsed.frontmatter.island) ||
+        (islandEntry !== portalRoot && !islandEntry.startsWith(portalRoot + path.sep));
+
+      if (escapesLexically) {
+        issues.push({
+          level: 'error',
+          code: 'INVALID_ISLAND_PATH',
+          message: `Island entry "${parsed.frontmatter.island}" referenced by ${filePath} escapes portal directory.`,
+          file: filePath,
+        });
+      } else if (!(await exists(islandEntry))) {
         issues.push({
           level: 'error',
           code: 'MISSING_ISLAND_ENTRY',
@@ -222,9 +236,23 @@ export async function buildPortal(
           file: filePath,
         });
       } else {
-        const bundled = await bundleIsland(islandEntry, outDir, parsed.frontmatter.slug);
-        islandScriptUrl = bundled.scriptUrl;
-        islandStyleUrls = bundled.styleUrls;
+        const realPortalRoot = await fs.realpath(portalRoot);
+        const realIslandEntry = await fs.realpath(islandEntry);
+        if (
+          realIslandEntry !== realPortalRoot &&
+          !realIslandEntry.startsWith(realPortalRoot + path.sep)
+        ) {
+          issues.push({
+            level: 'error',
+            code: 'INVALID_ISLAND_PATH',
+            message: `Island entry "${parsed.frontmatter.island}" resolves via symlink outside portal directory.`,
+            file: filePath,
+          });
+        } else {
+          const bundled = await bundleIsland(realIslandEntry, outDir, parsed.frontmatter.slug);
+          islandScriptUrl = bundled.scriptUrl;
+          islandStyleUrls = bundled.styleUrls;
+        }
       }
     }
 

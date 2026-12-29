@@ -110,9 +110,9 @@ export function resolveMediaUrl(
     .replace(/^(\.\/)+/, '')
     .replace(/^\/+/, '');
 
-  const encodedSegments = [cleanPortal, ...normalizedRel.split('/').filter(Boolean)].map((seg) =>
-    encodeURIComponent(seg)
-  );
+  const encodedSegments = [cleanPortal, ...normalizedRel.split('/')]
+    .filter(Boolean)
+    .map((seg) => encodeURIComponent(seg));
   return `${base}/${encodedSegments.join('/')}`;
 }
 

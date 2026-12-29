@@ -36,11 +36,20 @@ export function resolveCanonicalUrl(fm: Frontmatter): string {
 }
 
 export function urlPathToOutputFile(outDir: string, urlPath: string): string {
+  const resolvedOut = path.resolve(outDir);
   const clean = urlPath.replace(/^\/+/, '');
-  if (!clean) return path.join(outDir, 'index.html');
-  if (clean.endsWith('/')) return path.join(outDir, clean, 'index.html');
-  return path.join(outDir, clean);
+  const candidate = !clean
+    ? path.resolve(resolvedOut, 'index.html')
+    : clean.endsWith('/')
+      ? path.resolve(resolvedOut, clean, 'index.html')
+      : path.resolve(resolvedOut, clean);
+  if (candidate !== resolvedOut && !candidate.startsWith(resolvedOut + path.sep)) {
+    throw new Error(`Refusing to write output outside outDir for URL "${urlPath}".`);
+  }
+  return candidate;
 }
+
+const UNSAFE_REDIRECT_CHARS = /[\s\x00-\x1F\x7F]/;
 
 export async function loadRedirects(redirectsPath: string): Promise<RedirectRule[]> {
   try {
@@ -62,6 +71,11 @@ export async function loadRedirects(redirectsPath: string): Promise<RedirectRule
       if (!rawFrom || !rawTo) {
         throw new Error(
           `Invalid redirect entry #${idx + 1} in ${redirectsPath}: both "from" and "to" must be non-empty strings.`
+        );
+      }
+      if (UNSAFE_REDIRECT_CHARS.test(rawFrom) || UNSAFE_REDIRECT_CHARS.test(rawTo)) {
+        throw new Error(
+          `Invalid redirect entry #${idx + 1} in ${redirectsPath}: "from" and "to" cannot contain whitespace or control characters.`
         );
       }
       return {
@@ -201,16 +215,24 @@ export function validateUrlPersistence(
 
 /**
  * Formats Cloudflare Pages _redirects file (ADR-006).
+ * Rejects whitespace or control characters to prevent rule/line injection.
  */
 export function formatCloudflareRedirects(redirects: RedirectRule[]): string {
   return (
     redirects
       .map((r) => {
+        const rawFrom = r.from.trim();
+        const rawTo = r.to.trim();
+        if (UNSAFE_REDIRECT_CHARS.test(rawFrom) || UNSAFE_REDIRECT_CHARS.test(rawTo)) {
+          throw new Error(
+            `Invalid redirect rule ("${rawFrom}" -> "${rawTo}"): redirect paths cannot contain whitespace or control characters.`
+          );
+        }
         const to =
-          r.to.startsWith('http://') || r.to.startsWith('https://')
-            ? r.to.trim()
-            : normalizeUrlPath(r.to);
-        return `${normalizeUrlPath(r.from)} ${to} ${r.status ?? 301}`;
+          rawTo.startsWith('http://') || rawTo.startsWith('https://')
+            ? rawTo
+            : normalizeUrlPath(rawTo);
+        return `${normalizeUrlPath(rawFrom)} ${to} ${r.status ?? 301}`;
       })
       .join('\n') + (redirects.length ? '\n' : '')
   );
@@ -227,19 +249,28 @@ export function checkInternalLinks(
 ): CheckIssue[] {
   const issues: CheckIssue[] = [];
   const redirectSources = new Set(redirects.map((r) => normalizeUrlPath(r.from)));
-  const attrRegex = /\b(?:href|src)="([^"]+)"/g;
+  const attrRegex = /\b(?:href|src)=(?:"([^"\r\n]+)"|'([^'\r\n]+)')/g;
 
   for (const page of pages) {
     const pageDir = page.url.endsWith('/') ? page.url : path.posix.dirname(page.url);
+    attrRegex.lastIndex = 0;
     let match: RegExpExecArray | null;
     while ((match = attrRegex.exec(page.html)) !== null) {
-      const ref = match[1];
+      const ref = match[1] ?? match[2] ?? '';
+      // If an unclosed quote scanned across a tag close into another attribute, rewind past '>'
+      if (ref.includes('>') && !ref.toLowerCase().startsWith('data:')) {
+        const gtOffset = match[0].indexOf('>');
+        if (gtOffset !== -1) {
+          attrRegex.lastIndex = match.index + gtOffset + 1;
+        }
+        continue;
+      }
       if (
         !ref ||
         ref.startsWith('http://') ||
         ref.startsWith('https://') ||
         ref.startsWith('//') ||
-        ref.startsWith('data:') ||
+        ref.startsWith('data:image/') ||
         ref.startsWith('mailto:') ||
         ref.startsWith('#') ||
         ref.startsWith('tel:')

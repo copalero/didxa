@@ -220,6 +220,18 @@ Usage:
       outRoot: args.outRoot,
       portalId: args.portalId,
     });
+    let errorCount = 0;
+    for (const res of results) {
+      for (const issue of res.issues) {
+        const prefix = issue.level === 'error' ? 'ERROR' : 'WARN';
+        console.error(`  ${prefix} [${issue.code}]: ${issue.message}`);
+        if (issue.level === 'error') errorCount++;
+      }
+    }
+    if (errorCount > 0) {
+      console.error(`\nDidxa archive aborted with ${errorCount} error(s).`);
+      process.exit(1);
+    }
     for (const res of results) {
       const archived = await archivePortalOutput(res.outDir, res.portal.id, args.archiveDir);
       console.log(
