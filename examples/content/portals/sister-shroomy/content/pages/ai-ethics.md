@@ -7,6 +7,8 @@ summary: How this portal was built with Google's Gemini, our commitment to human
 
 Honesty is the whole point of this sanctuary, so I want to be completely upfront about how this portal is built and where I draw the line with artificial intelligence.
 
+*Scope note: This policy applies solely to Sister Mushroom's independent work and this portal. It does not represent or reflect the [Los Angeles House](https://www.lasisters.org/)'s stance on AI usage.*
+
 I am fully cognizant of, and deeply concerned about, the real-world harms of AI: its environmental toll on energy and water resources, and its destabilizing impact on human employment, creative livelihoods, and artists. I do not shrug those costs off, and I do not use AI casually.
 
 ## How This Website Was Built
