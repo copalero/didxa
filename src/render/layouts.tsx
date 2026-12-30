@@ -137,7 +137,7 @@ export interface DocumentRenderContext {
 }
 
 const DEFAULT_FAVICON_DATA_URI =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23181816'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23fafaf8'%3ED%3C/text%3E%3C/svg%3E";
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23efe4d2'/%3E%3Cpath d='M28 8H36V12H40V16H44V20H48V24H52V28H56V36H52V40H48V44H44V48H40V52H36V56H28V52H24V48H20V44H16V40H12V36H8V28H12V24H16V20H20V16H24V12H28Z' fill='%233b2a22'/%3E%3Cpath d='M28 16H36V20H40V24H44V28H48V36H44V40H40V44H36V48H28V44H24V40H20V36H16V28H20V24H24V20H28Z' fill='%23b24e2e'/%3E%3Cpath d='M28 24H36V28H40V36H36V40H28V36H24V28H28Z' fill='%23efe4d2'/%3E%3Crect x='28' y='28' width='8' height='8' fill='%23c78a3b'/%3E%3C/svg%3E";
 
 export function HtmlDocument(props: PageShellProps): SafeHtml {
   const {

@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="site/logo.svg" alt="Didxa — Zapotec Rombo Escalonado logo" width="56" height="56">
+</p>
+
 # Didxa
 
 > **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
