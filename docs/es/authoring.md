@@ -17,8 +17,9 @@ La CLI `didxa` viene integrada dentro del repositorio `copalero/didxa` (no es pa
 
 ### Opción A — Directamente en tu navegador en GitHub.com (sin terminal)
 Ideal si escribes desde un teléfono, tableta o computadora sin instalar nada:
-1. Abre tu repositorio de contenido en GitHub.com.
-2. Entra a `portals/<id-del-portal>/content/<essays|posts|pages|releases>/` y haz clic en **Add file → Create new file** (o abre un archivo `.md` existente y haz clic en el ícono de lápiz **Edit**).
+1. Haz clic en **[Usar plantilla en 1 clic (`copalero/didxa-starter`)](https://github.com/copalero/didxa-starter/generate)** para crear tu propio repositorio de contenido ya configurado con GitHub Pages gratis (\$0/mes).
+2. En tu nuevo repositorio, ve a **Settings → Pages** y elige **GitHub Actions** como fuente (**Source**).
+3. Entra a `portals/my-site/content/<essays|posts|pages>/` y haz clic en **Add file → Create new file** (o abre un archivo `.md` existente y haz clic en el ícono de lápiz **Edit**).
 3. Agrega un encabezado YAML mínimo (solo `title` es obligatorio):
    ```yaml
    ---

@@ -44,9 +44,10 @@ The `didxa` CLI is the command-line tool bundled inside this repository (`copale
 - **For everyday writing without a terminal**, once your content repository is wired up with GitHub Actions, you can create and edit Markdown files directly in any web browser on GitHub.com.
 
 ### 1. Edit & Publish in Your Browser on GitHub.com (No Terminal Needed)
-1. Open your content repository on GitHub.com (works on desktop, tablet, or phone).
-2. Click **Add file → Create new file** inside `portals/<portal-id>/content/<essays|posts|pages|releases>/<slug>.md` (or click an existing `.md` file and click the pencil **Edit** icon).
-3. Add minimal YAML frontmatter (only `title` is required; `kind` and `slug` are inferred from the folder path):
+1. Click **[Use the 1-Click Starter Template](https://github.com/copalero/didxa-starter/generate)** (`copalero/didxa-starter`) to create your own content repository with GitHub Pages deployment pre-wired (\$0/month, no credit card).
+2. In your new repository, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+3. Open `portals/my-site/content/<essays|posts|pages>/` and click **Add file → Create new file** (or click an existing `.md` file and click the pencil **Edit** icon).
+4. Add minimal YAML frontmatter (only `title` is required; `kind` and `slug` are inferred from the folder path):
    ```yaml
    ---
    title: "Your Title"
