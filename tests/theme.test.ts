@@ -184,6 +184,30 @@ describe('color-scheme metadata and fonts.css ordering', () => {
     const withoutFonts = renderDocumentPage(makePortal(), makeDoc(), true, false);
     expect(withoutFonts).not.toContain('/assets/fonts.css');
   });
+
+  it('renders the top-right day/night toggle on standard pages and omits it on canvas pages', () => {
+    const html = renderDocumentPage(makePortal({ colorScheme: 'auto' }), makeDoc(), true);
+    expect(html).toContain('id="dx-theme-toggle"');
+    expect(html).toContain('class="dx-theme-toggle"');
+    expect(html).toContain('data-default-scheme="auto"');
+    expect(html).toContain('<script data-dx-theme="init">');
+    expect(html).toContain('<script data-dx-theme="toggle">');
+
+    const darkHtml = renderDocumentPage(makePortal({ colorScheme: 'dark' }), makeDoc(), true);
+    expect(darkHtml).toContain('data-default-scheme="dark"');
+
+    const canvasDoc = makeDoc({
+      frontmatter: {
+        title: 'Immersive Canvas',
+        kind: 'room',
+        slug: 'immersive',
+        layout: 'canvas',
+      },
+    });
+    const canvasHtml = renderDocumentPage(makePortal(), canvasDoc, true);
+    expect(canvasHtml).not.toContain('id="dx-theme-toggle"');
+    expect(canvasHtml).not.toContain('data-dx-theme');
+  });
 });
 
 describe('loadPortalLayoutOverrides', () => {

@@ -139,6 +139,12 @@ export interface DocumentRenderContext {
 const DEFAULT_FAVICON_DATA_URI =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23efe4d2'/%3E%3Cpath d='M28 8H36V12H40V16H44V20H48V24H52V28H56V36H52V40H48V44H44V48H40V52H36V56H28V52H24V48H20V44H16V40H12V36H8V28H12V24H16V20H20V16H24V12H28Z' fill='%233b2a22'/%3E%3Cpath d='M28 16H36V20H40V24H44V28H48V36H44V40H40V44H36V48H28V44H24V40H20V36H16V28H20V24H24V20H28Z' fill='%23b24e2e'/%3E%3Cpath d='M28 24H36V28H40V36H36V40H28V36H24V28H28Z' fill='%23efe4d2'/%3E%3Crect x='28' y='28' width='8' height='8' fill='%23c78a3b'/%3E%3C/svg%3E";
 
+const DX_THEME_INIT_SCRIPT =
+  "(function(){try{var s=localStorage.getItem('dx-color-scheme');if(s==='light'||s==='dark'){var m=document.querySelector('meta[name=\"color-scheme\"]');if(m)m.content=s;document.documentElement.dataset.colorScheme=s;}}catch(e){}})();";
+
+const DX_THEME_TOGGLE_SCRIPT =
+  "(function(){var K='dx-color-scheme',btn=document.getElementById('dx-theme-toggle'),meta=document.querySelector('meta[name=\"color-scheme\"]'),mq=window.matchMedia('(prefers-color-scheme: dark)'),def=(btn&&btn.dataset.defaultScheme)||'auto';function read(){try{var v=localStorage.getItem(K);return v==='light'||v==='dark'?v:null;}catch(e){return null;}}function apply(v){var eff=v||(def==='light'||def==='dark'?def:'light dark');if(meta)meta.content=eff;document.documentElement.dataset.colorScheme=v||def;}if(btn){btn.addEventListener('click',function(){var sys=mq.matches?'dark':'light';var base=def==='light'||def==='dark'?def:sys;var rendered=read()||base;var target=rendered==='dark'?'light':'dark';if(target===base){try{localStorage.removeItem(K);}catch(e){}apply(null);}else{try{localStorage.setItem(K,target);}catch(e){}apply(target);}});}window.addEventListener('storage',function(e){if(e.key===K){apply(read());}});})();";
+
 export function HtmlDocument(props: PageShellProps): SafeHtml {
   const {
     portal,
@@ -161,6 +167,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
   const desc = description ?? portal.description;
   const colorScheme = portal.colorScheme ?? 'auto';
   const colorSchemeMeta = resolveColorSchemeMeta(colorScheme);
+  const includeThemeToggle = !minimalCss && bodyClass !== 'dx-canvas';
   const rawOgImage = ogImage ?? portal.ogImage;
   const ogImageUrl = rawOgImage
     ? /^https?:\/\//i.test(rawOgImage)
@@ -175,6 +182,9 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="color-scheme" content={colorSchemeMeta} />
+        {includeThemeToggle ? (
+          <script data-dx-theme="init">{raw(DX_THEME_INIT_SCRIPT)}</script>
+        ) : null}
         <title>{fullTitle}</title>
         <meta name="description" content={desc} />
         {portal.author ? <meta name="author" content={portal.author} /> : null}
@@ -201,6 +211,9 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
       </head>
       <body className={bodyClass}>
         {children}
+        {includeThemeToggle ? (
+          <script data-dx-theme="toggle">{raw(DX_THEME_TOGGLE_SCRIPT)}</script>
+        ) : null}
         {islandScriptUrl ? <script type="module" src={islandScriptUrl}></script> : null}
       </body>
     </html>
@@ -226,6 +239,7 @@ export function PortalChrome(props: {
   children?: SafeHtml;
 }): SafeHtml {
   const { portal, canonicalPath, children } = props;
+  const colorScheme = portal.colorScheme ?? 'auto';
   const nav = portal.nav ?? [
     { label: 'Home', href: '/' },
     { label: 'Essays', href: '/essays/' },
@@ -244,6 +258,23 @@ export function PortalChrome(props: {
           <a className="dx-brand" href="/">
             {portal.title}
           </a>
+          <button
+            type="button"
+            id="dx-theme-toggle"
+            className="dx-theme-toggle"
+            data-default-scheme={colorScheme}
+          >
+            <span className="dx-theme-opt dx-theme-to-dark">
+              <span aria-hidden="true">{raw('&#9790;')}</span>
+              <span className="dx-theme-label">Dark</span>
+              <span className="dx-sr-only"> mode</span>
+            </span>
+            <span className="dx-theme-opt dx-theme-to-light">
+              <span aria-hidden="true">{raw('&#9728;')}</span>
+              <span className="dx-theme-label">Light</span>
+              <span className="dx-sr-only"> mode</span>
+            </span>
+          </button>
           <nav className="dx-nav" aria-label="Primary">
             {nav.map((item) => (
               <a

@@ -128,7 +128,8 @@ describe('1. Static TSX runtime & layout XSS / HTML escaping', () => {
     const html = renderDocumentPage(portal, doc, true, false);
 
     expect(html).not.toContain('<script>');
-    expect(html).not.toContain('</script>');
+    expect(html).not.toContain('alert(1)</script>');
+    expect(html).not.toContain('alert("xss")</script>');
     expect(html).not.toMatch(/\sonclick="alert\(1\)"/);
 
     // Title tag breakout must be escaped

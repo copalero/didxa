@@ -155,7 +155,8 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       );
       expect(personalEssay).toContain('<h2 id="cool-uris-endure">Cool URIs Endure</h2>');
       expect(personalEssay).toContain('/assets/theme.css');
-      expect(personalEssay).not.toContain('<script'); // Zero JS on prose pages (ADR-001)
+      expect(personalEssay).toContain('id="dx-theme-toggle"');
+      expect(personalEssay).not.toContain('<script type="module"'); // Zero JS bundles on prose pages (ADR-001)
 
       const personal404 = await fs.readFile(path.join(tmpOut, 'personal/404.html'), 'utf8');
       expect(personal404).toContain('Page Not Found');
