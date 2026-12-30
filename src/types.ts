@@ -24,6 +24,8 @@ export interface PortalConfig {
   historySince?: string;
   /** Optional default Open Graph image path (e.g. "/images/og.png") or absolute URL */
   ogImage?: string;
+  /** Emit /tags/ index and /tags/<slug>/ archive pages (also auto-enabled by tags.yaml or a /tags/ nav item) */
+  tagPages?: boolean;
   /** Optional provider-agnostic deployment configuration (ADR-006) */
   deploy?: PortalDeployConfig;
 }
@@ -31,6 +33,74 @@ export interface PortalConfig {
 export interface PortalDeployConfig {
   target?: 'cloudflare-pages';
   cloudflarePagesProject?: string;
+}
+
+export type VerdictStatus =
+  | 'low-risk'
+  | 'caution'
+  | 'not-recommended'
+  | 'dangerous'
+  | 'unsure';
+
+export interface DocumentVerdict {
+  status: VerdictStatus;
+  label: string;
+  summary?: string;
+}
+
+export interface DocumentFact {
+  label: string;
+  value: string;
+  /** Optional tag slugs/names to render as clickable /tags/<slug>/ links */
+  tags?: string[];
+}
+
+export interface DocumentAuthor {
+  name: string;
+  credentials?: string;
+  bio?: string;
+  url?: string;
+  verifiedPseudonym?: boolean;
+}
+
+export interface DocumentReviewer {
+  name: string;
+  credentials?: string;
+  reviewedAt?: string;
+  verifiedPseudonym?: boolean;
+}
+
+export interface DocumentReference {
+  title: string;
+  authors?: string;
+  source?: string;
+  year?: string;
+  url?: string;
+  doi?: string;
+}
+
+export interface DocumentFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface TagMeta {
+  slug: string;
+  title?: string;
+  description?: string;
+  category?: string;
+  aliases?: string[];
+}
+
+export interface TagArchive {
+  slug: string;
+  label: string;
+  title: string;
+  description?: string;
+  category?: string;
+  aliases?: string[];
+  url: string;
+  documents: CompiledDocument[];
 }
 
 export interface Frontmatter {
@@ -58,6 +128,18 @@ export interface Frontmatter {
   ogImage?: string;
   /** Stable Google Doc ID tracked by `didxa sync` to preserve slugs across re-syncs (ADR-008) */
   sourceDocId?: string;
+  /** Optional top-of-article TL;DR verdict badge */
+  verdict?: DocumentVerdict;
+  /** Optional structured key-value summary card at the top of an article */
+  facts?: DocumentFact[];
+  /** Optional per-article author with credentials/bio */
+  author?: DocumentAuthor;
+  /** Optional clinical or peer reviewer metadata */
+  reviewer?: DocumentReviewer;
+  /** Optional primary-source references/citations */
+  references?: DocumentReference[];
+  /** Optional conversational Q&A pairs (also emitted as FAQPage JSON-LD) */
+  faq?: DocumentFaqItem[];
 }
 
 export interface RevisionEntry {

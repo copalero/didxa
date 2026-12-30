@@ -13,6 +13,20 @@ export function normalizeUrlPath(rawUrl: string): string {
 }
 
 /**
+ * Normalizes a tag label into a URL-safe lowercase kebab-case slug for `/tags/<slug>/`.
+ */
+export function slugifyTag(rawTag: string): string {
+  return rawTag
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
  * Dateless canonical URL grammar per ADR-003:
  *   post    -> /posts/<slug>/
  *   essay   -> /essays/<slug>/

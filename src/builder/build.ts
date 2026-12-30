@@ -3,7 +3,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { renderMarkdownFile, type MarkdownRenderOptions } from '../markdown/pipeline.js';
-import { renderDocumentPage, renderHistoryPage, renderListingPage } from '../render/layouts.js';
+import {
+  renderDocumentPage,
+  renderHistoryPage,
+  renderListingPage,
+  renderTagIndexPage,
+  renderTagPage,
+} from '../render/layouts.js';
 import { generateFontsCss, loadPortalLayoutOverrides } from '../render/theme.js';
 import { getDocumentRevisions, shouldEmitHistory } from '../history/git.js';
 import {
@@ -13,6 +19,7 @@ import {
   loadUrlLedger,
   normalizeUrlPath,
   resolveCanonicalUrl,
+  slugifyTag,
   urlPathToOutputFile,
   validateUrlPersistence,
   writeUrlLedger,
@@ -24,6 +31,8 @@ import type {
   PortalBuildResult,
   PortalConfig,
   RedirectRule,
+  TagArchive,
+  TagMeta,
 } from '../types.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -163,8 +172,38 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
       typeof data.ogImage === 'string' && data.ogImage.trim()
         ? data.ogImage.trim()
         : undefined,
+    tagPages: typeof data.tagPages === 'boolean' ? data.tagPages : undefined,
     deploy,
   };
+}
+
+export async function loadTagsMeta(portalDir: string): Promise<Map<string, TagMeta>> {
+  const tagsPath = path.join(portalDir, 'tags.yaml');
+  const map = new Map<string, TagMeta>();
+  if (!(await exists(tagsPath))) return map;
+  const raw = await fs.readFile(tagsPath, 'utf8');
+  const parsed = yaml.load(raw) as unknown;
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return map;
+  for (const [rawKey, val] of Object.entries(parsed as Record<string, unknown>)) {
+    const slug = slugifyTag(rawKey);
+    if (!slug || !val || typeof val !== 'object') continue;
+    const rec = val as Record<string, unknown>;
+    const aliases = Array.isArray(rec.aliases)
+      ? rec.aliases.map((a) => String(a).trim()).filter(Boolean)
+      : undefined;
+    map.set(slug, {
+      slug,
+      ...(typeof rec.title === 'string' && rec.title.trim() ? { title: rec.title.trim() } : {}),
+      ...(typeof rec.description === 'string' && rec.description.trim()
+        ? { description: rec.description.trim() }
+        : {}),
+      ...(typeof rec.category === 'string' && rec.category.trim()
+        ? { category: rec.category.trim() }
+        : {}),
+      ...(aliases && aliases.length > 0 ? { aliases } : {}),
+    });
+  }
+  return map;
 }
 
 async function bundleIsland(
@@ -418,6 +457,17 @@ export async function buildPortal(
     }
   }
 
+  const effectiveNav = portal.nav ?? [
+    { label: 'Home', href: '/' },
+    { label: 'Essays', href: '/essays/' },
+    { label: 'Posts', href: '/posts/' },
+    { label: 'Releases', href: '/releases/' },
+    { label: 'Feed', href: '/feed.xml' },
+  ];
+  const hasTagsYaml = await exists(path.join(portalDir, 'tags.yaml'));
+  const hasTagsNav = effectiveNav.some((n) => normalizeUrlPath(n.href) === '/tags/');
+  const hasTagPages = portal.tagPages === true || hasTagsYaml || hasTagsNav;
+
   // Render individual document pages (and copy co-located non-.md assets from page bundles)
   const sectionDirNames = new Set(['content', 'posts', 'essays', 'releases', 'rooms', 'pages']);
   for (const doc of documents) {
@@ -434,7 +484,7 @@ export async function buildPortal(
       hasPortalThemeCss,
       hasFontsCss,
       layoutOverrides,
-      { prevDoc, nextDoc, hasFaviconSvg }
+      { prevDoc, nextDoc, hasFaviconSvg, hasTagPages }
     );
     const outFile = urlPathToOutputFile(outDir, doc.url);
     const docOutDir = path.dirname(outFile);
@@ -501,14 +551,6 @@ export async function buildPortal(
     { kind: 'room', url: '/rooms/', title: 'Immersive Rooms', intro: 'Interactive multimedia spaces.' },
   ];
 
-  const effectiveNav = portal.nav ?? [
-    { label: 'Home', href: '/' },
-    { label: 'Essays', href: '/essays/' },
-    { label: 'Posts', href: '/posts/' },
-    { label: 'Releases', href: '/releases/' },
-    { label: 'Feed', href: '/feed.xml' },
-  ];
-
   for (const section of sections) {
     const sectionDocs = documents.filter((d) => d.frontmatter.kind === section.kind);
     if (sectionDocs.length === 0 && !effectiveNav.some((n) => normalizeUrlPath(n.href) === section.url)) {
@@ -531,6 +573,84 @@ export async function buildPortal(
     await fs.writeFile(outFile, html, 'utf8');
     renderedPages.push({ url: section.url, html });
     validPaths.add(section.url);
+  }
+
+  // Load optional portal-level tags.yaml metadata & emit /tags/ + /tags/<slug>/ archive pages
+  if (hasTagPages) {
+    const tagMetaMap = await loadTagsMeta(portalDir);
+    const tagBucket = new Map<string, { label: string; docs: CompiledDocument[] }>();
+    for (const doc of documents) {
+      if (!doc.frontmatter.tags || doc.frontmatter.tags.length === 0) continue;
+      const seenForDoc = new Set<string>();
+      for (const rawTag of doc.frontmatter.tags) {
+        const slug = slugifyTag(rawTag);
+        if (!slug || seenForDoc.has(slug)) continue;
+        seenForDoc.add(slug);
+        const existing = tagBucket.get(slug);
+        if (existing) {
+          existing.docs.push(doc);
+        } else {
+          tagBucket.set(slug, { label: rawTag, docs: [doc] });
+        }
+      }
+    }
+
+    const tagArchives: TagArchive[] = [...tagBucket.entries()]
+      .map(([slug, bucket]) => {
+        const meta = tagMetaMap.get(slug);
+        return {
+          slug,
+          label: bucket.label,
+          title: meta?.title ?? bucket.label,
+          description: meta?.description,
+          category: meta?.category,
+          aliases: meta?.aliases,
+          url: `/tags/${slug}/`,
+          documents: bucket.docs,
+        };
+      })
+      .sort((a, b) => {
+        const catA = a.category ?? 'zzz';
+        const catB = b.category ?? 'zzz';
+        return (
+          catA.localeCompare(catB) ||
+          b.documents.length - a.documents.length ||
+          a.title.localeCompare(b.title)
+        );
+      });
+
+    if (!seenUrls.has('/tags/')) {
+      const tagIndexHtml = renderTagIndexPage(
+        portal,
+        tagArchives,
+        hasPortalThemeCss,
+        hasFontsCss,
+        layoutOverrides,
+        hasFaviconSvg
+      );
+      const tagIndexOut = urlPathToOutputFile(outDir, '/tags/');
+      await fs.mkdir(path.dirname(tagIndexOut), { recursive: true });
+      await fs.writeFile(tagIndexOut, tagIndexHtml, 'utf8');
+      renderedPages.push({ url: '/tags/', html: tagIndexHtml });
+      validPaths.add('/tags/');
+    }
+
+    for (const tagArchive of tagArchives) {
+      if (seenUrls.has(tagArchive.url)) continue;
+      const tagHtml = renderTagPage(
+        portal,
+        tagArchive,
+        hasPortalThemeCss,
+        hasFontsCss,
+        layoutOverrides,
+        hasFaviconSvg
+      );
+      const tagOut = urlPathToOutputFile(outDir, tagArchive.url);
+      await fs.mkdir(path.dirname(tagOut), { recursive: true });
+      await fs.writeFile(tagOut, tagHtml, 'utf8');
+      renderedPages.push({ url: tagArchive.url, html: tagHtml });
+      validPaths.add(tagArchive.url);
+    }
   }
 
   // Emit themed 404.html for Cloudflare Pages & local preview (not added to sitemap/ledger)

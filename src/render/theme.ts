@@ -1,18 +1,19 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import type { CompiledDocument, PortalConfig } from '../types.js';
+import type { CompiledDocument, PortalConfig, TagArchive } from '../types.js';
 
 /**
  * Optional per-portal layout override functions (ADR-005 Layer 2).
- * Portals may export one or both from `portals/<id>/theme/layouts.ts` (or `.js`/`.mjs`/`.tsx`).
+ * Portals may export any subset from `portals/<id>/theme/layouts.ts` (or `.js`/`.mjs`/`.tsx`).
  */
 export interface PortalLayoutOverrides {
   renderDocumentPage?: (
     portal: PortalConfig,
     doc: CompiledDocument,
     hasPortalThemeCss: boolean,
-    hasFontsCss?: boolean
+    hasFontsCss?: boolean,
+    context?: { prevDoc?: CompiledDocument; nextDoc?: CompiledDocument; hasFaviconSvg?: boolean }
   ) => string;
   renderListingPage?: (
     portal: PortalConfig,
@@ -20,6 +21,18 @@ export interface PortalLayoutOverrides {
     intro: string,
     canonicalPath: string,
     docs: CompiledDocument[],
+    hasPortalThemeCss: boolean,
+    hasFontsCss?: boolean
+  ) => string;
+  renderTagIndexPage?: (
+    portal: PortalConfig,
+    tags: TagArchive[],
+    hasPortalThemeCss: boolean,
+    hasFontsCss?: boolean
+  ) => string;
+  renderTagPage?: (
+    portal: PortalConfig,
+    tag: TagArchive,
     hasPortalThemeCss: boolean,
     hasFontsCss?: boolean
   ) => string;
@@ -71,27 +84,30 @@ export async function loadPortalLayoutOverrides(
       ? (mod.default as Record<string, unknown>)
       : null;
 
-  const renderDocumentPage =
-    typeof mod.renderDocumentPage === 'function'
-      ? (mod.renderDocumentPage as PortalLayoutOverrides['renderDocumentPage'])
-      : defaultExport && typeof defaultExport.renderDocumentPage === 'function'
-        ? (defaultExport.renderDocumentPage as PortalLayoutOverrides['renderDocumentPage'])
-        : undefined;
+  const pickFn = <K extends keyof PortalLayoutOverrides>(
+    key: K
+  ): PortalLayoutOverrides[K] | undefined => {
+    if (typeof mod[key] === 'function') return mod[key] as PortalLayoutOverrides[K];
+    if (defaultExport && typeof defaultExport[key] === 'function') {
+      return defaultExport[key] as PortalLayoutOverrides[K];
+    }
+    return undefined;
+  };
 
-  const renderListingPage =
-    typeof mod.renderListingPage === 'function'
-      ? (mod.renderListingPage as PortalLayoutOverrides['renderListingPage'])
-      : defaultExport && typeof defaultExport.renderListingPage === 'function'
-        ? (defaultExport.renderListingPage as PortalLayoutOverrides['renderListingPage'])
-        : undefined;
+  const renderDocumentPage = pickFn('renderDocumentPage');
+  const renderListingPage = pickFn('renderListingPage');
+  const renderTagIndexPage = pickFn('renderTagIndexPage');
+  const renderTagPage = pickFn('renderTagPage');
 
-  if (!renderDocumentPage && !renderListingPage) {
+  if (!renderDocumentPage && !renderListingPage && !renderTagIndexPage && !renderTagPage) {
     return null;
   }
 
   return {
     ...(renderDocumentPage ? { renderDocumentPage } : {}),
     ...(renderListingPage ? { renderListingPage } : {}),
+    ...(renderTagIndexPage ? { renderTagIndexPage } : {}),
+    ...(renderTagPage ? { renderTagPage } : {}),
   };
 }
 

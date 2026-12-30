@@ -6,10 +6,29 @@ import remarkRehype from 'remark-rehype';
 import rehypeRaw from 'rehype-raw';
 import rehypeStringify from 'rehype-stringify';
 import path from 'node:path';
-import type { CheckIssue, ContentKind, Frontmatter, LayoutKind } from '../types.js';
+import type {
+  CheckIssue,
+  ContentKind,
+  DocumentAuthor,
+  DocumentFact,
+  DocumentFaqItem,
+  DocumentReference,
+  DocumentReviewer,
+  DocumentVerdict,
+  Frontmatter,
+  LayoutKind,
+  VerdictStatus,
+} from '../types.js';
 
 const VALID_KINDS = new Set<ContentKind>(['post', 'essay', 'release', 'room', 'page']);
 const VALID_LAYOUTS = new Set<LayoutKind>(['default', 'essay', 'post', 'release', 'home', 'canvas']);
+const VALID_VERDICT_STATUSES = new Set<VerdictStatus>([
+  'low-risk',
+  'caution',
+  'not-recommended',
+  'dangerous',
+  'unsure',
+]);
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const KNOWN_FRONTMATTER_KEYS = new Set([
   'title',
@@ -29,6 +48,12 @@ const KNOWN_FRONTMATTER_KEYS = new Set([
   'history',
   'ogImage',
   'sourceDocId',
+  'verdict',
+  'facts',
+  'author',
+  'reviewer',
+  'references',
+  'faq',
 ]);
 const KEY_SUGGESTIONS: Record<string, string> = {
   date: 'publishedAt',
@@ -206,9 +231,152 @@ export function validateFrontmatter(
         ? rawData.updatedAt.trim()
         : undefined;
 
-  const tags = Array.isArray(rawData.tags)
+  const tagList: string[] = Array.isArray(rawData.tags)
     ? rawData.tags.map((t) => String(t).trim()).filter(Boolean)
-    : undefined;
+    : [];
+
+  // Optional structured verdict badge
+  let verdict: DocumentVerdict | undefined;
+  if (rawData.verdict && typeof rawData.verdict === 'object' && !Array.isArray(rawData.verdict)) {
+    const v = rawData.verdict as Record<string, unknown>;
+    const status = typeof v.status === 'string' ? (v.status.trim() as VerdictStatus) : undefined;
+    const label = typeof v.label === 'string' ? v.label.trim() : '';
+    const summary = typeof v.summary === 'string' && v.summary.trim() ? v.summary.trim() : undefined;
+    if (!status || !VALID_VERDICT_STATUSES.has(status)) {
+      throw new Error(
+        `Invalid frontmatter "verdict.status" (${String(v.status)}) in ${sourcePath}. Expected one of: ${[...VALID_VERDICT_STATUSES].join(', ')}`
+      );
+    }
+    if (!label) {
+      throw new Error(`Missing required "verdict.label" in ${sourcePath}.`);
+    }
+    verdict = { status, label, ...(summary ? { summary } : {}) };
+  }
+
+  // Optional structured key-value facts card (e.g. Date, Location, Primary/Secondary items)
+  let facts: DocumentFact[] | undefined;
+  if (Array.isArray(rawData.facts)) {
+    facts = [];
+    for (const entry of rawData.facts) {
+      if (!entry || typeof entry !== 'object') continue;
+      const rec = entry as Record<string, unknown>;
+      const label = typeof rec.label === 'string' ? rec.label.trim() : '';
+      const rawValue =
+        rec.value instanceof Date && !Number.isNaN(rec.value.getTime())
+          ? rec.value.toISOString().slice(0, 10)
+          : rec.value !== undefined && rec.value !== null
+            ? String(rec.value).trim()
+            : '';
+      const factTags = Array.isArray(rec.tags)
+        ? rec.tags.map((t) => String(t).trim()).filter(Boolean)
+        : typeof rec.tags === 'string' && rec.tags.trim()
+          ? [rec.tags.trim()]
+          : undefined;
+      if (!label || (!rawValue && (!factTags || factTags.length === 0))) continue;
+      facts.push({
+        label,
+        value: rawValue,
+        ...(factTags && factTags.length > 0 ? { tags: factTags } : {}),
+      });
+      if (factTags) {
+        for (const ft of factTags) {
+          if (!tagList.some((existing) => existing.toLowerCase() === ft.toLowerCase())) {
+            tagList.push(ft);
+          }
+        }
+      }
+    }
+    if (facts.length === 0) facts = undefined;
+  }
+
+  const tags = tagList.length > 0 ? tagList : undefined;
+
+  // Optional per-article author metadata (credentials, bio, verified pseudonym)
+  let author: DocumentAuthor | undefined;
+  if (typeof rawData.author === 'string' && rawData.author.trim()) {
+    author = { name: rawData.author.trim() };
+  } else if (rawData.author && typeof rawData.author === 'object' && !Array.isArray(rawData.author)) {
+    const a = rawData.author as Record<string, unknown>;
+    const name = typeof a.name === 'string' ? a.name.trim() : '';
+    if (name) {
+      author = {
+        name,
+        ...(typeof a.credentials === 'string' && a.credentials.trim() ? { credentials: a.credentials.trim() } : {}),
+        ...(typeof a.bio === 'string' && a.bio.trim() ? { bio: a.bio.trim() } : {}),
+        ...(typeof a.url === 'string' && a.url.trim() ? { url: a.url.trim() } : {}),
+        ...(typeof a.verifiedPseudonym === 'boolean' ? { verifiedPseudonym: a.verifiedPseudonym } : {}),
+      };
+    }
+  }
+
+  // Optional clinical / peer reviewer metadata
+  let reviewer: DocumentReviewer | undefined;
+  if (typeof rawData.reviewer === 'string' && rawData.reviewer.trim()) {
+    reviewer = { name: rawData.reviewer.trim() };
+  } else if (
+    rawData.reviewer &&
+    typeof rawData.reviewer === 'object' &&
+    !Array.isArray(rawData.reviewer)
+  ) {
+    const r = rawData.reviewer as Record<string, unknown>;
+    const name = typeof r.name === 'string' ? r.name.trim() : '';
+    const reviewedAt =
+      r.reviewedAt instanceof Date && !Number.isNaN(r.reviewedAt.getTime())
+        ? r.reviewedAt.toISOString().slice(0, 10)
+        : typeof r.reviewedAt === 'string' && r.reviewedAt.trim()
+          ? r.reviewedAt.trim()
+          : undefined;
+    if (name) {
+      reviewer = {
+        name,
+        ...(typeof r.credentials === 'string' && r.credentials.trim() ? { credentials: r.credentials.trim() } : {}),
+        ...(reviewedAt ? { reviewedAt } : {}),
+        ...(typeof r.verifiedPseudonym === 'boolean' ? { verifiedPseudonym: r.verifiedPseudonym } : {}),
+      };
+    }
+  }
+
+  // Optional primary-source references / citations
+  let references: DocumentReference[] | undefined;
+  if (Array.isArray(rawData.references)) {
+    references = [];
+    for (const entry of rawData.references) {
+      if (typeof entry === 'string' && entry.trim()) {
+        references.push({ title: entry.trim() });
+      } else if (entry && typeof entry === 'object') {
+        const ref = entry as Record<string, unknown>;
+        const refTitle = typeof ref.title === 'string' ? ref.title.trim() : '';
+        if (!refTitle) continue;
+        references.push({
+          title: refTitle,
+          ...(typeof ref.authors === 'string' && ref.authors.trim() ? { authors: ref.authors.trim() } : {}),
+          ...(typeof ref.source === 'string' && ref.source.trim() ? { source: ref.source.trim() } : {}),
+          ...(ref.year !== undefined && ref.year !== null && String(ref.year).trim()
+            ? { year: String(ref.year).trim() }
+            : {}),
+          ...(typeof ref.url === 'string' && ref.url.trim() ? { url: ref.url.trim() } : {}),
+          ...(typeof ref.doi === 'string' && ref.doi.trim() ? { doi: ref.doi.trim() } : {}),
+        });
+      }
+    }
+    if (references.length === 0) references = undefined;
+  }
+
+  // Optional conversational FAQ pairs (also emitted as FAQPage JSON-LD)
+  let faq: DocumentFaqItem[] | undefined;
+  if (Array.isArray(rawData.faq)) {
+    faq = [];
+    for (const entry of rawData.faq) {
+      if (!entry || typeof entry !== 'object') continue;
+      const item = entry as Record<string, unknown>;
+      const question = typeof item.question === 'string' ? item.question.trim() : '';
+      const answer = typeof item.answer === 'string' ? item.answer.trim() : '';
+      if (question && answer) {
+        faq.push({ question, answer });
+      }
+    }
+    if (faq.length === 0) faq = undefined;
+  }
 
   let aliases: string[] | undefined;
   if (Array.isArray(rawData.aliases)) {
@@ -268,6 +436,12 @@ export function validateFrontmatter(
     history,
     ogImage,
     sourceDocId,
+    verdict,
+    facts,
+    author,
+    reviewer,
+    references,
+    faq,
   };
 }
 

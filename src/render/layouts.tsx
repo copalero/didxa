@@ -1,11 +1,90 @@
 import { h, Fragment, raw, renderHtmlDocument, type SafeHtml } from './jsx-runtime.js';
 import { resolveColorSchemeMeta, type PortalLayoutOverrides } from './theme.js';
-import type { CompiledDocument, ContentKind, PortalConfig } from '../types.js';
+import { slugifyTag } from '../router/urls.js';
+import type { CompiledDocument, ContentKind, PortalConfig, TagArchive } from '../types.js';
 
 function joinBaseUrl(baseUrl: string, pathname: string): string {
   const cleanBase = baseUrl.replace(/\/+$/, '');
   const cleanPath = pathname.startsWith('/') ? pathname : `/${pathname}`;
   return `${cleanBase}${cleanPath}`;
+}
+
+function serializeJsonLd(data: Record<string, unknown>): string {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
+}
+
+export function buildDocumentJsonLd(
+  portal: PortalConfig,
+  doc: CompiledDocument
+): Record<string, unknown>[] {
+  const { frontmatter } = doc;
+  const hasStructuredMeta = Boolean(
+    frontmatter.verdict ||
+      (frontmatter.facts && frontmatter.facts.length > 0) ||
+      frontmatter.author ||
+      frontmatter.reviewer ||
+      (frontmatter.references && frontmatter.references.length > 0) ||
+      (frontmatter.faq && frontmatter.faq.length > 0)
+  );
+  if (!hasStructuredMeta || doc.url === '/404.html') return [];
+
+  const blocks: Record<string, unknown>[] = [];
+  const canonicalUrl = joinBaseUrl(portal.baseUrl, doc.url);
+  const cleanBaseUrl = portal.baseUrl.replace(/\/+$/, '');
+
+  if (frontmatter.kind !== 'page') {
+    const authorName = frontmatter.author?.name ?? portal.author ?? portal.title;
+    const article: Record<string, unknown> = {
+      '@context': 'https://schema.org',
+      '@type': 'Article',
+      headline: frontmatter.title,
+      url: canonicalUrl,
+      mainEntityOfPage: canonicalUrl,
+      author: {
+        '@type': 'Person',
+        name: authorName,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: portal.title,
+        url: cleanBaseUrl,
+      },
+    };
+    if (frontmatter.summary) article.description = frontmatter.summary;
+    if (frontmatter.publishedAt) article.datePublished = frontmatter.publishedAt;
+    if (frontmatter.updatedAt || frontmatter.publishedAt) {
+      article.dateModified = frontmatter.updatedAt ?? frontmatter.publishedAt;
+    }
+    if (frontmatter.tags && frontmatter.tags.length > 0) {
+      article.keywords = frontmatter.tags.join(', ');
+    }
+    if (frontmatter.reviewer?.name) {
+      article.reviewedBy = {
+        '@type': 'Person',
+        name: frontmatter.reviewer.credentials
+          ? `${frontmatter.reviewer.name}, ${frontmatter.reviewer.credentials}`
+          : frontmatter.reviewer.name,
+      };
+    }
+    blocks.push(article);
+  }
+
+  if (frontmatter.faq && frontmatter.faq.length > 0) {
+    blocks.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: frontmatter.faq.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    });
+  }
+
+  return blocks;
 }
 
 function kindToSectionHref(kind: ContentKind): string | null {
@@ -46,6 +125,7 @@ export interface PageShellProps {
   bodyClass?: string;
   islandScriptUrl?: string;
   islandStyleUrls?: string[];
+  jsonLd?: Record<string, unknown>[];
   children?: SafeHtml;
 }
 
@@ -53,6 +133,7 @@ export interface DocumentRenderContext {
   prevDoc?: CompiledDocument;
   nextDoc?: CompiledDocument;
   hasFaviconSvg?: boolean;
+  hasTagPages?: boolean;
 }
 
 const DEFAULT_FAVICON_DATA_URI =
@@ -72,6 +153,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
     bodyClass,
     islandScriptUrl,
     islandStyleUrls,
+    jsonLd,
     children,
   } = props;
   const fullTitle = title === portal.title ? portal.title : `${title} — ${portal.title}`;
@@ -97,7 +179,7 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         <meta name="description" content={desc} />
         {portal.author ? <meta name="author" content={portal.author} /> : null}
         {canonicalPath === '/404.html' ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonicalUrl} />}
-        <meta property="og:type" content={canonicalPath === '/' || canonicalPath.endsWith('/essays/') || canonicalPath.endsWith('/posts/') || canonicalPath.endsWith('/releases/') || canonicalPath.endsWith('/rooms/') ? 'website' : 'article'} />
+        <meta property="og:type" content={canonicalPath === '/' || canonicalPath.endsWith('/essays/') || canonicalPath.endsWith('/posts/') || canonicalPath.endsWith('/releases/') || canonicalPath.endsWith('/rooms/') || canonicalPath.startsWith('/tags/') ? 'website' : 'article'} />
         <meta property="og:title" content={fullTitle} />
         <meta property="og:description" content={desc} />
         <meta property="og:url" content={canonicalUrl} />
@@ -112,6 +194,9 @@ export function HtmlDocument(props: PageShellProps): SafeHtml {
         {!minimalCss && hasPortalThemeCss ? <link rel="stylesheet" href="/assets/theme.css" /> : null}
         {islandStyleUrls?.map((href) => (
           <link rel="stylesheet" href={href} />
+        ))}
+        {jsonLd?.map((entry) => (
+          <script type="application/ld+json">{raw(serializeJsonLd(entry))}</script>
         ))}
       </head>
       <body className={bodyClass}>
@@ -226,11 +311,12 @@ export function renderDocumentPage(
   }
 
   if (overrides?.renderDocumentPage) {
-    return overrides.renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss);
+    return overrides.renderDocumentPage(portal, doc, hasPortalThemeCss, hasFontsCss, context);
   }
 
   const is404 = doc.url === '/404.html';
   const sectionHref = kindToSectionHref(frontmatter.kind);
+  const jsonLd = buildDocumentJsonLd(portal, doc);
 
   return renderHtmlDocument(
     <HtmlDocument
@@ -244,6 +330,7 @@ export function renderDocumentPage(
       ogImage={frontmatter.ogImage}
       islandScriptUrl={doc.islandScriptUrl}
       islandStyleUrls={doc.islandStyleUrls}
+      jsonLd={jsonLd.length > 0 ? jsonLd : undefined}
     >
       <PortalChrome portal={portal} canonicalPath={doc.url}>
         <article className="dx-prose">
@@ -281,12 +368,113 @@ export function renderDocumentPage(
               ) : null}
             </div>
           ) : null}
+          {!is404 && (frontmatter.author || frontmatter.reviewer) ? (
+            <div className="dx-byline">
+              {frontmatter.author ? (
+                <p className="dx-byline-row">
+                  <strong>Author:</strong>{' '}
+                  {frontmatter.author.url ? (
+                    <a href={frontmatter.author.url}>{frontmatter.author.name}</a>
+                  ) : (
+                    frontmatter.author.name
+                  )}
+                  {frontmatter.author.credentials ? `, ${frontmatter.author.credentials}` : ''}
+                  {frontmatter.author.verifiedPseudonym ? (
+                    <span className="dx-badge">Verified pseudonym</span>
+                  ) : null}
+                </p>
+              ) : null}
+              {frontmatter.author?.bio ? (
+                <p className="dx-byline-bio">{frontmatter.author.bio}</p>
+              ) : null}
+              {frontmatter.reviewer ? (
+                <p className="dx-byline-row">
+                  <strong>Reviewed by:</strong> {frontmatter.reviewer.name}
+                  {frontmatter.reviewer.credentials ? `, ${frontmatter.reviewer.credentials}` : ''}
+                  {frontmatter.reviewer.reviewedAt ? (
+                    <>
+                      {' '}
+                      (<time dateTime={frontmatter.reviewer.reviewedAt}>{frontmatter.reviewer.reviewedAt}</time>)
+                    </>
+                  ) : null}
+                  {frontmatter.reviewer.verifiedPseudonym ? (
+                    <span className="dx-badge">Verified pseudonym</span>
+                  ) : null}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {!is404 && frontmatter.verdict ? (
+            <aside className={`dx-verdict dx-verdict--${frontmatter.verdict.status}`} aria-label="Verdict">
+              <div className="dx-verdict-label">{frontmatter.verdict.label}</div>
+              {frontmatter.verdict.summary ? <p>{frontmatter.verdict.summary}</p> : null}
+            </aside>
+          ) : null}
+          {!is404 && frontmatter.facts && frontmatter.facts.length > 0 ? (
+            <dl className="dx-facts" aria-label="Summary details">
+              {frontmatter.facts.map((fact) => (
+                <div className="dx-fact-row">
+                  <dt>{fact.label}</dt>
+                  <dd>
+                    {fact.value ? <span>{fact.value}</span> : null}
+                    {fact.tags && fact.tags.length > 0 ? (
+                      <span className="dx-fact-tags">
+                        {fact.tags.map((tag) => (
+                          <a className="dx-tag" href={`/tags/${slugifyTag(tag)}/`}>
+                            #{tag}
+                          </a>
+                        ))}
+                      </span>
+                    ) : null}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           {raw(html)}
+          {!is404 && frontmatter.faq && frontmatter.faq.length > 0 ? (
+            <section className="dx-faq" aria-labelledby="dx-faq-heading">
+              <h2 id="dx-faq-heading">Frequently Asked Questions</h2>
+              {frontmatter.faq.map((item) => (
+                <details className="dx-faq-item" open>
+                  <summary>{item.question}</summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+            </section>
+          ) : null}
+          {!is404 && frontmatter.references && frontmatter.references.length > 0 ? (
+            <section className="dx-references" aria-labelledby="dx-references-heading">
+              <h2 id="dx-references-heading">References</h2>
+              <ol>
+                {frontmatter.references.map((ref) => (
+                  <li>
+                    {ref.authors ? `${ref.authors} ` : ''}
+                    {ref.year ? `(${ref.year}). ` : ''}
+                    {ref.url ? <a href={ref.url}>{ref.title}</a> : <span>{ref.title}</span>}
+                    {ref.source ? `. ${ref.source}` : ''}
+                    {ref.doi ? (
+                      <>
+                        {' '}
+                        <a href={`https://doi.org/${ref.doi}`}>doi:{ref.doi}</a>
+                      </>
+                    ) : null}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ) : null}
           {!is404 && frontmatter.tags && frontmatter.tags.length > 0 ? (
             <div className="dx-tags" aria-label="Tags">
-              {frontmatter.tags.map((tag) => (
-                <span className="dx-tag">#{tag}</span>
-              ))}
+              {frontmatter.tags.map((tag) =>
+                context?.hasTagPages ? (
+                  <a className="dx-tag" href={`/tags/${slugifyTag(tag)}/`}>
+                    #{tag}
+                  </a>
+                ) : (
+                  <span className="dx-tag">#{tag}</span>
+                )
+              )}
             </div>
           ) : null}
           {!is404 && (context?.prevDoc || context?.nextDoc) ? (
@@ -466,3 +654,140 @@ export function renderHistoryPage(
     </HtmlDocument>
   );
 }
+
+/**
+ * Render the `/tags/` topics & tags index page.
+ */
+export function renderTagIndexPage(
+  portal: PortalConfig,
+  tags: TagArchive[],
+  hasPortalThemeCss: boolean,
+  hasFontsCss = false,
+  overrides?: PortalLayoutOverrides | null,
+  hasFaviconSvg = false
+): string {
+  if (overrides?.renderTagIndexPage) {
+    return overrides.renderTagIndexPage(portal, tags, hasPortalThemeCss, hasFontsCss);
+  }
+
+  const grouped = new Map<string, TagArchive[]>();
+  for (const tag of tags) {
+    const cat = tag.category || 'Topics';
+    const list = grouped.get(cat) ?? [];
+    list.push(tag);
+    grouped.set(cat, list);
+  }
+
+  return renderHtmlDocument(
+    <HtmlDocument
+      portal={portal}
+      title="Topics & Tags"
+      description={`Browse all topics and tags published on ${portal.title}.`}
+      canonicalPath="/tags/"
+      hasPortalThemeCss={hasPortalThemeCss}
+      hasFontsCss={hasFontsCss}
+      hasFaviconSvg={hasFaviconSvg}
+    >
+      <PortalChrome portal={portal} canonicalPath="/tags/">
+        <section className="dx-prose">
+          <h1>Topics &amp; Tags</h1>
+          <p>Browse entries by topic.</p>
+          {tags.length === 0 ? (
+            <p>No tagged entries published yet.</p>
+          ) : (
+            [...grouped.entries()].map(([category, items]) => (
+              <div className="dx-tag-group">
+                {grouped.size > 1 ? <h2>{category}</h2> : null}
+                <ul className="dx-tag-grid">
+                  {items.map((tag) => (
+                    <li className="dx-tag-card">
+                      <a className="dx-tag-card-title" href={tag.url}>
+                        {tag.title}
+                      </a>
+                      <span className="dx-tag-card-count">
+                        {tag.documents.length} {tag.documents.length === 1 ? 'entry' : 'entries'}
+                      </span>
+                      {tag.description ? <p className="dx-tag-card-desc">{tag.description}</p> : null}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          )}
+        </section>
+      </PortalChrome>
+    </HtmlDocument>
+  );
+}
+
+/**
+ * Render an individual `/tags/<slug>/` archive page.
+ */
+export function renderTagPage(
+  portal: PortalConfig,
+  tag: TagArchive,
+  hasPortalThemeCss: boolean,
+  hasFontsCss = false,
+  overrides?: PortalLayoutOverrides | null,
+  hasFaviconSvg = false
+): string {
+  if (overrides?.renderTagPage) {
+    return overrides.renderTagPage(portal, tag, hasPortalThemeCss, hasFontsCss);
+  }
+
+  const intro =
+    tag.description ??
+    `${tag.documents.length} ${tag.documents.length === 1 ? 'entry' : 'entries'} tagged "${tag.title}".`;
+
+  return renderHtmlDocument(
+    <HtmlDocument
+      portal={portal}
+      title={tag.title}
+      description={intro}
+      canonicalPath={tag.url}
+      hasPortalThemeCss={hasPortalThemeCss}
+      hasFontsCss={hasFontsCss}
+      hasFaviconSvg={hasFaviconSvg}
+    >
+      <PortalChrome portal={portal} canonicalPath={tag.url}>
+        <section className="dx-prose">
+          <p className="dx-no-print">
+            <a className="dx-return-link" href="/tags/">
+              ← All topics
+            </a>
+          </p>
+          <h1>{tag.title}</h1>
+          <p>{intro}</p>
+          {tag.documents.length === 0 ? (
+            <p>Nothing published under this topic yet.</p>
+          ) : (
+            <ul className="dx-list">
+              {tag.documents.map((doc) => (
+                <li className="dx-list-item">
+                  <a className="dx-list-title" href={doc.url}>
+                    {doc.frontmatter.title}
+                  </a>
+                  <div className="dx-meta" style="margin-bottom: 0.35rem; margin-top: 0.35rem;">
+                    {doc.frontmatter.verdict ? (
+                      <span className={`dx-badge dx-verdict-badge--${doc.frontmatter.verdict.status}`}>
+                        {doc.frontmatter.verdict.label}
+                      </span>
+                    ) : null}
+                    <span className="dx-badge">{doc.frontmatter.kind}</span>
+                    {doc.frontmatter.publishedAt ? (
+                      <time dateTime={doc.frontmatter.publishedAt}>{doc.frontmatter.publishedAt}</time>
+                    ) : null}
+                  </div>
+                  {doc.frontmatter.summary ? (
+                    <p style="margin: 0.35rem 0 0;">{doc.frontmatter.summary}</p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </PortalChrome>
+    </HtmlDocument>
+  );
+}
+
