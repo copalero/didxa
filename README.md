@@ -105,6 +105,10 @@ See the **[Authoring & Theming Cheat Sheet](docs/authoring.md)** (also included 
 
 Didxa was built with the assistance of **Google Gemini**. We share serious concerns about AI's environmental footprint and its impact on human employment and creativity, and used Gemini strictly to bridge technical or financial gaps that would otherwise be out of reach—never to replace human creators or generate filler content. Didxa itself uses zero runtime AI and compiles to lightweight static pages. *(Read the full [AI Ethics & Transparency Statement](docs/ai-ethics.md).)*
 
+## Community & Showcase
+
+Built something with Didxa? Because Didxa never embeds telemetry or trackers in published sites, the best way to let us know is to share your site in **[GitHub Discussions → Show and tell](https://github.com/copalero/didxa/discussions/categories/show-and-tell)**.
+
 ## Design & Planning Docs
 
 - [docs/authoring.md](docs/authoring.md) — Authoring, Theming & Publishing Cheat Sheet
