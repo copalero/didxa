@@ -143,22 +143,29 @@
   }
 
   .dx-theme-toggle {
+    position: relative;
     justify-self: end;
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    min-block-size: 44px;
-    padding: 0.25rem 0.72rem;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
     border: 1px solid var(--dx-border);
     border-radius: 999px;
     background: transparent;
     color: var(--dx-muted);
     font: inherit;
-    font-size: 0.8rem;
-    letter-spacing: 0.04em;
+    font-size: 0.92rem;
     line-height: 1;
     cursor: pointer;
     transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .dx-theme-toggle::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
   }
 
   .dx-theme-toggle:hover {
@@ -170,7 +177,7 @@
   .dx-theme-opt {
     display: inline-flex;
     align-items: center;
-    gap: 0.32rem;
+    justify-content: center;
   }
 
   .dx-theme-to-light {

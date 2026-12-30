@@ -266,13 +266,11 @@ export function PortalChrome(props: {
           >
             <span className="dx-theme-opt dx-theme-to-dark">
               <span aria-hidden="true">{raw('&#9790;')}</span>
-              <span className="dx-theme-label">Dark</span>
-              <span className="dx-sr-only"> mode</span>
+              <span className="dx-sr-only">Switch to dark mode</span>
             </span>
             <span className="dx-theme-opt dx-theme-to-light">
               <span aria-hidden="true">{raw('&#9728;')}</span>
-              <span className="dx-theme-label">Light</span>
-              <span className="dx-sr-only"> mode</span>
+              <span className="dx-sr-only">Switch to light mode</span>
             </span>
           </button>
           <nav className="dx-nav" aria-label="Primary">
