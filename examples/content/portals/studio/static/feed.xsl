@@ -42,7 +42,7 @@
           <h1><xsl:value-of select="/atom:feed/atom:title"/> — Atom Feed</h1>
           <div class="notice">
             <strong>This is an Atom web feed.</strong> Copy the URL from your browser's address bar and paste it into any RSS/Atom reader (such as NetNewsWire, Feedly, Inoreader, or Miniflux) to follow new writings with no algorithms.
-            <br/><a href="/">← Return to Quiet Sanctuary</a>
+            <br/><a href="/">← Return to Studio Atelier</a>
           </div>
           <xsl:for-each select="/atom:feed/atom:entry">
             <div class="entry">

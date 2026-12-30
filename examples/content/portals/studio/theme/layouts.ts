@@ -1,10 +1,9 @@
 /**
- * Bespoke Layer-2 layout overrides for the Quiet Sanctuary example portal (ADR-005).
+ * Bespoke Layer-2 layout overrides for the Studio Atelier example portal (ADR-005).
  *
- * Demonstrates full visual divergence (custom dark palette, header, homepage hero,
- * and footer) while preserving a11y/SEO/print metadata and chrome-free Canvas Mode.
- * Self-contained TypeScript with zero runtime imports so it can be dynamically
- * imported cleanly under both `tsx` and compiled Node ESM.
+ * Demonstrates complete structural control: replaces Didxa's default horizontal
+ * top navbar with a dedicated left-hand editorial sidebar menu and custom card grid,
+ * while preserving a11y/SEO/print metadata and chrome-free Canvas Mode.
  */
 
 interface NavItem {
@@ -52,13 +51,15 @@ interface CompiledDocument {
   islandStyleUrls?: string[];
 }
 
-const EMBLEM_SVG = `<svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-  <circle cx="16" cy="16" r="12" stroke="#D9A438" stroke-width="1.6"/>
-  <circle cx="16" cy="16" r="4" fill="#D9A438"/>
+const STUDIO_MARK_SVG = `<svg width="34" height="34" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <path d="M28 8H36V12H40V16H44V20H48V24H52V28H56V36H52V40H48V44H44V48H40V52H36V56H28V52H24V48H20V44H16V40H12V36H8V28H12V24H16V20H20V16H24V12H28Z" fill="#B24E2E"/>
+  <path d="M28 16H36V20H40V24H44V28H48V36H44V40H40V44H36V48H28V44H24V40H20V36H16V28H20V24H24V20H28Z" fill="#EFE4D2"/>
+  <path d="M28 24H36V28H40V36H36V40H28V36H24V28H28Z" fill="#3B2A22"/>
+  <rect x="28" y="28" width="8" height="8" fill="#C78A3B"/>
 </svg>`;
 
-const SANCTUARY_FAVICON =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0a0d'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23d9a438' stroke-width='1.8'/%3E%3Ccircle cx='16' cy='16' r='3.5' fill='%23d9a438'/%3E%3C/svg%3E";
+const STUDIO_FAVICON =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23efe4d2'/%3E%3Cpath d='M28 8H36V12H40V16H44V20H48V24H52V28H56V36H52V40H48V44H44V48H40V52H36V56H28V52H24V48H20V44H16V40H12V36H8V28H12V24H16V20H20V16H24V12H28Z' fill='%233b2a22'/%3E%3Cpath d='M28 16H36V20H40V24H44V28H48V36H44V40H40V44H36V48H28V44H24V40H20V36H16V28H20V24H24V20H28Z' fill='%23b24e2e'/%3E%3Cpath d='M28 24H36V28H40V36H36V40H28V36H24V28H28Z' fill='%23efe4d2'/%3E%3Crect x='28' y='28' width='8' height='8' fill='%23c78a3b'/%3E%3C/svg%3E";
 
 function escapeHtml(input: string): string {
   return input
@@ -166,7 +167,7 @@ function renderShell(opts: {
     <meta name="twitter:card" content="summary">
     <link rel="alternate" type="application/atom+xml" title="${escapeHtml(portal.title)} (Atom)" href="/feed.xml">
     <link rel="alternate" type="application/feed+json" title="${escapeHtml(portal.title)} (JSON)" href="/feed.json">
-    <link rel="icon" type="image/svg+xml" href="${SANCTUARY_FAVICON}">
+    <link rel="icon" type="image/svg+xml" href="${STUDIO_FAVICON}">
     ${headLinks}
   </head>
   <body${bodyClassAttr}>
@@ -176,59 +177,56 @@ function renderShell(opts: {
 `;
 }
 
-function renderSanctuaryChrome(
+function renderStudioChrome(
   portal: PortalConfig,
   innerHtml: string,
-  canonicalPath: string,
-  isHome = false
+  canonicalPath: string
 ): string {
   const nav = portal.nav ?? [
-    { label: 'Sanctuary', href: '/' },
+    { label: 'Overview', href: '/' },
+    { label: 'Journal', href: '/posts/' },
+    { label: 'Exhibition', href: '/rooms/exhibition/' },
     { label: 'About', href: '/about/' },
-    { label: 'Articles', href: '/posts/' },
-    { label: 'Contemplative Room', href: '/rooms/prayer-room/' },
     { label: 'Contact', href: '/contact/' },
   ];
 
   const navLinks = nav
-    .map((item) => {
+    .map((item, idx) => {
       const isExternal = item.href.startsWith('http://') || item.href.startsWith('https://');
       const externalAttrs = isExternal ? ' target="_blank" rel="noopener noreferrer"' : '';
       const currentAttr = isNavActive(item.href, canonicalPath) ? ' aria-current="page"' : '';
-      const titleAttr = item.href.endsWith('.xml') ? ' title="Atom RSS feed (XML)"' : '';
-      return `<a class="ss-nav-link" href="${escapeHtml(item.href)}"${currentAttr}${titleAttr}${externalAttrs}>${escapeHtml(item.label)}</a>`;
+      const num = String(idx + 1).padStart(2, '0');
+      return `<a class="st-nav-link" href="${escapeHtml(item.href)}"${currentAttr}${externalAttrs}><span class="st-nav-num">${num}</span><span>${escapeHtml(item.label)}</span></a>`;
     })
     .join('\n          ');
 
-  const headerClass = isHome
-    ? 'ss-sanctuary-header dx-no-print'
-    : 'ss-sanctuary-header ss-sanctuary-header--compact dx-no-print';
-
   return `<a class="dx-skip-link" href="#main-content">Skip to content</a>
-    <header class="${headerClass}" data-portal-theme="sanctuary">
-      <div class="dx-shell ss-header-bar">
-        <div class="ss-brand">
-          <span class="ss-emblem">${EMBLEM_SVG}</span>
-          <div>
-            <a class="ss-masthead" href="/">${escapeHtml(portal.title)}</a>
-            <p class="ss-house-sub">Example Custom-Layout Portal</p>
-          </div>
+    <div class="st-layout" data-portal-theme="studio">
+      <aside class="st-sidebar dx-no-print">
+        <div class="st-brand">
+          <a class="st-brand-link" href="/">
+            ${STUDIO_MARK_SVG}
+            <div>
+              <span class="st-brand-name">${escapeHtml(portal.title)}</span>
+              <span class="st-brand-sub">Custom Sidebar Override</span>
+            </div>
+          </a>
         </div>
-        <nav class="ss-nav dx-no-print" aria-label="Sanctuary navigation">
+        <nav class="st-nav" aria-label="Studio navigation">
           ${navLinks}
         </nav>
-      </div>
-    </header>
-    <main id="main-content" class="dx-main ss-main">
-      <div class="dx-shell">
-        ${innerHtml}
-      </div>
-    </main>
-    <footer class="ss-sanctuary-footer dx-no-print">
-      <div class="dx-shell">
-        <p>${escapeHtml(portal.footerNote || portal.title)} · <a href="/contact/">Contact</a> · <a href="/ai-ethics/">AI Ethics</a> · <a href="/feed.xml">Atom Feed</a> · Built with <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Didxa</a>.</p>
-      </div>
-    </footer>`;
+        <div class="st-sidebar-foot">
+          <p class="st-sidebar-note">${escapeHtml(portal.tagline)}</p>
+          <p class="st-sidebar-links"><a href="/ai-ethics/">AI Ethics</a> · <a href="/feed.xml">Atom</a> · <a href="/feed.json">JSON</a></p>
+          <p class="st-sidebar-credit">Built with <a href="https://didxa.org/" target="_blank" rel="noopener noreferrer">Didxa</a></p>
+        </div>
+      </aside>
+      <main id="main-content" class="st-main">
+        <div class="st-content">
+          ${innerHtml}
+        </div>
+      </main>
+    </div>`;
 }
 
 export function renderDocumentPage(
@@ -260,25 +258,25 @@ export function renderDocumentPage(
 
   const metaParts = [
     frontmatter.draft ? '<span class="dx-badge dx-badge--draft">Draft</span>' : '',
-    `<span class="dx-badge ss-badge">${escapeHtml(frontmatter.kind)}</span>`,
+    `<span class="st-badge">${escapeHtml(frontmatter.kind)}</span>`,
     frontmatter.publishedAt
       ? `<time dateTime="${escapeHtml(frontmatter.publishedAt)}">${escapeHtml(frontmatter.publishedAt)}</time>`
       : '',
-    !isUtilityPage ? `<span>${readingTimeMinutes} min quiet read</span>` : '',
+    !isUtilityPage ? `<span>${readingTimeMinutes} min read</span>` : '',
   ]
     .filter(Boolean)
     .join('\n          ');
 
   const metaBlock = is404
     ? ''
-    : `\n          <div class="dx-meta ss-meta">\n            ${metaParts}\n          </div>`;
+    : `\n          <div class="st-meta">\n            ${metaParts}\n          </div>`;
 
-  const articleBody = `<article class="dx-prose ss-article">
-        <header class="ss-article-header">
+  const articleBody = `<article class="dx-prose st-article">
+        <header class="st-article-header">
           <h1>${escapeHtml(frontmatter.title)}</h1>
-          <div class="ss-prism-rule" aria-hidden="true"></div>${metaBlock}
+          <div class="st-rule" aria-hidden="true"></div>${metaBlock}
         </header>
-        <div class="ss-article-body">
+        <div class="st-article-body">
           ${html}
         </div>
       </article>`;
@@ -290,10 +288,10 @@ export function renderDocumentPage(
     canonicalPath: doc.url,
     hasPortalThemeCss,
     hasFontsCss,
-    bodyClass: 'ss-sanctuary',
+    bodyClass: 'st-body',
     islandScriptUrl: doc.islandScriptUrl,
     islandStyleUrls: doc.islandStyleUrls,
-    bodyHtml: renderSanctuaryChrome(portal, articleBody, doc.url, false),
+    bodyHtml: renderStudioChrome(portal, articleBody, doc.url),
   });
 }
 
@@ -308,24 +306,24 @@ export function renderListingPage(
 ): string {
   const cardsHtml =
     docs.length === 0
-      ? '<p class="ss-empty">The sanctuary is quiet for now.</p>'
-      : `<ul class="ss-sanctuary-list">
+      ? '<p class="st-empty">Nothing published here yet.</p>'
+      : `<ul class="st-card-grid">
           ${docs
             .map((doc) => {
               const kindLabel =
-                doc.frontmatter.kind === 'room' ? 'Contemplative Room' : doc.frontmatter.kind;
+                doc.frontmatter.kind === 'room' ? 'Interactive Canvas' : doc.frontmatter.kind;
               const dateHtml = doc.frontmatter.publishedAt
                 ? `<time dateTime="${escapeHtml(doc.frontmatter.publishedAt)}">${escapeHtml(doc.frontmatter.publishedAt)}</time>`
                 : '';
               const summaryHtml = doc.frontmatter.summary
-                ? `<p class="ss-card-summary">${escapeHtml(doc.frontmatter.summary)}</p>`
+                ? `<p class="st-card-summary">${escapeHtml(doc.frontmatter.summary)}</p>`
                 : '';
-              return `<li class="ss-sanctuary-card" data-kind="${escapeHtml(doc.frontmatter.kind)}">
-            <div class="ss-card-meta">
-              <span class="dx-badge ss-badge">${escapeHtml(kindLabel)}</span>
+              return `<li class="st-card" data-kind="${escapeHtml(doc.frontmatter.kind)}">
+            <div class="st-card-meta">
+              <span class="st-badge">${escapeHtml(kindLabel)}</span>
               ${dateHtml}
             </div>
-            <a class="ss-card-title" href="${escapeHtml(doc.url)}">${escapeHtml(doc.frontmatter.title)}</a>
+            <a class="st-card-title" href="${escapeHtml(doc.url)}">${escapeHtml(doc.frontmatter.title)}</a>
             ${summaryHtml}
           </li>`;
             })
@@ -334,31 +332,29 @@ export function renderListingPage(
 
   const isHome = canonicalPath === '/';
   const heroHtml = isHome
-    ? `<div class="ss-listing-hero">
-          <p class="ss-eyebrow">Example Custom Portal</p>
+    ? `<header class="st-hero">
+          <p class="st-eyebrow">Layer-2 Layout Override · Custom Sidebar Navigation</p>
           <h1>${escapeHtml(portal.tagline || portal.title)}</h1>
-          <div class="ss-prism-rule" aria-hidden="true"></div>
-          <p class="ss-listing-intro">${escapeHtml(portal.description)}</p>
-          <div class="ss-cta-row">
-            <a class="ss-btn-secondary" href="/about/">About This Example</a>
-            <a class="ss-text-link" href="/rooms/prayer-room/">Enter the Contemplative Room &rarr;</a>
+          <div class="st-rule" aria-hidden="true"></div>
+          <p class="st-lead">This example portal replaces Didxa's default horizontal header with a left-hand editorial sidebar, dark earthen palette, and custom card grid—all from the same Markdown engine.</p>
+          <div class="st-cta-row">
+            <a class="st-btn st-btn--primary" href="/rooms/exhibition/">Open Interactive Exhibition &rarr;</a>
+            <a class="st-btn st-btn--secondary" href="/about/">How This Layout Works</a>
           </div>
-        </div>
-        <div class="ss-section-header">
-          <div>
-            <h2>Writings &amp; Spaces</h2>
-            <p class="ss-listing-intro">Notes, essays, and interactive canvas rooms.</p>
-          </div>
-          <a class="ss-feed-link" href="/feed.xml">RSS / Atom Feed</a>
-        </div>\n        `
-    : `<div class="ss-listing-hero">
+        </header>
+        <div class="st-section-head">
+          <h2>Selected Dispatches &amp; Studies</h2>
+          <a href="/feed.xml">Atom Feed &rarr;</a>
+        </div>`
+    : `<header class="st-hero">
           <h1>${escapeHtml(title)}</h1>
-          <div class="ss-prism-rule" aria-hidden="true"></div>
-          <p class="ss-listing-intro">${escapeHtml(intro)}</p>
-        </div>\n        `;
+          <div class="st-rule" aria-hidden="true"></div>
+          <p class="st-lead">${escapeHtml(intro)}</p>
+        </header>`;
 
-  const sectionHtml = `<section class="ss-listing">
-        ${heroHtml}${cardsHtml}
+  const sectionHtml = `<section class="st-listing">
+        ${heroHtml}
+        ${cardsHtml}
       </section>`;
 
   return renderShell({
@@ -368,8 +364,8 @@ export function renderListingPage(
     canonicalPath,
     hasPortalThemeCss,
     hasFontsCss,
-    bodyClass: 'ss-sanctuary',
-    bodyHtml: renderSanctuaryChrome(portal, sectionHtml, canonicalPath, isHome),
+    bodyClass: 'st-body',
+    bodyHtml: renderStudioChrome(portal, sectionHtml, canonicalPath),
   });
 }
 

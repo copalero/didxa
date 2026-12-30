@@ -345,8 +345,8 @@ describe('3. Frontmatter validation edge cases', () => {
     const rootIndex = validateFrontmatter({ title: 'Home' }, 'content/pages/index.md');
     expect(rootIndex.slug).toBe('index');
 
-    const nestedIndex = validateFrontmatter({ title: 'Prayer Room' }, 'content/rooms/prayer-room/index.md');
-    expect(nestedIndex.slug).toBe('prayer-room');
+    const nestedIndex = validateFrontmatter({ title: 'Prayer Room' }, 'content/rooms/exhibition/index.md');
+    expect(nestedIndex.slug).toBe('exhibition');
   });
 
   it('infers a valid kebab-case slug from filenames containing spaces around hyphens or double hyphens', () => {

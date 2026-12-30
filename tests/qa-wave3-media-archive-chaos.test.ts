@@ -185,7 +185,7 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
 
   it('rejects cleanly on HTTP 500 at the 5th upload and leaves existing media-manifest.json untouched', async () => {
     const { mediaDir, manifestPath, initialManifestRaw, initialManifest } =
-      await setupTenMediaFilesWithExistingManifest('prayer-room');
+      await setupTenMediaFilesWithExistingManifest('exhibition');
 
     let callCount = 0;
     const fetchMock = vi.fn(async () => {
@@ -205,7 +205,7 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
     });
 
     await expect(
-      pushMediaToR2(mediaDir, 'prayer-room', testConfig, { fetchImpl: fetchMock })
+      pushMediaToR2(mediaDir, 'exhibition', testConfig, { fetchImpl: fetchMock })
     ).rejects.toThrow(/R2 upload failed.*HTTP 500 Internal Server Error/);
 
     // Stopped immediately on the 5th upload (out of 8 pending uploads)
@@ -219,7 +219,7 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
 
   it('rejects cleanly on network TypeError at the 5th upload and leaves existing media-manifest.json untouched', async () => {
     const { mediaDir, manifestPath, initialManifestRaw, initialManifest } =
-      await setupTenMediaFilesWithExistingManifest('prayer-room');
+      await setupTenMediaFilesWithExistingManifest('exhibition');
 
     let callCount = 0;
     const fetchMock = vi.fn(async () => {
@@ -235,7 +235,7 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
     });
 
     await expect(
-      pushMediaToR2(mediaDir, 'prayer-room', testConfig, { fetchImpl: fetchMock })
+      pushMediaToR2(mediaDir, 'exhibition', testConfig, { fetchImpl: fetchMock })
     ).rejects.toThrow(TypeError);
 
     expect(fetchMock).toHaveBeenCalledTimes(5);
@@ -246,7 +246,7 @@ describe('Wave 3 Front 4 — 1. R2 Mid-Batch Failure Atomicity', () => {
 
     // Verify clean recovery on retry: all 8 pending uploads succeed and manifest updates atomically to 10 entries
     const healthyFetch = vi.fn(async () => ({ ok: true, status: 200, statusText: 'OK' }) as Response);
-    const recovery = await pushMediaToR2(mediaDir, 'prayer-room', testConfig, {
+    const recovery = await pushMediaToR2(mediaDir, 'exhibition', testConfig, {
       fetchImpl: healthyFetch,
     });
     expect(healthyFetch).toHaveBeenCalledTimes(8);

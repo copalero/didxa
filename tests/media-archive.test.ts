@@ -46,7 +46,7 @@ describe('R2 media URL resolution & sync planning (ADR-004 / ADR-006)', () => {
       await fs.writeFile(path.join(tmpDir, 'cover.png'), coverBytes);
 
       const previousManifest: MediaManifest = {
-        portalId: 'sanctuary',
+        portalId: 'studio',
         updatedAt: '2026-12-27T00:00:00.000Z',
         files: {
           'sanctuary/audio/ambient.mp3': {
@@ -190,15 +190,15 @@ describe('Portable portal snapshot archiver (ADR-007)', () => {
   it('creates snapshot directory, accurate archive-manifest.json SHA-256 checksums, and .tar.gz archive', async () => {
     const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-archive-'));
     try {
-      const portalOut = path.join(tmpBase, 'dist', 'sanctuary');
+      const portalOut = path.join(tmpBase, 'dist', 'studio');
       const archiveDir = path.join(tmpBase, 'archives');
-      await fs.mkdir(path.join(portalOut, 'rooms', 'prayer-room'), { recursive: true });
+      await fs.mkdir(path.join(portalOut, 'rooms', 'exhibition'), { recursive: true });
 
-      const homeHtml = '<!doctype html><html><body>Quiet Sanctuary</body></html>';
+      const homeHtml = '<!doctype html><html><body>Studio Atelier</body></html>';
       const roomHtml = '<!doctype html><html><body>Prayer Room</body></html>';
       await fs.writeFile(path.join(portalOut, 'index.html'), homeHtml, 'utf8');
       await fs.writeFile(
-        path.join(portalOut, 'rooms', 'prayer-room', 'index.html'),
+        path.join(portalOut, 'rooms', 'exhibition', 'index.html'),
         roomHtml,
         'utf8'
       );
@@ -221,7 +221,7 @@ describe('Portable portal snapshot archiver (ADR-007)', () => {
           size: Buffer.byteLength(homeHtml, 'utf8'),
         },
         {
-          path: 'rooms/prayer-room/index.html',
+          path: 'rooms/exhibition/index.html',
           sha256: sha256(roomHtml),
           size: Buffer.byteLength(roomHtml, 'utf8'),
         },
@@ -229,7 +229,7 @@ describe('Portable portal snapshot archiver (ADR-007)', () => {
 
       // Verify copied content exists in snapshot
       const copiedRoom = await fs.readFile(
-        path.join(result.snapshotDir, 'rooms', 'prayer-room', 'index.html'),
+        path.join(result.snapshotDir, 'rooms', 'exhibition', 'index.html'),
         'utf8'
       );
       expect(copiedRoom).toBe(roomHtml);

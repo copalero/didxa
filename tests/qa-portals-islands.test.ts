@@ -614,9 +614,9 @@ describe('6. layout: canvas isolation with theme/layouts.ts override and Vite-bu
       [
         'id: sanctuary-portal',
         'title: "Sanctuary Portal"',
-        'baseUrl: "https://sanctuary.example.org"',
+        'baseUrl: "https://studio.example.org"',
         'colorScheme: dark',
-        'footerNote: "SANCTUARY_PORTAL_FOOTER"',
+        'footerNote: "STUDIO_PORTAL_FOOTER"',
         '',
       ].join('\n')
     );
@@ -718,7 +718,7 @@ export const islandReady = true;
     expect(canvasHtml).not.toContain('dx-nav');
     expect(canvasHtml).not.toContain('<header');
     expect(canvasHtml).not.toContain('<footer');
-    expect(canvasHtml).not.toContain('SANCTUARY_PORTAL_FOOTER');
+    expect(canvasHtml).not.toContain('STUDIO_PORTAL_FOOTER');
 
     // 3) Confirm Vite-bundled island script is mounted and exists on disk
     const islandMatch = canvasHtml.match(

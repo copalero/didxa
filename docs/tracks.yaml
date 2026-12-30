@@ -120,7 +120,7 @@ tracks:
     outputs:
       - src/render/theme.ts
       - src/render/layouts.tsx
-      - examples/content/portals/sanctuary/theme/layouts.ts
+      - examples/content/portals/studio/theme/layouts.ts
       - tests/theme.test.ts
     brief: >
       Implement Didxa's multi-persona portal system so each persona has an
@@ -154,7 +154,7 @@ tracks:
     outputs:
       - src/media/r2.ts
       - src/archive/snapshot.ts
-      - examples/content/portals/sanctuary/islands/prayer-room.ts
+      - examples/content/portals/studio/islands/exhibition.ts
       - tests/media-archive.test.ts
     brief: >
       Build first-class support for complex, dynamic multimedia experiences

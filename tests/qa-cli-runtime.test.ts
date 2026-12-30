@@ -166,7 +166,7 @@ describe('QA Front 4 — Compiled CLI subprocess tests', () => {
     expect(res.stdout).toContain('didxa media push');
   });
 
-  it('`build --content examples/content --out <tmp>` exits 0 and produces personal/ and sanctuary/', async () => {
+  it('`build --content examples/content --out <tmp>` exits 0 and produces personal/ and studio/', async () => {
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-qa-cli-build-'));
     try {
       const res = await runCli(['build', '--content', EXAMPLES_CONTENT, '--out', tmpOut]);
@@ -174,11 +174,11 @@ describe('QA Front 4 — Compiled CLI subprocess tests', () => {
 
       const personalIndex = await fs.readFile(path.join(tmpOut, 'personal', 'index.html'), 'utf8');
       const sanctuaryIndex = await fs.readFile(
-        path.join(tmpOut, 'sanctuary', 'index.html'),
+        path.join(tmpOut, 'studio', 'index.html'),
         'utf8'
       );
       expect(personalIndex).toContain('Example Author');
-      expect(sanctuaryIndex).toContain('Quiet Sanctuary');
+      expect(sanctuaryIndex).toContain('Studio Atelier');
     } finally {
       await fs.rm(tmpOut, { recursive: true, force: true });
     }
@@ -300,14 +300,14 @@ describe('QA Front 4 — Live `didxa dev` multi-portal HTTP server', () => {
       const sanctuaryRoot = await fetch(`http://localhost:${sanctuaryPort}/`);
       expect(sanctuaryRoot.status).toBe(200);
       const sanctuaryHtml = await sanctuaryRoot.text();
-      expect(sanctuaryHtml).toContain('Quiet Sanctuary');
+      expect(sanctuaryHtml).toContain('Studio Atelier');
 
-      // 4. HTTP 200 on prayer-room page and its island JS bundle
-      const prayerRoom = await fetch(`http://localhost:${sanctuaryPort}/rooms/prayer-room/`);
+      // 4. HTTP 200 on exhibition page and its island JS bundle
+      const prayerRoom = await fetch(`http://localhost:${sanctuaryPort}/rooms/exhibition/`);
       expect(prayerRoom.status).toBe(200);
       const prayerRoomHtml = await prayerRoom.text();
       const islandMatch = prayerRoomHtml.match(
-        /(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)/
+        /(\/assets\/islands\/exhibition\/index-[A-Za-z0-9_-]+\.js)/
       );
       expect(islandMatch).not.toBeNull();
 
@@ -527,7 +527,7 @@ describe('QA Front 4 — Archive tarball round-trip integrity', () => {
       const results = await buildAllPortals({
         contentRoot: EXAMPLES_CONTENT,
         outRoot,
-        portalId: 'sanctuary',
+        portalId: 'studio',
       });
       expect(results).toHaveLength(1);
 

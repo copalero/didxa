@@ -1,5 +1,5 @@
 /**
- * Lightweight client island for the Quiet Sanctuary example Contact form (/contact/).
+ * Lightweight client island for the Studio Atelier example Contact form (/contact/).
  * Submits JSON to /api/contact with honeypot + dwell-time anti-spam checks
  * and updates the accessible live-region status message.
  */

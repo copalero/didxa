@@ -1,0 +1,19 @@
+id: studio
+title: Studio Atelier
+tagline: Independent design journal, archive, and interactive visual studies.
+description: Studio Atelier — an example Didxa portal demonstrating custom sidebar navigation, Layer-2 layout overrides, and a full-bleed interactive exhibition canvas.
+baseUrl: https://studio.example.org
+language: en
+colorScheme: dark
+nav:
+  - label: Overview
+    href: /
+  - label: Journal
+    href: /posts/
+  - label: Exhibition
+    href: /rooms/exhibition/
+  - label: About
+    href: /about/
+  - label: Contact
+    href: /contact/
+footerNote: Studio Atelier · Example Custom-Layout Didxa Portal.

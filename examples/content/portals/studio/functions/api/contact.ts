@@ -7,7 +7,7 @@
  * Required Cloudflare Pages environment variables (Secrets):
  *   - RESEND_API_KEY      Resend API key for private email forwarding
  *   - CONTACT_TO_EMAIL    Private destination inbox
- *   - CONTACT_FROM_EMAIL  Verified sender address (e.g. "Quiet Sanctuary <noreply@sanctuary.example.org>")
+ *   - CONTACT_FROM_EMAIL  Verified sender address (e.g. "Studio Atelier <noreply@studio.example.org>")
  *
  * Optional:
  *   - TURNSTILE_SECRET_KEY  If set, verifies cf-turnstile-response tokens
@@ -121,7 +121,7 @@ export async function onRequestPost(context: {
       from: env.CONTACT_FROM_EMAIL,
       to: [env.CONTACT_TO_EMAIL],
       reply_to: email,
-      subject: `[Quiet Sanctuary] ${topic} — from ${name}`,
+      subject: `[Studio Atelier] ${topic} — from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}\n`,
     }),
   });

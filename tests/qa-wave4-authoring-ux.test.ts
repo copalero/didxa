@@ -253,7 +253,7 @@ This claim has a citation[^1] and a second note[^note-two].
 
   it('renders custom <style> and <svg> inside a layout: canvas room without portal chrome or broken link errors', async () => {
     const { portalDir, outDir } = await makeTempPortal({
-      'content/rooms/prayer-room.md': `---
+      'content/rooms/exhibition.md': `---
 title: Quiet Prayer Room
 layout: canvas
 publishedAt: 2026-07-01
@@ -277,7 +277,7 @@ publishedAt: 2026-07-01
     const result = await buildPortal(portalDir, outDir);
     expect(result.issues.filter((i) => i.level === 'error')).toHaveLength(0);
 
-    const html = await fs.readFile(path.join(outDir, 'rooms', 'prayer-room', 'index.html'), 'utf8');
+    const html = await fs.readFile(path.join(outDir, 'rooms', 'exhibition', 'index.html'), 'utf8');
     // Canvas mode omits portal chrome (header/footer) and wraps in #didxa-canvas-root
     expect(html).toContain('class="dx-canvas"');
     expect(html).toContain('id="didxa-canvas-root"');
@@ -291,9 +291,9 @@ publishedAt: 2026-07-01
     expect(html).toContain('<circle cx="50" cy="40" r="14" fill="#f5b942"></circle>');
 
     // Check whether <style> CSS leaked into plainText / feed summary when summary is omitted
-    const roomDoc = result.documents.find((d) => d.url === '/rooms/prayer-room/')!;
+    const roomDoc = result.documents.find((d) => d.url === '/rooms/exhibition/')!;
     const jsonFeed = JSON.parse(await fs.readFile(path.join(outDir, 'feed.json'), 'utf8'));
-    const roomFeedItem = jsonFeed.items.find((i: any) => i.url.endsWith('/rooms/prayer-room/'));
+    const roomFeedItem = jsonFeed.items.find((i: any) => i.url.endsWith('/rooms/exhibition/'));
     // Expected good UX: CSS declarations inside <style> should NOT leak into plainText or feed summary
     expect(roomDoc.plainText).not.toContain('min-height: 100vh');
     expect(roomFeedItem.summary).not.toContain('.sanctuary');
@@ -356,13 +356,13 @@ Body text.
     );
   });
 
-  it('tests Windows backslash in island frontmatter (island: islands\\\\prayer-room.ts) on POSIX', async () => {
+  it('tests Windows backslash in island frontmatter (island: islands\\\\exhibition.ts) on POSIX', async () => {
     const { portalDir, outDir } = await makeTempPortal({
-      'islands/prayer-room.ts': `console.log('prayer room mounted');\n`,
+      'islands/exhibition.ts': `console.log('prayer room mounted');\n`,
       'content/rooms/win-island.md': `---
 title: Windows Path Room
 layout: canvas
-island: islands\\prayer-room.ts
+island: islands\\exhibition.ts
 ---
 
 <p>Room referencing island with Windows backslash.</p>
@@ -371,7 +371,7 @@ island: islands\\prayer-room.ts
 
     const result = await buildPortal(portalDir, outDir);
 
-    // Expected good UX: normalizing Windows backslash to POSIX slash would find islands/prayer-room.ts
+    // Expected good UX: normalizing Windows backslash to POSIX slash would find islands/exhibition.ts
     // Assert zero errors so Vitest flags the gap if POSIX fails to resolve it
     expect(result.issues.filter((i) => i.code === 'MISSING_ISLAND_ENTRY')).toHaveLength(0);
     const roomDoc = result.documents.find((d) => d.url === '/rooms/win-island/');

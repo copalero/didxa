@@ -12,7 +12,7 @@ const CLI_ENTRY = path.join(REPO_ROOT, 'dist-engine', 'cli', 'index.js');
 const EXAMPLES_CONTENT = path.join(REPO_ROOT, 'examples', 'content');
 
 const PERSONAL_PORT = 14573;
-const SANCTUARY_PORT = 14574;
+const STUDIO_PORT = 14574;
 
 interface RawHttpResponse {
   statusCode: number;
@@ -158,7 +158,7 @@ async function withDevServer(fn: (ctx: DevServerContext) => Promise<void>): Prom
   const getLogs = () => ({ stdout, stderr });
 
   try {
-    await waitForPorts([PERSONAL_PORT, SANCTUARY_PORT], child, getLogs);
+    await waitForPorts([PERSONAL_PORT, STUDIO_PORT], child, getLogs);
     await fn({ child, tmpOut, getLogs });
   } finally {
     await terminateChild(child);
@@ -177,11 +177,11 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
         expectedBodySubstring?: string;
       }
 
-      const roomRes = await fetch(`http://localhost:${SANCTUARY_PORT}/rooms/prayer-room/`);
+      const roomRes = await fetch(`http://localhost:${STUDIO_PORT}/rooms/exhibition/`);
       const roomHtml = await roomRes.text();
       const islandRoute =
-        roomHtml.match(/(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)/)?.[1] ??
-        '/assets/islands/prayer-room/index.js';
+        roomHtml.match(/(\/assets\/islands\/exhibition\/index-[A-Za-z0-9_-]+\.js)/)?.[1] ??
+        '/assets/islands/exhibition/index.js';
 
       const validRoutes: BurstTarget[] = [
         // personal (14573)
@@ -223,43 +223,43 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
         },
         // sanctuary (14574)
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: '/',
           expectedStatus: 200,
           expectedContentType: 'text/html',
         },
         {
-          port: SANCTUARY_PORT,
-          route: '/rooms/prayer-room/',
+          port: STUDIO_PORT,
+          route: '/rooms/exhibition/',
           expectedStatus: 200,
           expectedContentType: 'text/html',
         },
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: islandRoute,
           expectedStatus: 200,
           expectedContentType: 'text/javascript',
         },
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: '/assets/theme.css',
           expectedStatus: 200,
           expectedContentType: 'text/css',
         },
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: '/feed.xml',
           expectedStatus: 200,
           expectedContentType: 'application/xml',
         },
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: '/feed.json',
           expectedStatus: 200,
           expectedContentType: 'application/json',
         },
         {
-          port: SANCTUARY_PORT,
+          port: STUDIO_PORT,
           route: '/sitemap.xml',
           expectedStatus: 200,
           expectedContentType: 'application/xml',
@@ -273,7 +273,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
       }
       for (let i = 0; i < 20; i++) {
         requests.push({
-          port: i % 2 === 0 ? PERSONAL_PORT : SANCTUARY_PORT,
+          port: i % 2 === 0 ? PERSONAL_PORT : STUDIO_PORT,
           route: `/missing-${i}/`,
           expectedStatus: 404,
           expectedContentType: 'text/html',
@@ -332,7 +332,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
       }
 
       // 1. Malformed percent-encoding -> HTTP 400
-      for (const port of [PERSONAL_PORT, SANCTUARY_PORT]) {
+      for (const port of [PERSONAL_PORT, STUDIO_PORT]) {
         for (const malformedPath of ['/%E0%A4%A', '/%2']) {
           const res = await rawHttpGet(port, malformedPath);
           expect(res.statusCode, `Expected 400 for ${malformedPath} on port ${port}`).toBe(400);
@@ -340,7 +340,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
       }
 
       // 2. Null-byte paths -> 400/403/404, server stays alive
-      for (const port of [PERSONAL_PORT, SANCTUARY_PORT]) {
+      for (const port of [PERSONAL_PORT, STUDIO_PORT]) {
         for (const nullPath of ['/%00', '/index.html%00.png']) {
           const res = await rawHttpGet(port, nullPath);
           expect(
@@ -357,7 +357,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
         '/%252e%252e/%252e%252e/package.json',
         '/\\..\\..\\package.json',
       ];
-      for (const port of [PERSONAL_PORT, SANCTUARY_PORT]) {
+      for (const port of [PERSONAL_PORT, STUDIO_PORT]) {
         for (const traversalPath of traversalPaths) {
           const res = await rawHttpGet(port, traversalPath);
           expect(
@@ -376,7 +376,7 @@ describe('Wave 3 Front 3 — Live didxa dev HTTP Concurrency & Chaos Stress QA',
       // 4. 4 KB very long URL path -> 404/414, server stays alive
       const longFlatPath = '/' + 'a'.repeat(4096);
       const longSegmentedPath = '/' + Array.from({ length: 64 }, () => 'segment0'.repeat(8)).join('/');
-      for (const port of [PERSONAL_PORT, SANCTUARY_PORT]) {
+      for (const port of [PERSONAL_PORT, STUDIO_PORT]) {
         for (const longPath of [longFlatPath, longSegmentedPath]) {
           const res = await rawHttpGet(port, longPath);
           expect(

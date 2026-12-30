@@ -13,7 +13,7 @@
 ```bash
 npm install
 npm test              # Run unit + end-to-end multi-portal tests
-npm run demo:build    # Build the example portals (personal + sanctuary) into dist/
+npm run demo:build    # Build the example portals (personal + studio) into dist/
 npm run demo:dev      # Live preview with auto-rebuild on save (one port per portal)
 npm run demo:check    # Non-destructive link, feed, and URL-ledger validation
 ```

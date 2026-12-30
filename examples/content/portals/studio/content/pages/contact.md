@@ -1,12 +1,12 @@
 ---
-title: Contact Quiet Sanctuary
+title: Contact Studio Atelier
 kind: page
 slug: contact
 summary: Example privacy-preserving contact page backed by a Cloudflare Pages Function (/api/contact).
 island: islands/contact-form.ts
 ---
 
-This example page demonstrates an optional client-side contact form backed by an isolated Cloudflare Pages Function (`functions/api/contact.ts`) so email addresses are never exposed in public HTML.
+This example demonstrates an optional client-side contact form backed by an isolated Cloudflare Pages Function (`functions/api/contact.ts`) so email addresses are never exposed in public HTML.
 
 <form id="ss-contact-form" class="ss-contact-form" action="/api/contact" method="POST" novalidate>
   <div class="ss-hp-field" aria-hidden="true">
@@ -29,8 +29,8 @@ This example page demonstrates an optional client-side contact form backed by an
   <label class="ss-field">
     <span>Topic</span>
     <select name="topic">
-      <option value="General Note">General Note</option>
-      <option value="Speaking & Workshops">Speaking &amp; Workshops</option>
+      <option value="Project Inquiry">Project Inquiry</option>
+      <option value="Exhibition & Press">Exhibition &amp; Press</option>
       <option value="Site Feedback">Site Feedback</option>
     </select>
   </label>

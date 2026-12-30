@@ -66,7 +66,7 @@ describe('Dateless persistent URLs & redirect ledger (ADR-003)', () => {
         version: 'v1.0.0',
       })
     ).toBe('/releases/didxa/v1.0.0/');
-    expect(resolveCanonicalUrl({ title: 'A', kind: 'room', slug: 'prayer-room' })).toBe('/rooms/prayer-room/');
+    expect(resolveCanonicalUrl({ title: 'A', kind: 'room', slug: 'exhibition' })).toBe('/rooms/exhibition/');
   });
 
   it('fails when a previously published URL disappears without a 301 redirect', () => {
@@ -134,7 +134,7 @@ describe('Dateless persistent URLs & redirect ledger (ADR-003)', () => {
 });
 
 describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
-  it('builds personal and sanctuary portals with isolated themes, 404.html, feeds, redirects, and canvas island', async () => {
+  it('builds personal and studio portals with isolated themes, 404.html, feeds, redirects, and canvas island', async () => {
     const tmpOut = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-test-'));
     try {
       const results = await buildAllPortals({
@@ -142,7 +142,7 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
         outRoot: tmpOut,
       });
 
-      expect(results.map((r) => r.portal.id)).toEqual(['personal', 'sanctuary']);
+      expect(results.map((r) => r.portal.id)).toEqual(['personal', 'studio']);
 
       for (const res of results) {
         expect(res.issues.filter((i) => i.level === 'error')).toEqual([]);
@@ -182,27 +182,27 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
       );
       expect(personalJsonFeed.version).toBe('https://jsonfeed.org/version/1.1');
 
-      // Quiet Sanctuary portal + themed 404 + full-bleed canvas island checks
-      const sanctuary404 = await fs.readFile(path.join(tmpOut, 'sanctuary/404.html'), 'utf8');
-      expect(sanctuary404).toContain('ss-sanctuary-header');
-      expect(sanctuary404).toContain('Page Not Found');
+      // Studio Atelier portal + themed 404 + full-bleed canvas island checks
+      const studio404 = await fs.readFile(path.join(tmpOut, 'studio/404.html'), 'utf8');
+      expect(studio404).toContain('st-sidebar');
+      expect(studio404).toContain('Page Not Found');
 
       const prayerRoom = await fs.readFile(
-        path.join(tmpOut, 'sanctuary/rooms/prayer-room/index.html'),
+        path.join(tmpOut, 'studio/rooms/exhibition/index.html'),
         'utf8'
       );
       expect(prayerRoom).toContain('class="dx-canvas"');
       expect(prayerRoom).not.toContain('class="dx-header"'); // Zero portal chrome in canvas mode
       const islandMatch = prayerRoom.match(
-        /<script type="module" src="(\/assets\/islands\/prayer-room\/index-[A-Za-z0-9_-]+\.js)"><\/script>/
+        /<script type="module" src="(\/assets\/islands\/exhibition\/index-[A-Za-z0-9_-]+\.js)"><\/script>/
       );
       expect(islandMatch).not.toBeNull();
 
       const islandBundle = await fs.readFile(
-        path.join(tmpOut, 'sanctuary', islandMatch![1].replace(/^\//, '')),
+        path.join(tmpOut, 'studio', islandMatch![1].replace(/^\//, '')),
         'utf8'
       );
-      expect(islandBundle).toContain('light-candle');
+      expect(islandBundle).toContain('exh-canvas');
     } finally {
       await fs.rm(tmpOut, { recursive: true, force: true });
     }
@@ -256,7 +256,7 @@ describe('Multi-portal end-to-end build (ADR-001..ADR-007)', () => {
 
       await fs.writeFile(
         path.join(portalDir, 'portal.yaml'),
-        'id: sanctuary\ntitle: Sanctuary\nbaseUrl: https://sanctuary.example.org\n',
+        'id: sanctuary\ntitle: Sanctuary\nbaseUrl: https://studio.example.org\n',
         'utf8'
       );
       await fs.writeFile(path.join(portalDir, 'theme/theme.css'), 'body { color: #eee; }\n', 'utf8');

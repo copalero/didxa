@@ -11,7 +11,7 @@ import { renderDocumentPage, renderListingPage } from '../src/render/layouts.js'
 import type { CompiledDocument, PortalConfig } from '../src/types.js';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '..');
-const SANCTUARY_DIR = path.join(REPO_ROOT, 'examples/content/portals/sanctuary');
+const STUDIO_DIR = path.join(REPO_ROOT, 'examples/content/portals/studio');
 const PERSONAL_DIR = path.join(REPO_ROOT, 'examples/content/portals/personal');
 
 const tempDirs: string[] = [];
@@ -31,11 +31,11 @@ afterEach(async () => {
 
 function makePortal(overrides: Partial<PortalConfig> = {}): PortalConfig {
   return {
-    id: 'sanctuary',
-    title: 'Quiet Sanctuary',
+    id: 'studio',
+    title: 'Studio Atelier',
     tagline: 'A quiet sanctuary for reflection, community care, and contemplative spaces.',
-    description: 'Quiet Sanctuary — nonprofit contemplative portal and immersive prayer rooms.',
-    baseUrl: 'https://sanctuary.example.org',
+    description: 'Studio Atelier — nonprofit contemplative portal and immersive prayer rooms.',
+    baseUrl: 'https://studio.example.org',
     language: 'en',
     colorScheme: 'dark',
     ...overrides,
@@ -44,7 +44,7 @@ function makePortal(overrides: Partial<PortalConfig> = {}): PortalConfig {
 
 function makeDoc(overrides: Partial<CompiledDocument> = {}): CompiledDocument {
   return {
-    portalId: 'sanctuary',
+    portalId: 'studio',
     sourcePath: '/tmp/note.md',
     frontmatter: {
       title: 'Evening Stillness',
@@ -192,8 +192,8 @@ describe('loadPortalLayoutOverrides', () => {
     expect(overrides).toBeNull();
   });
 
-  it('loads Quiet Sanctuary layout overrides and renders bespoke markup while keeping layout: canvas chrome-free', async () => {
-    const overrides = await loadPortalLayoutOverrides(SANCTUARY_DIR);
+  it('loads Studio Atelier layout overrides and renders bespoke markup while keeping layout: canvas chrome-free', async () => {
+    const overrides = await loadPortalLayoutOverrides(STUDIO_DIR);
     expect(overrides).not.toBeNull();
     expect(typeof overrides?.renderDocumentPage).toBe('function');
     expect(typeof overrides?.renderListingPage).toBe('function');
@@ -201,11 +201,11 @@ describe('loadPortalLayoutOverrides', () => {
     const portal = makePortal();
     const noteDoc = makeDoc();
     const prayerRoomDoc = makeDoc({
-      url: '/rooms/prayer-room/',
+      url: '/rooms/exhibition/',
       frontmatter: {
         title: 'Sanctuary Prayer Room',
         kind: 'room',
-        slug: 'prayer-room',
+        slug: 'exhibition',
         layout: 'canvas',
         summary: 'An immersive contemplative space.',
       },
@@ -214,7 +214,7 @@ describe('loadPortalLayoutOverrides', () => {
 
     const listingHtml = renderListingPage(
       portal,
-      'Quiet Sanctuary',
+      'Studio Atelier',
       portal.tagline,
       '/',
       [prayerRoomDoc, noteDoc],
@@ -222,22 +222,22 @@ describe('loadPortalLayoutOverrides', () => {
       true,
       overrides
     );
-    expect(listingHtml).toContain('class="ss-sanctuary-header dx-no-print"');
-    expect(listingHtml).toContain('data-portal-theme="sanctuary"');
-    expect(listingHtml).toContain('class="ss-sanctuary-list"');
-    expect(listingHtml).toContain('Contemplative Room');
+    expect(listingHtml).toContain('class="st-sidebar dx-no-print"');
+    expect(listingHtml).toContain('data-portal-theme="studio"');
+    expect(listingHtml).toContain('class="st-card-grid"');
+    expect(listingHtml).toContain('Interactive Canvas');
     expect(listingHtml).toContain('<link rel="stylesheet" href="/assets/fonts.css">');
 
     const noteHtml = renderDocumentPage(portal, noteDoc, true, false, overrides);
-    expect(noteHtml).toContain('class="ss-sanctuary-header ss-sanctuary-header--compact dx-no-print"');
-    expect(noteHtml).toContain('class="dx-prose ss-article"');
+    expect(noteHtml).toContain('class="st-sidebar dx-no-print"');
+    expect(noteHtml).toContain('class="dx-prose st-article"');
 
     const canvasHtml = renderDocumentPage(portal, prayerRoomDoc, true, false, overrides);
     expect(canvasHtml).toContain('<body class="dx-canvas">');
     expect(canvasHtml).toContain('id="didxa-canvas-root"');
-    expect(canvasHtml).toContain('data-portal="sanctuary"');
-    expect(canvasHtml).toContain('data-slug="prayer-room"');
-    expect(canvasHtml).not.toContain('ss-sanctuary-header');
+    expect(canvasHtml).toContain('data-portal="studio"');
+    expect(canvasHtml).toContain('data-slug="exhibition"');
+    expect(canvasHtml).not.toContain('st-sidebar');
     expect(canvasHtml).not.toContain('dx-header');
   });
 });

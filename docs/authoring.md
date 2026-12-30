@@ -74,7 +74,7 @@ project: didxa
 version: v0.1.0
 # Interactive rooms only:
 layout: canvas                               # Full-bleed viewport, zero portal chrome
-island: islands/prayer-room.ts               # Relative to portal root
+island: islands/exhibition.ts               # Relative to portal root
 ---
 ```
 

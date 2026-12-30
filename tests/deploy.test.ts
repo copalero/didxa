@@ -11,8 +11,8 @@ import {
 } from '../src/index.js';
 
 const samplePortal: PortalConfig = {
-  id: 'sanctuary',
-  title: 'Quiet Sanctuary',
+  id: 'studio',
+  title: 'Studio Atelier',
   tagline: 'Sanctuary',
   description: 'Nonprofit portal',
   baseUrl: 'https://sanctuary.pages.dev',
@@ -40,10 +40,10 @@ describe('ADR-006: didxa deploy adapter (Cloudflare Pages)', () => {
     const noDeployPortal: PortalConfig = { ...samplePortal, deploy: undefined };
     expect(
       resolvePagesProjectName(noDeployPortal, undefined, {
-        CLOUDFLARE_PAGES_PROJECT_SANCTUARY: 'env-sanctuary',
+        CLOUDFLARE_PAGES_PROJECT_STUDIO: 'env-sanctuary',
       })
     ).toBe('env-sanctuary');
-    expect(resolvePagesProjectName(noDeployPortal, undefined, {})).toBe('didxa-sanctuary');
+    expect(resolvePagesProjectName(noDeployPortal, undefined, {})).toBe('didxa-studio');
   });
 
   it('rejects invalid Cloudflare Pages project names', () => {
