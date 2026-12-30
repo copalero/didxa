@@ -111,7 +111,8 @@ Built something with Didxa? Because Didxa never embeds telemetry or trackers in 
 
 ## Design & Planning Docs
 
-- [docs/authoring.md](docs/authoring.md) — Authoring, Theming & Publishing Cheat Sheet
+- [docs/authoring.md](docs/authoring.md) — Authoring, Theming & Publishing Cheat Sheet (English)
+- [docs/es/authoring.md](docs/es/authoring.md) — Guía de Autoría y Publicación (Español)
 - [docs/ai-ethics.md](docs/ai-ethics.md) — AI Ethics & Transparency Statement
 - [docs/spec.md](docs/spec.md) — Architecture & Design Document
 - [docs/decisions.md](docs/decisions.md) — Architectural Decision Records (`ADR-000`–`ADR-009`)

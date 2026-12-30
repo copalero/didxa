@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
   <title>Didxa — Self-Owned Multi-Portal Publishing System</title>
   <meta name="description" content="Didxa is a minimalistic, self-owned TypeScript publishing engine for running multiple visually distinct static portals and interactive canvas rooms from one unified workflow.">
   <link rel="canonical" href="https://didxa.org/">
@@ -162,6 +164,11 @@
       font-size: 0.85rem;
       color: var(--fg);
       background: var(--surface);
+    }
+
+    @media (max-width: 34rem) {
+      .brand { font-size: 1.45rem; gap: 0.65rem; }
+      .brand img { width: 48px; height: 48px; }
     }
 
     .hero {
@@ -446,18 +453,22 @@
       </section>
 
       <section id="features" aria-labelledby="features-heading">
-        <h2 id="features-heading">Built for Ownership &amp; Longevity</h2>
+        <h2 id="features-heading">Built for Ownership, Speed &amp; Longevity</h2>
         <p class="section-intro">
-          No CMS database, no framework lock-in, and no runtime AI. Every portal compiles into plain static
-          files that can be hosted anywhere or archived offline.
+          No CMS database, no framework lock-in, and no runtime AI. Every portal compiles into lightweight static
+          files that load fast on mobile data, host for free ($0/month), and archive cleanly offline.
         </p>
         <div class="grid-features">
+          <article class="card">
+            <h3>$0/Month Hosting &amp; Low-Bandwidth Speed</h3>
+            <p>Host free on Cloudflare Pages or GitHub Pages—no credit card required. Zero-JS static pages load quickly even on 3G and rural mobile connections.</p>
+          </article>
           <article class="card">
             <h3>Multi-Portal Isolation</h3>
             <p>Manage multiple independent sites—each with its own domain, theme, navigation, feeds, and favicon—from a single content workspace.</p>
           </article>
           <article class="card">
-            <h3>Build-Enforced URLs</h3>
+            <h3>Build-Enforced Persistent URLs</h3>
             <p>Dateless canonical paths backed by a per-portal <code>url-ledger.json</code> and <code>_redirects</code> emitter so published links never silently rot.</p>
           </article>
           <article class="card">
@@ -465,7 +476,11 @@
             <p>Powered by <code>unified</code>/<code>remark</code> and static TSX layouts for full typographic control, automatic heading anchors, and clean print CSS.</p>
           </article>
           <article class="card">
-            <h3>Archive &amp; History</h3>
+            <h3>Community, Language &amp; Indie Publishing</h3>
+            <p>Well suited for bilingual &amp; Indigenous language projects, community archives, independent journalism, cultural collectives, essays, and portfolios.</p>
+          </article>
+          <article class="card">
+            <h3>Offline Archives &amp; History</h3>
             <p>Export self-contained offline <code>.tar.gz</code> snapshots with SHA-256 manifests (<code>didxa archive</code>) and optional Git-backed <code>/history/</code> pages.</p>
           </article>
         </div>
@@ -504,17 +519,33 @@ npx didxa build --content . --out dist --update-ledger</code></pre>
         <ul class="docs-list">
           <li><a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">Source Code &amp; README</a></li>
           <li><a href="https://github.com/copalero/didxa/blob/main/docs/authoring.md" target="_blank" rel="noopener noreferrer">Authoring &amp; Theming Guide</a></li>
+          <li><a href="https://github.com/copalero/didxa/blob/main/docs/es/authoring.md" target="_blank" rel="noopener noreferrer">Guía en Español</a></li>
           <li><a href="https://github.com/copalero/didxa/blob/main/docs/spec.md" target="_blank" rel="noopener noreferrer">Architecture Spec</a></li>
           <li><a href="https://github.com/copalero/didxa/blob/main/docs/ai-ethics.md" target="_blank" rel="noopener noreferrer">AI Ethics &amp; Transparency</a></li>
           <li><a href="https://github.com/copalero/didxa/discussions/categories/show-and-tell" target="_blank" rel="noopener noreferrer">Showcase: Built with Didxa</a></li>
         </ul>
+      </section>
+
+      <section id="about" aria-labelledby="about-heading">
+        <h2 id="about-heading">Why Didxa?</h2>
+        <p class="section-intro" style="margin-bottom: 1rem;">
+          The name <strong>Didxa</strong> comes from the Zapotec word for <em>word</em> and <em>language</em>,
+          and its earthen <em>rombo escalonado</em> emblem draws from the stepped geometric stonework of Mitla
+          and Oaxacan weaving—one center radiating outward into many distinct voices.
+        </p>
+        <p class="section-intro" style="margin-bottom: 0;">
+          Created by <a href="https://github.com/copalero" target="_blank" rel="noopener noreferrer"><strong>Lorenzo Lambertino</strong></a>
+          (grew up in Oaxaca, Mexico; based in Los Angeles, California) as a free, open-source tool so writers,
+          linguists, artists, and communities everywhere can publish on their own terms without surrendering
+          their work to corporate platforms.
+        </p>
       </section>
     </div>
   </main>
 
   <footer>
     <div class="shell footer-inner">
-      <span>Didxa — Self-owned static publishing engine. Zero runtime AI, zero trackers.</span>
+      <span>Didxa — Created by <a href="https://github.com/copalero" target="_blank" rel="noopener noreferrer">Lorenzo Lambertino</a>. Zero runtime AI, zero trackers.</span>
       <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">github.com/copalero/didxa</a>
     </div>
   </footer>

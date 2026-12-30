@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://didxa.org/sitemap.xml
