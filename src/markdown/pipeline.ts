@@ -37,6 +37,7 @@ const KNOWN_FRONTMATTER_KEYS = new Set([
   'summary',
   'publishedAt',
   'updatedAt',
+  'location',
   'draft',
   'tags',
   'layout',
@@ -418,6 +419,11 @@ export function validateFrontmatter(
       ? rawData.sourceDocId.trim()
       : undefined;
 
+  const location =
+    typeof rawData.location === 'string' && rawData.location.trim()
+      ? rawData.location.trim()
+      : undefined;
+
   return {
     title,
     kind,
@@ -425,6 +431,7 @@ export function validateFrontmatter(
     summary: typeof rawData.summary === 'string' ? rawData.summary.trim() : undefined,
     publishedAt,
     updatedAt,
+    location,
     draft: isDraft,
     tags,
     layout,

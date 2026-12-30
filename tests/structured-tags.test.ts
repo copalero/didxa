@@ -118,4 +118,63 @@ Detailed report body here.
     expect(alphaTagHtml).toContain('Alpha and Beta Interaction Report');
     expect(alphaTagHtml).toContain('Dangerous — Do Not Mix');
   });
+
+  it('supports portal-level default location and per-document location overrides without warnings', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'didxa-loc-'));
+    tmpDirs.push(root);
+    const portalDir = path.join(root, 'portal');
+    const outDir = path.join(root, 'dist');
+    await fs.mkdir(path.join(portalDir, 'content', 'essays'), { recursive: true });
+
+    await fs.writeFile(
+      path.join(portalDir, 'portal.yaml'),
+      [
+        'id: journal',
+        'title: Minimal Journal',
+        'tagline: Notes',
+        'description: Journal notes',
+        'baseUrl: https://journal.example.org',
+        'author: Example Author',
+        'location: Portland',
+        'history: false',
+      ].join('\n'),
+      'utf8'
+    );
+
+    await fs.writeFile(
+      path.join(portalDir, 'content', 'essays', 'default-place.md'),
+      `---
+title: Written at Home
+publishedAt: "2026-12-28"
+---
+
+Body text.
+`,
+      'utf8'
+    );
+
+    await fs.writeFile(
+      path.join(portalDir, 'content', 'essays', 'on-the-road.md'),
+      `---
+title: Written on the Road
+publishedAt: "2026-12-29"
+location: Oaxaca
+---
+
+Dispatches from away.
+`,
+      'utf8'
+    );
+
+    const res = await buildPortal(portalDir, outDir);
+    expect(res.issues).toEqual([]);
+    expect(res.portal.location).toBe('Portland');
+
+    const defaultHtml = await fs.readFile(path.join(outDir, 'essays', 'default-place', 'index.html'), 'utf8');
+    expect(defaultHtml).toContain('<span class="dx-location">Portland</span>');
+
+    const overrideHtml = await fs.readFile(path.join(outDir, 'essays', 'on-the-road', 'index.html'), 'utf8');
+    expect(overrideHtml).toContain('<span class="dx-location">Oaxaca</span>');
+    expect(overrideHtml).not.toContain('<span class="dx-location">Portland</span>');
+  });
 });

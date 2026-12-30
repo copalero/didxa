@@ -350,6 +350,9 @@ export function renderDocumentPage(
                   {frontmatter.project} {frontmatter.version}
                 </span>
               ) : null}
+              {frontmatter.location ?? portal.location ? (
+                <span className="dx-location">{frontmatter.location ?? portal.location}</span>
+              ) : null}
               {frontmatter.publishedAt ? (
                 <time dateTime={frontmatter.publishedAt}>{frontmatter.publishedAt}</time>
               ) : null}

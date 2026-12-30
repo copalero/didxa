@@ -15,6 +15,8 @@ export interface PortalConfig {
   baseUrl: string;
   language?: string;
   author?: string;
+  /** Optional default publication location for entries (overridable per document in frontmatter) */
+  location?: string;
   nav?: NavItem[];
   footerNote?: string;
   colorScheme?: 'auto' | 'light' | 'dark';
@@ -110,6 +112,8 @@ export interface Frontmatter {
   summary?: string;
   publishedAt?: string;
   updatedAt?: string;
+  /** Optional publication location (e.g. "Los Angeles", "Mexico City") */
+  location?: string;
   draft?: boolean;
   tags?: string[];
   layout?: LayoutKind;

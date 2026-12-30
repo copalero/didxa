@@ -33,7 +33,7 @@ To edit an already-published piece, open its Markdown file in your editor (or on
 <contentRoot>/
   portals/
     <portal-id>/
-      portal.yaml              # Required: id, title, baseUrl; optional: tagline, description, language, author, colorScheme (auto|light|dark), nav, footerNote, ogImage, history, historySince
+      portal.yaml              # Required: id, title, baseUrl; optional: tagline, description, language, author, location, colorScheme (auto|light|dark), nav, footerNote, ogImage, history, historySince
       redirects.yaml           # Optional: permanent 301 redirect rules
       url-ledger.json          # Auto-maintained by `didxa build --update-ledger`
       content/
@@ -63,6 +63,7 @@ title: "Why Self-Owned Publishing Matters"   # Required
 summary: "Short description for cards, SEO, and feeds."
 publishedAt: 2026-12-29                      # YYYY-MM-DD
 updatedAt: 2026-12-30                        # Optional; shown on page when different from publishedAt
+location: "Mexico City"                      # Optional; overrides portal.yaml default location
 draft: true                                  # Hidden in `build`, visible with DRAFT badge in `dev`
 tags: [publishing, ownership]                # Rendered as pills on document pages
 aliases: ["/old-url/"]                       # Auto-generates 301 redirects

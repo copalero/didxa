@@ -157,6 +157,10 @@ export async function loadPortalConfig(portalDir: string): Promise<PortalConfig>
     baseUrl,
     language: typeof data.language === 'string' ? data.language : 'en',
     author: typeof data.author === 'string' ? data.author : undefined,
+    location:
+      typeof data.location === 'string' && data.location.trim()
+        ? data.location.trim()
+        : undefined,
     nav,
     footerNote: typeof data.footerNote === 'string' ? data.footerNote : undefined,
     colorScheme:
