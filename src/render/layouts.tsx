@@ -145,6 +145,12 @@ const DX_THEME_INIT_SCRIPT =
 const DX_THEME_TOGGLE_SCRIPT =
   "(function(){var K='dx-color-scheme',btn=document.getElementById('dx-theme-toggle'),meta=document.querySelector('meta[name=\"color-scheme\"]'),mq=window.matchMedia('(prefers-color-scheme: dark)'),def=(btn&&btn.dataset.defaultScheme)||'auto';function read(){try{var v=localStorage.getItem(K);return v==='light'||v==='dark'?v:null;}catch(e){return null;}}function apply(v){var eff=v||(def==='light'||def==='dark'?def:'light dark');if(meta)meta.content=eff;document.documentElement.dataset.colorScheme=v||def;}if(btn){btn.addEventListener('click',function(){var sys=mq.matches?'dark':'light';var base=def==='light'||def==='dark'?def:sys;var rendered=read()||base;var target=rendered==='dark'?'light':'dark';if(target===base){try{localStorage.removeItem(K);}catch(e){}apply(null);}else{try{localStorage.setItem(K,target);}catch(e){}apply(target);}});}window.addEventListener('storage',function(e){if(e.key===K){apply(read());}});})();";
 
+const DX_MOON_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+const DX_SUN_SVG =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+
 export function HtmlDocument(props: PageShellProps): SafeHtml {
   const {
     portal,
@@ -265,11 +271,11 @@ export function PortalChrome(props: {
             data-default-scheme={colorScheme}
           >
             <span className="dx-theme-opt dx-theme-to-dark">
-              <span aria-hidden="true">{raw('&#9790;')}</span>
+              {raw(DX_MOON_SVG)}
               <span className="dx-sr-only">Switch to dark mode</span>
             </span>
             <span className="dx-theme-opt dx-theme-to-light">
-              <span aria-hidden="true">{raw('&#9728;')}</span>
+              {raw(DX_SUN_SVG)}
               <span className="dx-sr-only">Switch to light mode</span>
             </span>
           </button>
