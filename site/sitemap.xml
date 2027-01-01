@@ -6,13 +6,27 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://didxa.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://didxa.org/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://didxa.org/"/>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
   </url>
   <url>
     <loc>https://didxa.org/es/</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://didxa.org/"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://didxa.org/es/"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://didxa.org/"/>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://didxa.org/convictions/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://didxa.org/convictions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://didxa.org/es/convicciones/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://didxa.org/convictions/"/>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://didxa.org/es/convicciones/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://didxa.org/convictions/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://didxa.org/es/convicciones/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://didxa.org/convictions/"/>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>

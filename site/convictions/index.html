@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141412" media="(prefers-color-scheme: dark)">
+  <title>Convictions &amp; AI Ethics — Didxa</title>
+  <meta name="description" content="Didxa's core principles, suggested attitudes for independent publishers, and full AI Ethics, Transparency & Systemic Demands statement.">
+  <link rel="canonical" href="https://didxa.org/convictions/">
+  <link rel="alternate" hreflang="en" href="https://didxa.org/convictions/">
+  <link rel="alternate" hreflang="es" href="https://didxa.org/es/convicciones/">
+  <link rel="alternate" hreflang="x-default" href="https://didxa.org/convictions/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="es_MX">
+  <meta property="og:title" content="Convictions &amp; AI Ethics — Didxa">
+  <meta property="og:description" content="Core principles, suggested attitudes, and Didxa's full AI Ethics, Transparency & Systemic Demands statement—including a ban on Artificial Superintelligence and binding global regulation.">
+  <meta property="og:url" content="https://didxa.org/convictions/">
+  <meta property="og:site_name" content="Didxa">
+  <meta property="og:image" content="https://didxa.org/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #fafaf8;
+      --surface-light: #f2f1ec;
+      --fg-light: #181816;
+      --muted-light: #5a5953;
+      --accent-light: #2c4c7e;
+      --accent-fg-light: #fafaf8;
+      --border-light: #dedcd3;
+
+      --bg-dark: #141412;
+      --surface-dark: #1d1d1a;
+      --fg-dark: #f2f0ea;
+      --muted-dark: #a9a69d;
+      --accent-dark: #d9a438;
+      --accent-fg-dark: #141412;
+      --border-dark: #2e2d28;
+
+      --bg: var(--bg-light);
+      --surface: var(--surface-light);
+      --fg: var(--fg-light);
+      --muted: var(--muted-light);
+      --accent: var(--accent-light);
+      --accent-fg: var(--accent-fg-light);
+      --border: var(--border-light);
+
+      --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-heading: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: var(--bg-dark);
+        --surface: var(--surface-dark);
+        --fg: var(--fg-dark);
+        --muted: var(--muted-dark);
+        --accent: var(--accent-dark);
+        --accent-fg: var(--accent-fg-dark);
+        --border: var(--border-dark);
+      }
+    }
+
+    @supports (color: light-dark(white, black)) {
+      :root {
+        --bg: light-dark(var(--bg-light), var(--bg-dark));
+        --surface: light-dark(var(--surface-light), var(--surface-dark));
+        --fg: light-dark(var(--fg-light), var(--fg-dark));
+        --muted: light-dark(var(--muted-light), var(--muted-dark));
+        --accent: light-dark(var(--accent-light), var(--accent-dark));
+        --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+        --border: light-dark(var(--border-light), var(--border-dark));
+      }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.18em;
+    }
+
+    a:hover { text-decoration-thickness: 2px; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      background: var(--accent);
+      color: var(--accent-fg);
+      padding: 0.5rem 0.9rem;
+      border-radius: 6px;
+      z-index: 10;
+    }
+
+    .shell {
+      max-width: 64rem;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 1.1rem 0;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.9rem;
+      font-family: var(--font-heading);
+      font-size: 1.85rem;
+      font-weight: 700;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.15rem;
+      font-size: 0.95rem;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+    nav a:hover,
+    nav a[aria-current="page"] {
+      color: var(--fg);
+    }
+    nav a[aria-current="page"] {
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 0.35em;
+    }
+
+    .lang-switch {
+      padding: 0.25rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.85rem;
+      color: var(--fg);
+      background: var(--surface);
+    }
+
+    @media (max-width: 34rem) {
+      .brand { font-size: 1.45rem; gap: 0.65rem; }
+      .brand img { width: 48px; height: 48px; }
+    }
+
+    .hero {
+      padding: 3.5rem 0 2.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 0.85rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-heading);
+      line-height: 1.2;
+      margin-top: 0;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 2.9rem);
+      margin-bottom: 0.9rem;
+    }
+
+    h2 {
+      font-size: clamp(1.4rem, 2.4vw, 1.85rem);
+      margin-bottom: 0.65rem;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .lead {
+      font-size: 1.14rem;
+      color: var(--muted);
+      max-width: 64ch;
+      margin: 0 0 1.5rem;
+    }
+
+    .jump-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .jump-pill {
+      display: inline-block;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--fg);
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .jump-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section {
+      padding: 3rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-intro {
+      color: var(--muted);
+      max-width: 66ch;
+      margin: 0 0 1.65rem;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+      gap: 1.1rem;
+    }
+
+    .card {
+      padding: 1.25rem 1.35rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .prose {
+      max-width: 68ch;
+    }
+
+    .prose p {
+      margin: 0 0 1.1rem;
+    }
+
+    .callout {
+      margin: 1.5rem 0 2rem;
+      padding: 1.25rem 1.4rem;
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      background: var(--surface);
+    }
+
+    .callout-title {
+      font-family: var(--font-heading);
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin: 0 0 0.75rem;
+    }
+
+    .demands-list,
+    .bullet-list {
+      margin: 0;
+      padding-left: 1.35rem;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    .demands-list li,
+    .bullet-list li {
+      padding-left: 0.2rem;
+    }
+
+    .sub-heading {
+      margin: 2rem 0 0.8rem;
+      font-size: 1.25rem;
+    }
+
+    .docs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.4rem;
+      list-style: none;
+      padding: 0;
+      margin: 1.5rem 0 0;
+      font-size: 0.95rem;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    footer {
+      padding: 2.25rem 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header>
+    <div class="shell header-inner">
+      <a class="brand" href="/">
+        <img src="/logo.svg" alt="" width="72" height="72">
+        <span>Didxa</span>
+      </a>
+      <nav aria-label="Primary">
+        <a href="/#examples">Examples</a>
+        <a href="/#features">Architecture</a>
+        <a href="/#quickstart">Quickstart</a>
+        <a href="/convictions/" aria-current="page">Convictions</a>
+        <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a class="lang-switch" href="/es/convicciones/" lang="es" hreflang="es">Español</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <div class="shell">
+      <section class="hero">
+        <p class="eyebrow">Principles · Attitudes · Ethics Statements</p>
+        <h1>Convictions</h1>
+        <p class="lead">
+          The core principles, practical attitudes, and published AI ethics statement behind Didxa—collected
+          in one plainspoken place so anyone using or evaluating the engine knows exactly where it stands.
+        </p>
+        <div class="jump-links" aria-label="Sections on this page">
+          <a class="jump-pill" href="#principles">Core Principles</a>
+          <a class="jump-pill" href="#attitudes">Suggested Attitudes</a>
+          <a class="jump-pill" href="#ai-ethics">AI Ethics &amp; Systemic Demands</a>
+          <a class="jump-pill" href="#builder-recommendations">Recommendations for Creators</a>
+        </div>
+      </section>
+
+      <section id="principles" aria-labelledby="principles-heading">
+        <h2 id="principles-heading">Core Principles</h2>
+        <p class="section-intro">
+          Didxa exists so writers, communities, researchers, and independent creators can publish on their own
+          terms—without surrendering ownership, longevity, or dignity to corporate platforms.
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Self-Owned, Open Publishing</h3>
+            <p>Your words live in plain Markdown, versioned in Git, compiled to open HTML and CSS. Zero vendor lock-in, zero platform gatekeepers, and a permanent exit ramp.</p>
+          </article>
+          <article class="card">
+            <h3>Lightweight, Low-Energy Web</h3>
+            <p>Every published page compiles down to lean static HTML and CSS with zero third-party trackers, zero ads, and zero runtime AI burning compute on every visit.</p>
+          </article>
+          <article class="card">
+            <h3>Built-In Longevity</h3>
+            <p>Build-enforced URL persistence, open Atom and JSON feeds, and clean offline archives ensure links and writing outlive algorithms and platform pivots.</p>
+          </article>
+          <article class="card">
+            <h3>Structural Accountability</h3>
+            <p>Being transparent about the tools used to build software goes hand in hand with advocating for binding public regulation, environmental caps, and creator rights.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="attitudes" aria-labelledby="attitudes-heading">
+        <h2 id="attitudes-heading">Suggested Attitudes</h2>
+        <p class="section-intro">
+          Principles only hold up when matched by practical habits. These are the attitudes Didxa encourages
+          for independent builders and publishers:
+        </p>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Own Your Tools, Question the Industry</h3>
+            <p>Using imperfect commercial tools to bridge real technical or financial gaps is an honest compromise—never an excuse to stay quiet about structural reform.</p>
+          </article>
+          <article class="card">
+            <h3>Disclose Specifically—Including Exceptions</h3>
+            <p>Separate software infrastructure, procedural code, and human authorship clearly, and avoid brittle blanket claims that erode trust.</p>
+          </article>
+          <article class="card">
+            <h3>Build for Longevity, Not Engagement</h3>
+            <p>Optimize for clarity, low bandwidth, accessibility, and permanence rather than algorithmic reach or tracking metrics.</p>
+          </article>
+          <article class="card">
+            <h3>Invest in Humans Whenever You Can</h3>
+            <p>Treat software automation as a temporary scaffold, never a substitute for paying artists, writers, editors, translators, and engineers as resources allow.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="ai-ethics" aria-labelledby="ai-ethics-heading">
+        <h2 id="ai-ethics-heading">AI Ethics, Transparency &amp; Systemic Demands</h2>
+        <div class="prose">
+          <p>
+            <strong>Didxa</strong> was built with the coding assistance of AI tools—primarily
+            <strong>Google Gemini</strong> (and occasionally other AI coding assistants).
+          </p>
+          <p>
+            Using tools built by major technology companies while demanding strict global regulation of that
+            same industry is an acknowledged, imperfect compromise—not an endorsement. The harms are real and
+            urgent: unchecked energy and freshwater draw, unconsented scraping of human labor, displacement of
+            creative and technical workers, and a reckless race toward systems no one knows how to control.
+            Individual abstinence alone does not replace public law, and transparency about our own tools goes
+            hand in hand with advocating for binding structural guardrails and maintaining verifiable limits on
+            our work.
+          </p>
+
+          <div class="callout">
+            <h3 class="callout-title">What We Demand From AI Companies &amp; Regulators</h3>
+            <p style="margin-bottom: 0.9rem; color: var(--muted);">
+              The heaviest responsibility belongs to the companies building frontier models and the governments
+              failing to regulate them. We advocate for the following binding standards:
+            </p>
+            <ol class="demands-list">
+              <li><strong>Ban the pursuit of Artificial Superintelligence (ASI) and autonomous self-improving systems.</strong> No private corporation has the democratic mandate, technical capability, or safety proof to build superhuman, recursively self-improving intelligence. The race toward speculative superintelligence is already driving massive energy and water expansion and reckless deployment today while gambling with unchecked long-term risk—it should be legally prohibited rather than treated as inevitable.</li>
+              <li><strong>Enforce binding government accountability, oversight, and global regulation.</strong> Competitive market dynamics make meaningful self-regulation impossible: private companies locked in a race for market dominance cannot and will not restrain themselves while rivals push forward. Governments must step in—and be held accountable by the public—to regulate and control the AI industry on a global scale through enforceable national laws, coordinated international treaties, independent audits, and real legal penalties.</li>
+              <li><strong>Prohibit automated warfare, mass surveillance, and deceptive impersonation.</strong> Ban the deployment of AI in autonomous military targeting systems, population-scale biometric or behavioral surveillance, and synthetic personas designed to deceive voters, patients, or the public.</li>
+              <li><strong>Mandate auditable environmental reporting and hard resource caps.</strong> Require AI providers to publish facility-level electricity, freshwater consumption, and lifecycle emissions (for both training and inference), and require verifiable clean-energy additions and local community consent before new data centers can be built—never offloading utility hikes or water stress onto surrounding communities.</li>
+              <li><strong>Enforce opt-in consent and fair compensation for training data.</strong> End scrape-first extraction from writers, artists, journalists, open-source maintainers, and community archives. Training on human work must require explicit opt-in licensing, dataset provenance, and real compensation.</li>
+              <li><strong>Protect workers, whistleblowers, and those harmed by AI systems.</strong> Guarantee collective bargaining and anti-displacement protections for creative and technical workers, enact strong legal whistleblower protections inside AI labs, and enforce strict legal liability when AI systems cause real-world harm.</li>
+            </ol>
+          </div>
+
+          <h3 class="sub-heading">Our Hard Red Lines for Didxa</h3>
+          <ul class="bullet-list">
+            <li><strong>Code &amp; infrastructure assistance—not creative replacement.</strong> AI coding tools were used to build and maintain software infrastructure—along with basic code-generated UI assets such as icons, favicons, preview cards, and diagrams—that would otherwise be outside an independent creator's technical or financial reach. We do not use generative image or music diffusion models trained to imitate artists' styles, synthetic photography, or unreviewed filler content, nor do we use AI to replace human collaborators we have the budget to hire.</li>
+            <li><strong>Zero runtime AI by architecture.</strong> Didxa ships no chatbots, no AI summaries, and no model API calls. Every published site compiles down to lightweight, static HTML and CSS—keeping ongoing energy use minimal and independent of any AI provider.</li>
+            <li><strong>Zero lock-in, full exit ramp.</strong> Didxa is open-source software operating on plain Markdown, HTML, and CSS. Anyone can fork, audit, build, and maintain Didxa forever with <strong>zero AI</strong> and zero vendor dependency.</li>
+            <li><strong>Strict privacy for non-public data.</strong> We never paste private messages, confidential information, or non-public third-party work into commercial AI tools without permission.</li>
+          </ul>
+
+          <h3 id="builder-recommendations" class="sub-heading">Recommendations for Independent Creators &amp; Publishers</h3>
+          <ul class="bullet-list">
+            <li><strong>Disclose specifically—including exceptions.</strong> State which tool was used, which layer it touched (tooling/code vs. procedural visuals/audio vs. editing), and where your hard "never" lines sit. If an interactive room, prototype, or asset was AI-assisted, name it plainly.</li>
+            <li><strong>Keep AI out of runtime.</strong> Prefer static, lightweight publishing over sites that burn ongoing inference compute on every page load.</li>
+            <li><strong>Minimize unnecessary compute.</strong> Reach for deterministic local tools (compilers, linters, formatters, static checks) first, avoid high-energy generative image/video workflows, and avoid runaway automated AI loops.</li>
+            <li><strong>Protect consent upstream and downstream.</strong> Never feed someone else's writing, art, or personal story into an AI model without explicit informed consent, and block unauthorized AI training crawlers via <code>robots.txt</code> where appropriate.</li>
+            <li><strong>Invest in humans whenever you can.</strong> Treat AI tooling as a temporary scaffold, not a substitute for paying artists, musicians, editors, translators, and engineers as soon as resources allow.</li>
+          </ul>
+
+          <ul class="docs-list">
+            <li><a href="https://github.com/copalero/didxa/blob/main/docs/ai-ethics.md" target="_blank" rel="noopener noreferrer">Markdown source (English)</a></li>
+            <li><a href="/es/convicciones/">Versión en Español</a></li>
+            <li><a href="/robots.txt">robots.txt (AI crawler opt-out)</a></li>
+            <li><a href="/">← Back to Didxa home</a></li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>Didxa — Created by <a href="https://github.com/copalero" target="_blank" rel="noopener noreferrer">Lorenzo Lambertino</a>. Zero runtime AI, zero trackers.</span>
+      <a href="https://github.com/copalero/didxa" target="_blank" rel="noopener noreferrer">github.com/copalero/didxa</a>
+    </div>
+  </footer>
+</body>
+</html>
