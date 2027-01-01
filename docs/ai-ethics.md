@@ -22,7 +22,7 @@ The heaviest responsibility belongs to the companies building frontier models an
 - **Code assistance only—not creative replacement.** Gemini was used strictly to help write and maintain software infrastructure that would otherwise be outside an independent creator's technical or financial reach. We do not use AI to generate photography, editorial essays, or filler content, nor to replace human collaborators we have the budget to hire.
 - **Zero runtime AI by architecture.** Didxa ships no chatbots, no AI summaries, and no model API calls. Every published site compiles down to lightweight, static HTML and CSS—keeping ongoing energy use minimal and independent of any AI provider.
 - **Zero lock-in, full exit ramp.** Didxa is open-source software operating on plain Markdown, HTML, and CSS. Anyone can fork, audit, build, and maintain Didxa forever with **zero AI** and zero vendor dependency.
-- **Zero third-party data shared with models.** We never paste other people's private messages, unpublished work, or community submissions into commercial AI tools.
+- **Strict privacy for non-public data.** We never paste private messages, confidential information, or non-public third-party work into commercial AI tools without permission.
 
 ## Recommendations for Independent Creators & Publishers
 
