@@ -114,7 +114,8 @@ Built something with Didxa? Because Didxa never embeds telemetry or trackers in 
 
 - [docs/authoring.md](docs/authoring.md) — Authoring, Theming & Publishing Cheat Sheet (English)
 - [docs/es/authoring.md](docs/es/authoring.md) — Guía de Autoría y Publicación (Español)
-- [docs/ai-ethics.md](docs/ai-ethics.md) — AI Ethics & Transparency Statement
+- [docs/ai-ethics.md](docs/ai-ethics.md) — AI Ethics, Transparency & Systemic Demands (English)
+- [docs/es/ai-ethics.md](docs/es/ai-ethics.md) — Ética de IA, transparencia y exigencias sistémicas (Español)
 - [docs/spec.md](docs/spec.md) — Architecture & Design Document
 - [docs/decisions.md](docs/decisions.md) — Architectural Decision Records (`ADR-000`–`ADR-009`)
 - [docs/tracks.yaml](docs/tracks.yaml) — Multi-conversation workstream tracker

@@ -1,6 +1,6 @@
 # AI Ethics, Transparency & Systemic Demands
 
-> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
+> **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español) · [Versión en Español](es/ai-ethics.md)
 
 **Didxa** was built with the coding assistance of AI tools—primarily **Google Gemini** (and occasionally other AI coding assistants).
 
