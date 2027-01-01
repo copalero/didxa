@@ -104,7 +104,7 @@ See the **[Authoring & Theming Cheat Sheet](docs/authoring.md)** (also included 
 
 ## AI Ethics & Transparency
 
-Didxa was built with the coding assistance of **Google Gemini**, while standing firmly against the AI industry's unchecked harms. We advocate for binding limits on AI companies—including a ban on pursuing Artificial Superintelligence (ASI), global government oversight and regulation where market competition makes self-regulation impossible, mandatory environmental caps, opt-in training consent, and real labor protections—and enforce strict boundaries in Didxa itself: zero runtime AI, lightweight static output, explicit disclosure of any AI-assisted work, and an open-source codebase anyone can maintain forever without AI. *(Read the full [AI Ethics, Transparency & Systemic Demands](docs/ai-ethics.md).)*
+Didxa was built with the coding assistance of AI tools—primarily **Google Gemini** (and occasionally other AI coding assistants)—while standing firmly against the AI industry's unchecked harms. We advocate for binding limits on AI companies—including a ban on pursuing Artificial Superintelligence (ASI), global government oversight and regulation where market competition makes self-regulation impossible, mandatory environmental caps, opt-in training consent, and real labor protections—and enforce strict boundaries in Didxa itself: zero runtime AI, lightweight static output, explicit disclosure of any AI-assisted work, and an open-source codebase anyone can maintain forever without AI. *(Read the full [AI Ethics, Transparency & Systemic Demands](docs/ai-ethics.md).)*
 
 ## Community & Showcase
 

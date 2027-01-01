@@ -2,9 +2,9 @@
 
 > **Project Website:** [didxa.org](https://didxa.org/) (English) · [didxa.org/es/](https://didxa.org/es/) (Español)
 
-**Didxa** was built with the coding assistance of **Google Gemini**.
+**Didxa** was built with the coding assistance of AI tools—primarily **Google Gemini** (and occasionally other AI coding assistants).
 
-Using a tool built by a major technology company while demanding strict global regulation of that same industry is an acknowledged, imperfect compromise—not an endorsement. The harms are real and urgent: unchecked energy and freshwater draw, unconsented scraping of human labor, displacement of creative and technical workers, and a reckless race toward systems no one knows how to control. Individual abstinence alone does not replace public law, and transparency about our own tools goes hand in hand with advocating for binding structural guardrails and maintaining verifiable limits on our work.
+Using tools built by major technology companies while demanding strict global regulation of that same industry is an acknowledged, imperfect compromise—not an endorsement. The harms are real and urgent: unchecked energy and freshwater draw, unconsented scraping of human labor, displacement of creative and technical workers, and a reckless race toward systems no one knows how to control. Individual abstinence alone does not replace public law, and transparency about our own tools goes hand in hand with advocating for binding structural guardrails and maintaining verifiable limits on our work.
 
 ## What We Demand From AI Companies & Regulators
 
@@ -19,7 +19,7 @@ The heaviest responsibility belongs to the companies building frontier models an
 
 ## Our Hard Red Lines for Didxa
 
-- **Code assistance only—not creative replacement.** Gemini was used strictly to help write and maintain software infrastructure that would otherwise be outside an independent creator's technical or financial reach. We do not use AI to generate photography, editorial essays, or filler content, nor to replace human collaborators we have the budget to hire.
+- **Code & infrastructure assistance—not creative replacement.** AI coding tools were used to build and maintain software infrastructure—along with basic code-generated UI assets such as icons, favicons, preview cards, and diagrams—that would otherwise be outside an independent creator's technical or financial reach. We do not use generative image or music diffusion models trained to imitate artists' styles, synthetic photography, or unreviewed filler content, nor do we use AI to replace human collaborators we have the budget to hire.
 - **Zero runtime AI by architecture.** Didxa ships no chatbots, no AI summaries, and no model API calls. Every published site compiles down to lightweight, static HTML and CSS—keeping ongoing energy use minimal and independent of any AI provider.
 - **Zero lock-in, full exit ramp.** Didxa is open-source software operating on plain Markdown, HTML, and CSS. Anyone can fork, audit, build, and maintain Didxa forever with **zero AI** and zero vendor dependency.
 - **Strict privacy for non-public data.** We never paste private messages, confidential information, or non-public third-party work into commercial AI tools without permission.
